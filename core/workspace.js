@@ -4,18 +4,18 @@
  * Sans DOM ni stockage : l'interface (app/) le sérialise, les tests l'utilisent tel quel.
  */
 
-import { buildChart, categoryById } from './pcg.js?v=fe98808';
-import { Ledger } from './ledger.js?v=fe98808';
-import { InvoiceBook, clientAux } from './invoices.js?v=fe98808';
-import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=fe98808';
-import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=fe98808';
+import { buildChart, categoryById } from './pcg.js?v=71ecf60';
+import { Ledger } from './ledger.js?v=71ecf60';
+import { InvoiceBook, clientAux } from './invoices.js?v=71ecf60';
+import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=71ecf60';
+import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=71ecf60';
 export { DEFAULT_BANK_ACCOUNT };
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=fe98808';
-import { divRound, splitTtc, sum } from './money.js?v=fe98808';
-import { openingEntry } from './fecimport.js?v=fe98808';
-import { creditTargetsAsset } from './assets.js?v=fe98808';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=fe98808';
-import { SCHEMA_VERSION, migrateState } from './schema.js?v=fe98808';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=71ecf60';
+import { divRound, splitTtc, sum } from './money.js?v=71ecf60';
+import { openingEntry } from './fecimport.js?v=71ecf60';
+import { creditTargetsAsset } from './assets.js?v=71ecf60';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=71ecf60';
+import { SCHEMA_VERSION, migrateState } from './schema.js?v=71ecf60';
 
 /** Entrées d'argent sans facture de vente, proposées en langage courant. */
 export const INCOME_CATEGORIES = [
@@ -61,21 +61,21 @@ export function combineEstimates(list) {
 
 export const MAX_BANK_ACCOUNTS = 10;
 
-import { recurringMethods } from './workspace/recurring.js?v=fe98808';
-import { vatMethods } from './workspace/vat.js?v=fe98808';
-import { receiptVatMethods } from './workspace/receipt-vat.js?v=fe98808';
-import { paymentVatMethods } from './workspace/payment-vat.js?v=fe98808';
-import { nexusRhMethods } from './workspace/nexusrh.js?v=fe98808';
-import { letteringMethods } from './workspace/lettering.js?v=fe98808';
-import { closingMethods } from './workspace/closing.js?v=fe98808';
-import { pilotageMethods } from './workspace/pilotage.js?v=fe98808';
-import { rebillMethods } from './workspace/rebill.js?v=fe98808';
-import { creditMethods } from './workspace/credit.js?v=fe98808';
-import { emptyPos, posMethods } from './workspace/pos.js?v=fe98808';
-import { microMethods } from './workspace/micro.js?v=fe98808';
-import { depositMethods } from './deposit.js?v=fe98808';
-import { categorizationMethods, learnRule } from './categorization.js?v=fe98808';
-import { reminderMethods } from './reminders.js?v=fe98808';
+import { recurringMethods } from './workspace/recurring.js?v=71ecf60';
+import { vatMethods } from './workspace/vat.js?v=71ecf60';
+import { receiptVatMethods } from './workspace/receipt-vat.js?v=71ecf60';
+import { paymentVatMethods } from './workspace/payment-vat.js?v=71ecf60';
+import { nexusRhMethods } from './workspace/nexusrh.js?v=71ecf60';
+import { letteringMethods } from './workspace/lettering.js?v=71ecf60';
+import { closingMethods } from './workspace/closing.js?v=71ecf60';
+import { pilotageMethods } from './workspace/pilotage.js?v=71ecf60';
+import { rebillMethods } from './workspace/rebill.js?v=71ecf60';
+import { creditMethods } from './workspace/credit.js?v=71ecf60';
+import { emptyPos, posMethods } from './workspace/pos.js?v=71ecf60';
+import { microMethods } from './workspace/micro.js?v=71ecf60';
+import { depositMethods } from './deposit.js?v=71ecf60';
+import { categorizationMethods, learnRule } from './categorization.js?v=71ecf60';
+import { reminderMethods } from './reminders.js?v=71ecf60';
 
 export class Workspace {
   constructor({ company, state: saved = {}, now, newId } = {}) {

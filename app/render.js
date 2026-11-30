@@ -2,28 +2,28 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { html, raw } from './html.js?v=fe98808';
-import { ICONS } from './icons.js?v=fe98808';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=fe98808';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=fe98808';
-import { getTheme } from './store.js?v=fe98808';
-import { syncStatusHtml } from './sync-ui.js?v=fe98808';
-import { LOGO, badge, brand } from './ui/common.js?v=fe98808';
-import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=fe98808';
-import { viewBank } from './views/bank.js?v=fe98808';
-import { viewClosing } from './views/closing.js?v=fe98808';
-import { viewCompta } from './views/compta.js?v=fe98808';
-import { viewExpenses } from './views/expenses.js?v=fe98808';
-import { viewHome } from './views/home.js?v=fe98808';
-import { viewUrssaf } from './views/micro.js?v=fe98808';
-import { viewOnboarding } from './views/onboarding.js?v=fe98808';
-import { runRecurring, viewSales } from './views/sales.js?v=fe98808';
-import { viewSettings } from './views/settings.js?v=fe98808';
-import { viewClients } from './views/clients.js?v=fe98808';
-import { viewPilotage } from './views/pilotage.js?v=fe98808';
-import { viewCaisse } from './views/caisse.js?v=fe98808';
-import { focusScan } from './actions/caisse.js?v=fe98808';
-import { viewVat } from './views/vat.js?v=fe98808';
+import { html, raw } from './html.js?v=71ecf60';
+import { ICONS } from './icons.js?v=71ecf60';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=71ecf60';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=71ecf60';
+import { getTheme } from './store.js?v=71ecf60';
+import { syncStatusHtml } from './sync-ui.js?v=71ecf60';
+import { LOGO, badge, brand } from './ui/common.js?v=71ecf60';
+import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=71ecf60';
+import { viewBank } from './views/bank.js?v=71ecf60';
+import { viewClosing } from './views/closing.js?v=71ecf60';
+import { viewCompta } from './views/compta.js?v=71ecf60';
+import { viewExpenses } from './views/expenses.js?v=71ecf60';
+import { viewHome } from './views/home.js?v=71ecf60';
+import { viewUrssaf } from './views/micro.js?v=71ecf60';
+import { viewOnboarding } from './views/onboarding.js?v=71ecf60';
+import { runRecurring, viewSales } from './views/sales.js?v=71ecf60';
+import { viewSettings } from './views/settings.js?v=71ecf60';
+import { viewClients } from './views/clients.js?v=71ecf60';
+import { viewPilotage } from './views/pilotage.js?v=71ecf60';
+import { viewCaisse } from './views/caisse.js?v=71ecf60';
+import { focusScan } from './actions/caisse.js?v=71ecf60';
+import { viewVat } from './views/vat.js?v=71ecf60';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -135,6 +135,8 @@ export function renderApp() {
   runRecurring();
   const { name, arg } = route();
   const shell = $('app-shell');
+  // Caisse : page à part, en plein écran (sans menu ni barre du haut), comme un terminal de magasin.
+  document.body.classList.toggle('pos-fullscreen', name === 'caisse');
   if (!shell.dataset.ready) {
     shell.innerHTML = html` <a class="skip-link" href="#view-root">Aller au contenu</a>
       <aside id="sidebar">

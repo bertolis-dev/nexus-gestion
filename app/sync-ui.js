@@ -2,18 +2,18 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=fe98808';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=fe98808';
-import { Workspace } from '../core/workspace.js?v=fe98808';
-import * as cloud from './cloud.js?v=fe98808';
-import { html } from './html.js?v=fe98808';
-import { render } from './render.js?v=fe98808';
-import { cloudState, newId, setWs, ui, ws } from './state.js?v=fe98808';
-import { save, toast } from './store.js?v=fe98808';
-import { loadPos, refundStart } from './caisse-cloud.js?v=fe98808';
-import { posState } from './caisse-state.js?v=fe98808';
-import { resumeCardAttempt } from './actions/caisse.js?v=fe98808';
-import { startTour } from './ui/tour.js?v=fe98808';
+import { pickStructure } from '../core/company.js?v=71ecf60';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=71ecf60';
+import { Workspace } from '../core/workspace.js?v=71ecf60';
+import * as cloud from './cloud.js?v=71ecf60';
+import { html } from './html.js?v=71ecf60';
+import { render } from './render.js?v=71ecf60';
+import { cloudState, newId, setWs, ui, ws } from './state.js?v=71ecf60';
+import { save, toast } from './store.js?v=71ecf60';
+import { loadPos, refundStart } from './caisse-cloud.js?v=71ecf60';
+import { posState } from './caisse-state.js?v=71ecf60';
+import { resumeCardAttempt } from './actions/caisse.js?v=71ecf60';
+import { startTour } from './ui/tour.js?v=71ecf60';
 
 // ------------------------------------------------------------------ synchronisation
 

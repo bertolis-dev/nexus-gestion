@@ -2,21 +2,21 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=fe98808';
-import { isMicro } from '../render.js?v=fe98808';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=fe98808';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=fe98808';
-import { ICONS } from '../icons.js?v=fe98808';
-import { badge, viewHeader } from '../ui/common.js?v=fe98808';
-import * as cloud from '../cloud.js?v=fe98808';
-import { render } from '../render.js?v=fe98808';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=fe98808';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=fe98808';
-import { normalizeIban } from '../../core/epc.js?v=fe98808';
-import { stockPanel } from './pilotage.js?v=fe98808';
-import { caisseSettingsTab } from './caisse-settings.js?v=fe98808';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=fe98808';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=fe98808';
+import { field, html, opt, raw } from '../html.js?v=71ecf60';
+import { isMicro } from '../render.js?v=71ecf60';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=71ecf60';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=71ecf60';
+import { ICONS } from '../icons.js?v=71ecf60';
+import { badge, viewHeader } from '../ui/common.js?v=71ecf60';
+import * as cloud from '../cloud.js?v=71ecf60';
+import { render } from '../render.js?v=71ecf60';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=71ecf60';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=71ecf60';
+import { normalizeIban } from '../../core/epc.js?v=71ecf60';
+import { stockPanel } from './pilotage.js?v=71ecf60';
+import { caisseSettingsTab } from './caisse-settings.js?v=71ecf60';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=71ecf60';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=71ecf60';
 
 // ------------------------------------------------------------------ paramètres
 

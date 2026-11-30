@@ -13,8 +13,8 @@
  * compte|date|montant|libellé|rang pour le CSV), et un ré-import ne crée aucun doublon.
  */
 
-import { parisDateOf } from './dates.js?v=fe98808';
-import { parseEuros } from './money.js?v=fe98808';
+import { parisDateOf } from './dates.js?v=71ecf60';
+import { parseEuros } from './money.js?v=71ecf60';
 
 // ------------------------------------------------------------------ outils
 

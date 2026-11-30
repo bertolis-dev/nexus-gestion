@@ -2,13 +2,13 @@
  * Écran « expenses ».
  */
 
-import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=fe98808';
-import * as cloud from '../cloud.js?v=fe98808';
-import { render } from '../render.js?v=fe98808';
-import { eur, ui, ws } from '../state.js?v=fe98808';
-import { save, toast } from '../store.js?v=fe98808';
-import { attachReceipt } from '../views/expenses.js?v=fe98808';
-import { saveNexusRhImport } from '../views/nexusrh-import.js?v=fe98808';
+import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=71ecf60';
+import * as cloud from '../cloud.js?v=71ecf60';
+import { render } from '../render.js?v=71ecf60';
+import { eur, ui, ws } from '../state.js?v=71ecf60';
+import { save, toast } from '../store.js?v=71ecf60';
+import { attachReceipt } from '../views/expenses.js?v=71ecf60';
+import { saveNexusRhImport } from '../views/nexusrh-import.js?v=71ecf60';
 
 /** Actions « expenses » : data-action → fonction. */
 /** Lignes de la facture d'acompte importée du même fournisseur dont le TTC égale l'acompte déduit (sinon null). */

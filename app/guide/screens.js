@@ -387,7 +387,7 @@ export const ECRANS = {
       'La vente au comptoir : scan des articles, panier, encaissement en espèces ou par carte sur le terminal Stripe, ticket, retours et clôture de caisse.',
     intro:
       p(
-        'À gauche, le champ de scan reçoit la douchette (elle tape le code puis Entrée) ou le nom d’un article ; en dessous, des onglets (Favoris, Tous, Produits, Services) et vos articles en tuiles de couleur. À droite, le ticket en cours, la TVA par taux, le <strong>total TTC</strong> et les boutons <strong>Carte bancaire</strong> et <strong>Espèces</strong>.',
+        'À gauche, le champ de scan reçoit la douchette (elle tape le code puis Entrée) ou le nom d’un article ; en dessous, des onglets (Favoris, Tous, Produits, Services) et vos articles en tuiles de couleur. À droite, le ticket en cours, la TVA par taux, le <strong>total TTC</strong> et les boutons <strong>Carte</strong> et <strong>Espèces</strong>.',
       ) +
       p(
         'Par carte, Nexus envoie le montant exact au terminal ; le client présente ou insère sa carte, et la vente n’est enregistrée que lorsque Stripe confirme le paiement. Pendant ce temps, le panier est bloqué.',

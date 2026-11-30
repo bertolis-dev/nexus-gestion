@@ -4,38 +4,38 @@
  * caisse-docs.js ; les actions dans actions/caisse.js.
  */
 
-import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=fe98808';
-import { field, html, raw } from '../html.js?v=fe98808';
-import { eur, ui, ws } from '../state.js?v=fe98808';
-import { badge, icon, viewHeader } from '../ui/common.js?v=fe98808';
-import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=fe98808';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=fe98808';
+import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=71ecf60';
+import { field, html, raw } from '../html.js?v=71ecf60';
+import { cloudState, eur, ui, ws } from '../state.js?v=71ecf60';
+import { badge, icon } from '../ui/common.js?v=71ecf60';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=71ecf60';
+import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=71ecf60';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=71ecf60';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
 
 export function viewCaisse(arg) {
+  const reg = posRegister();
+  const sub = arg === 'historique' || arg === 'cloture' || Boolean(arg?.startsWith('ticket-'));
+  return html`${posBar(reg, sub)}
+    <div class="pos-page">${caisseBody(arg)}</div>`;
+}
+
+function caisseBody(arg) {
   if (arg === 'historique') return viewHistory();
   if (arg === 'cloture') return viewClosing();
   if (arg?.startsWith('ticket-')) return viewTicket(arg.slice(7));
   const st = posState();
   const reg = posRegister();
-  const nav = html`<a class="btn btn-secondary" href="#/caisse/historique">${icon('clipboard', 14)} Historique</a
-    >${reg && ws.currentSession(reg.id) ? html`<a class="btn btn-secondary" href="#/caisse/cloture">${icon('lock', 14)} Clôture</a>` : ''}`;
-  const header = viewHeader(
-    'Caisse',
-    reg ? html`${reg.name}${reg.mode === 'test' ? html` ${badge('Mode test : sans effet réel', 'warning')}` : ''}` : 'Ventes au comptoir',
-    nav,
-  );
   if (!ui.demo && st.available === false)
-    return html`${header}
-      <div class="card">
-        <p style="margin:0">Le module Caisse n’est pas encore activé sur le serveur : la mise à jour de la base (migration 0037) doit être appliquée.</p>
-      </div>`;
-  if (!reg) return html`${header}${chooseRegister()}`;
+    return html`<div class="card">
+      <p style="margin:0">Le module Caisse n’est pas encore activé sur le serveur : la mise à jour de la base (migration 0037) doit être appliquée.</p>
+    </div>`;
+  if (!reg) return chooseRegister();
   const session = ws.currentSession(reg.id);
-  if (!session) return html`${header}${openForm(reg)}`;
-  return html`${posBar(reg, nav)} ${pendingFinalizations(reg)}
+  if (!session) return openForm(reg);
+  return html`${pendingFinalizations(reg)}
     <div class="pos-layout">
       <section class="pos-left" aria-label="Recherche et articles">${scanPanel()}${favorites()}</section>
       <section class="pos-right" aria-label="Panier">${cartPanel(reg)}</section>
@@ -43,18 +43,38 @@ export function viewCaisse(arg) {
     ${st.cash ? cashDialog() : ''} ${st.card ? cardDialog(reg) : ''}`;
 }
 
-/** Bandeau de caisse compact (comme sur un terminal de magasin) : nom de la caisse, mode, date et accès rapides. */
-function posBar(reg, nav) {
-  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const cashier = () => {
+  if (ui.demo) return 'Démonstration';
+  const u = cloudState.session?.user;
+  return u?.user_metadata?.full_name || u?.email || '';
+};
+
+/**
+ * Bandeau du terminal (la caisse s'ouvre en plein écran, sans le menu de l'application) : caisse, état,
+ * caissier, date et heure, accès à l'historique et à la clôture, et sortie de la caisse.
+ */
+function posBar(reg, sub) {
+  const open = Boolean(reg && ws.currentSession(reg.id));
+  const now = new Date();
+  const when = `${now.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  const title = html`Nexus Caisse${reg ? html` <span class="pos-bar-reg">· ${reg.name}</span>` : ''}`;
+  const who = cashier();
   return html`<header class="pos-bar">
     <div class="pos-bar-id">
-      <span class="pos-bar-dot" aria-hidden="true"></span>
-      <div>
-        <h1 class="pos-bar-title" tabindex="-1">${/caisse/i.test(reg.name) ? reg.name : `Caisse · ${reg.name}`}</h1>
-        <span class="pos-bar-sub">Caisse ouverte · ${today}${reg.mode === 'test' ? html` ${badge('Mode test : sans effet réel', 'warning')}` : ''}</span>
-      </div>
+      <span class="pos-bar-dot ${open ? 'is-open' : ''}" aria-hidden="true"></span>
+      ${sub ? html`<span class="pos-bar-title">${title}</span>` : html`<h1 class="pos-bar-title" tabindex="-1">${title}</h1>`}
+      ${reg?.mode === 'test' ? badge('Mode test : sans effet réel', 'warning') : ''}
     </div>
-    <nav class="pos-bar-nav" aria-label="Caisse">${nav}</nav>
+    <div class="pos-bar-meta"><span>${open ? 'Caisse ouverte' : 'Caisse fermée'}${who ? ` · ${who}` : ''}</span><span>${when}</span></div>
+    <nav class="pos-bar-nav" aria-label="Caisse">
+      ${
+        sub
+          ? html`<a class="pos-bar-btn" href="#/caisse">${icon('undo', 14)} Retour à la vente</a>`
+          : html`<a class="pos-bar-btn" href="#/caisse/historique">${icon('clipboard', 14)} Historique</a
+              >${open ? html`<a class="pos-bar-btn" href="#/caisse/cloture">${icon('lock', 14)} Clôture</a>` : ''}`
+      }
+      <a class="pos-bar-btn pos-bar-quit" href="#/accueil">${icon('exitDoor', 14)} Quitter la caisse</a>
+    </nav>
   </header>`;
 }
 
@@ -167,14 +187,6 @@ export function searchCatalog(query) {
 
 // Couleur stable par article (comme les touches de couleur des caisses) : même article, même couleur.
 const tint = (label) => [...String(label)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 8, 7);
-const initials = (label) =>
-  String(label)
-    .split(/[\s'’-]+/)
-    .filter((w) => /\p{L}|\d/u.test(w))
-    .slice(0, 2)
-    .map((w) => w[0].toLocaleUpperCase('fr'))
-    .join('');
-
 const FILTERS = [
   ['favoris', 'Favoris', (i) => i.favorite],
   ['tous', 'Tous', () => true],
@@ -212,7 +224,7 @@ function favorites() {
       ${list.map(
         (i) =>
           html`<button type="button" class="pos-tile pos-c${tint(i.label)}" data-action="pos-add" data-id="${i.id}" ${locked ? raw('disabled') : ''}>
-            <span class="pos-tile-mono" aria-hidden="true">${initials(i.label)}</span>
+            <span class="pos-tile-pic" aria-hidden="true">${raw(POS_ICONS[posIconName(i.label, i.nature)])}</span>
             <span class="pos-tile-label">${i.label}</span>
             <span class="pos-tile-price">${eur(unitTtcOf(i, franchise()))}</span>
           </button>`,
@@ -230,89 +242,91 @@ function cartPanel(reg) {
   const parked = parkedCarts();
   const count = lines.reduce((n, l) => n + l.qty, 0);
   return html`<div class="pos-cart">
-    <div class="pos-cart-head">
-      <div>
-        <h2>Ticket en cours</h2>
-        <span class="pos-cart-count">${lines.length ? `${qtyTxt(Math.round(count * 1000) / 1000)} article${count > 1 ? 's' : ''}` : 'Aucun article'}</span>
+    <div class="pos-paper">
+      <div class="pos-cart-head">
+        <div>
+          <h2>Ticket en cours</h2>
+          <span class="pos-cart-count">${lines.length ? `${qtyTxt(Math.round(count * 1000) / 1000)} article${count > 1 ? 's' : ''}` : 'Aucun article'}</span>
+        </div>
+        ${lines.length ? html`<button type="button" class="pos-head-btn" data-action="pos-clear" ${locked ? raw('disabled') : ''}>${icon('close', 14)} Vider</button>` : ''}
       </div>
-      ${lines.length ? html`<button type="button" class="pos-head-btn" data-action="pos-clear" ${locked ? raw('disabled') : ''}>${icon('close', 14)} Vider</button>` : ''}
-    </div>
-    ${
-      lines.length
-        ? html`<ul class="pos-lines">
-              ${lines.map(
-                (l, i) =>
-                  html`<li class="pos-line ${st.flash === i ? 'pos-flash' : ''}" ${st.flash === i ? raw('aria-live="polite"') : ''}>
-                    <div class="pos-line-top">
-                      <span class="pos-line-qty" aria-hidden="true">${qtyTxt(l.qty)}</span>
-                      <div class="pos-line-main">
-                        <span class="pos-line-label">${l.label}</span>
-                        <span class="text-muted pos-line-unit"
-                          >${eur(l.unitTtc)} × ${qtyTxt(l.qty)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''} · TVA ${pctTxt(l.vatRateBp)}</span
-                        >
+      ${
+        lines.length
+          ? html`<ul class="pos-lines">
+                ${lines.map(
+                  (l, i) =>
+                    html`<li class="pos-line ${st.flash === i ? 'pos-flash' : ''}" ${st.flash === i ? raw('aria-live="polite"') : ''}>
+                      <div class="pos-line-top">
+                        <span class="pos-line-qty" aria-hidden="true">${qtyTxt(l.qty)}</span>
+                        <div class="pos-line-main">
+                          <span class="pos-line-label">${l.label}</span>
+                          <span class="text-muted pos-line-unit"
+                            >${eur(l.unitTtc)} × ${qtyTxt(l.qty)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''} · TVA ${pctTxt(l.vatRateBp)}</span
+                          >
+                        </div>
+                        <strong class="pos-line-total">${eur(lineTtc(l))}</strong>
                       </div>
-                      <strong class="pos-line-total">${eur(lineTtc(l))}</strong>
-                    </div>
-                    <div class="pos-line-ctrl">
-                      <button
-                        type="button"
-                        class="btn btn-secondary pos-step"
-                        data-action="pos-qty-step"
-                        data-index="${i}"
-                        data-value="-1"
-                        aria-label="Diminuer la quantité de ${l.label}"
-                        ${locked ? raw('disabled') : ''}
-                      >
-                        −
-                      </button>
-                      <input
-                        class="input pos-qty"
-                        data-pos-qty="${i}"
-                        value="${qtyTxt(l.qty)}"
-                        inputmode="decimal"
-                        aria-label="Quantité de ${l.label}"
-                        ${locked ? raw('disabled') : ''}
-                      />
-                      <button
-                        type="button"
-                        class="btn btn-secondary pos-step"
-                        data-action="pos-qty-step"
-                        data-index="${i}"
-                        data-value="1"
-                        aria-label="Augmenter la quantité de ${l.label}"
-                        ${locked ? raw('disabled') : ''}
-                      >
-                        +
-                      </button>
-                      ${manager ? html`<input class="input pos-disc" data-pos-discount="${i}" value="${l.discountBp ? String(l.discountBp / 100).replace('.', ',') : ''}" placeholder="Remise %" inputmode="decimal" aria-label="Remise sur ${l.label} (%)" ${locked ? raw('disabled') : ''} />` : ''}
-                      <button
-                        type="button"
-                        class="btn-icon pos-line-remove"
-                        data-action="pos-remove"
-                        data-index="${i}"
-                        aria-label="Retirer ${l.label} du panier"
-                        ${locked ? raw('disabled') : ''}
-                      >
-                        ${icon('close', 16)}
-                      </button>
-                    </div>
-                  </li>`,
-              )}
-            </ul>
-            <dl class="pos-vat">
-              ${totals.byRate.map(
-                (r) =>
-                  html`<div>
-                    <dt>TVA ${pctTxt(r.rateBp)} sur ${eur(r.ht)} HT</dt>
-                    <dd>${eur(r.vat)}</dd>
-                  </div>`,
-              )}
-            </dl>`
-        : html`<div class="pos-cart-empty">
-            <span class="pos-cart-empty-icon" aria-hidden="true">${icon('scanFrame', 34)}</span>
-            <p>Scannez un article ou touchez une tuile à gauche.</p>
-          </div>`
-    }
+                      <div class="pos-line-ctrl">
+                        <button
+                          type="button"
+                          class="btn btn-secondary pos-step"
+                          data-action="pos-qty-step"
+                          data-index="${i}"
+                          data-value="-1"
+                          aria-label="Diminuer la quantité de ${l.label}"
+                          ${locked ? raw('disabled') : ''}
+                        >
+                          −
+                        </button>
+                        <input
+                          class="input pos-qty"
+                          data-pos-qty="${i}"
+                          value="${qtyTxt(l.qty)}"
+                          inputmode="decimal"
+                          aria-label="Quantité de ${l.label}"
+                          ${locked ? raw('disabled') : ''}
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-secondary pos-step"
+                          data-action="pos-qty-step"
+                          data-index="${i}"
+                          data-value="1"
+                          aria-label="Augmenter la quantité de ${l.label}"
+                          ${locked ? raw('disabled') : ''}
+                        >
+                          +
+                        </button>
+                        ${manager ? html`<input class="input pos-disc" data-pos-discount="${i}" value="${l.discountBp ? String(l.discountBp / 100).replace('.', ',') : ''}" placeholder="Remise %" inputmode="decimal" aria-label="Remise sur ${l.label} (%)" ${locked ? raw('disabled') : ''} />` : ''}
+                        <button
+                          type="button"
+                          class="btn-icon pos-line-remove"
+                          data-action="pos-remove"
+                          data-index="${i}"
+                          aria-label="Retirer ${l.label} du panier"
+                          ${locked ? raw('disabled') : ''}
+                        >
+                          ${icon('close', 16)}
+                        </button>
+                      </div>
+                    </li>`,
+                )}
+              </ul>
+              <dl class="pos-vat">
+                ${totals.byRate.map(
+                  (r) =>
+                    html`<div>
+                      <dt>TVA ${pctTxt(r.rateBp)} sur ${eur(r.ht)} HT</dt>
+                      <dd>${eur(r.vat)}</dd>
+                    </div>`,
+                )}
+              </dl>`
+          : html`<div class="pos-cart-empty">
+              <span class="pos-cart-empty-icon" aria-hidden="true">${icon('scanFrame', 34)}</span>
+              <p>Scannez un article ou touchez une tuile à gauche.</p>
+            </div>`
+      }
+    </div>
     <div class="pos-cart-foot">
       <div class="pos-total" aria-live="polite"><span>Total TTC</span><strong>${eur(totals.totalTtc)}</strong></div>
       <div class="pos-pay pos-pay-main">
@@ -322,7 +336,7 @@ function cartPanel(reg) {
           data-action="pos-card"
           ${!lines.length || locked || !reg.readerId ? raw('disabled') : ''}
         >
-          ${icon('card', 20)} Carte bancaire
+          ${icon('card', 20)} Carte
         </button>
         <button type="button" class="btn pos-big pos-pay-cash" data-action="pos-cash" ${!lines.length || locked ? raw('disabled') : ''}>
           ${icon('coin', 20)} Espèces

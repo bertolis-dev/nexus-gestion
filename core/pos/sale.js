@@ -4,8 +4,8 @@
  * correction est un retour (opération en moins) rattaché à la vente.
  */
 
-import { divRound, sum } from '../money.js?v=fe98808';
-import { cartTotals, lineTtc } from './cart.js?v=fe98808';
+import { divRound, sum } from '../money.js?v=71ecf60';
+import { cartTotals, lineTtc } from './cart.js?v=71ecf60';
 
 export class SaleError extends Error {}
 
