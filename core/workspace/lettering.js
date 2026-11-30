@@ -3,7 +3,7 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { sum } from '../money.js?v=71ecf60';
+import { sum } from '../money.js?v=7529c2a';
 
 const tryLetter = (ledger, refs, date) => {
   try {

@@ -4,7 +4,7 @@
  * plus récente de l'application n'est jamais interprété au hasard.
  */
 
-import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=71ecf60';
+import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=7529c2a';
 
 export const SCHEMA_VERSION = 2;
 

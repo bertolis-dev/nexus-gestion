@@ -2,14 +2,14 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=71ecf60';
-import { ICONS } from '../icons.js?v=71ecf60';
-import { isMicro } from '../render.js?v=71ecf60';
-import { eur, today, ui, ws } from '../state.js?v=71ecf60';
-import { allocationCard } from './closing.js?v=71ecf60';
-import { franchiseBanner } from './micro.js?v=71ecf60';
-import { forecastCard } from './forecast.js?v=71ecf60';
-import { activityCard } from './stats.js?v=71ecf60';
+import { html, raw } from '../html.js?v=7529c2a';
+import { ICONS } from '../icons.js?v=7529c2a';
+import { isMicro } from '../render.js?v=7529c2a';
+import { eur, today, ui, ws } from '../state.js?v=7529c2a';
+import { allocationCard } from './closing.js?v=7529c2a';
+import { franchiseBanner } from './micro.js?v=7529c2a';
+import { forecastCard } from './forecast.js?v=7529c2a';
+import { activityCard } from './stats.js?v=7529c2a';
 
 // ------------------------------------------------------------------ accueil
 
@@ -34,7 +34,15 @@ export function viewHome() {
         ><a class="btn btn-ghost-light btn-sm" href="#/depenses">Ajouter une dépense</a>
       </div>
     </div>
-    ${franchiseBanner()}
+    ${franchiseBanner()} ${setupCard()}
+    ${
+      ui.backupPaused
+        ? html`<div class="notice-gold" role="status" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <span><strong>Sauvegarde automatique en pause</strong> : le navigateur demande de réautoriser l’accès au dossier de sauvegarde.</span>
+            <button type="button" class="btn btn-gold btn-sm" data-action="backup-resume">Autoriser et sauvegarder</button>
+          </div>`
+        : ''
+    }
     <div class="kpi-grid">
       ${kpi('coin', d.cash, 'Trésorerie', '#/banque', true)} ${kpi('receipt', d.receivable, 'Ce que mes clients me doivent', '#/ventes')}
       ${kpi('trendingUp', d.revenue, "Chiffre d'affaires de l'exercice", '#/ventes')}
@@ -63,4 +71,51 @@ export function viewHome() {
       }
     </div>
     ${activityCard()} ${forecastCard()}`;
+}
+
+const SETUP_KEY = () => `nexus-premiers-pas-masques-${ws.company.id || 'local'}`;
+
+/** Premiers pas d'un nouveau dossier : ce qui reste à régler pour facturer et suivre sa trésorerie. */
+export function setupSteps() {
+  const c = ws.company;
+  return [
+    { done: Boolean(c.siren && c.address), label: 'Compléter les coordonnées de l’entreprise (SIREN, adresse)', href: '#/parametres' },
+    { done: Boolean(c.iban), label: 'Ajouter votre IBAN, pour être payé par virement', href: '#/parametres' },
+    { done: Boolean(c.logo), label: 'Ajouter votre logo sur les factures', href: '#/parametres' },
+    { done: ws.clients.length > 0, label: 'Créer votre premier client', href: '#/clients' },
+    { done: ws.book.invoices.some((i) => i.status === 'issued'), label: 'Émettre votre première facture', href: '#/ventes/nouvelle' },
+    { done: ws.transactions.length > 0, label: 'Importer un relevé bancaire', href: '#/banque' },
+  ];
+}
+
+function setupCard() {
+  if (ui.demo) return '';
+  const steps = setupSteps();
+  const done = steps.filter((s) => s.done).length;
+  let hidden = false;
+  try {
+    hidden = localStorage.getItem(SETUP_KEY()) === '1';
+  } catch {
+    // Stockage indisponible (navigation privée) : la liste reste affichée.
+  }
+  if (done === steps.length || hidden) return '';
+  return html`<div class="card setup-card" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Premiers pas · ${done} sur ${steps.length}</h2>
+      <button type="button" class="btn-link" data-action="setup-hide">Masquer</button>
+    </div>
+    <div class="setup-progress" role="progressbar" aria-label="Premiers pas" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}">
+      <span style="width:${Math.round((done / steps.length) * 100)}%"></span>
+    </div>
+    <ul class="setup-list">
+      ${steps.map(
+        (s) =>
+          html`<li class="${s.done ? 'is-done' : ''}">
+            <span class="setup-check" aria-hidden="true">${s.done ? raw(ICONS.check) : ''}</span>
+            ${s.done ? html`<span>${s.label}</span>` : html`<a href="${s.href}">${s.label}</a>`}
+            <span class="visually-hidden">${s.done ? ' : fait' : ' : à faire'}</span>
+          </li>`,
+      )}
+    </ul>
+  </div>`;
 }

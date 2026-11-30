@@ -2,13 +2,14 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=71ecf60';
-import { removeDemo } from '../demo-store.js?v=71ecf60';
-import { $, render, renderApp } from '../render.js?v=71ecf60';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=71ecf60';
-import { download, setTheme, toast } from '../store.js?v=71ecf60';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=71ecf60';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=71ecf60';
+import * as cloud from '../cloud.js?v=7529c2a';
+import { removeDemo } from '../demo-store.js?v=7529c2a';
+import { $, render, renderApp } from '../render.js?v=7529c2a';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=7529c2a';
+import { download, setTheme, toast } from '../store.js?v=7529c2a';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=7529c2a';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=7529c2a';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=7529c2a';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {
@@ -95,6 +96,42 @@ export const actionsTable = {
   },
   print: async () => {
     return window.print();
+  },
+  'backup-folder': async () => {
+    try {
+      const last = await chooseBackupFolder();
+      ui.backupInfo = null;
+      toast(`Sauvegarde automatique activée : ${last.name} enregistré.`);
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast(`Dossier inaccessible : ${err?.message || err}`, true);
+    }
+    return render();
+  },
+  'backup-resume': async () => {
+    try {
+      const last = await resumeBackup();
+      ui.backupInfo = null;
+      if (last) toast(`Sauvegarde du jour enregistrée : ${last.name}.`);
+      else toast('Accès au dossier refusé : la sauvegarde automatique reste en pause.', true);
+    } catch (err) {
+      toast(`Dossier inaccessible : ${err?.message || err}. Choisissez-le à nouveau dans Paramètres › Mes données.`, true);
+    }
+    return render();
+  },
+  'backup-stop': async () => {
+    await stopBackup();
+    ui.backupInfo = null;
+    toast('Sauvegarde automatique arrêtée. Les copies déjà faites restent dans le dossier.');
+    return render();
+  },
+  'setup-hide': async () => {
+    try {
+      localStorage.setItem(`nexus-premiers-pas-masques-${ws.company.id || 'local'}`, '1');
+    } catch {
+      // Stockage indisponible : la liste reviendra à la prochaine ouverture.
+    }
+    toast('Premiers pas masqués. Vous retrouverez chaque réglage dans les Paramètres.');
+    return render();
   },
   backup: async () => {
     return download(`nexus-gestion-${today()}.json`, JSON.stringify(ws.toJSON(), null, 2), 'application/json');

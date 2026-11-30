@@ -2,12 +2,12 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=71ecf60';
-import { Workspace } from '../core/workspace.js?v=71ecf60';
-import { vatNumberFromSiren } from '../core/company.js?v=71ecf60';
-import { render } from './render.js?v=71ecf60';
-import { frDate, setWs, today, ui, ws } from './state.js?v=71ecf60';
-import { save, toast } from './store.js?v=71ecf60';
+import { parseBankCsv } from '../core/bank.js?v=7529c2a';
+import { Workspace } from '../core/workspace.js?v=7529c2a';
+import { vatNumberFromSiren } from '../core/company.js?v=7529c2a';
+import { render } from './render.js?v=7529c2a';
+import { frDate, setWs, today, ui, ws } from './state.js?v=7529c2a';
+import { save, toast } from './store.js?v=7529c2a';
 
 // ------------------------------------------------------------------ démonstration
 
@@ -46,6 +46,7 @@ export function seedDemo() {
             nature: 'biens',
             barcode: '0012345678905',
             favorite: true,
+            category: 'Papeterie',
             tracked: true,
             stockInitial: 40,
             stockAlert: 5,
@@ -59,6 +60,7 @@ export function seedDemo() {
             nature: 'biens',
             barcode: '3760012345670',
             favorite: true,
+            category: 'Papeterie',
             tracked: true,
             stockInitial: 25,
             stockAlert: 3,
@@ -71,10 +73,19 @@ export function seedDemo() {
             nature: 'biens',
             barcode: '9782070612758',
             favorite: true,
+            category: 'Librairie',
             tracked: true,
             stockInitial: 12,
           },
-          { id: 'cat-demo-4', label: 'Atelier conseil (1 h)', unitPrice: 6000, vatRateBp: 2000, nature: 'services', favorite: true },
+          { id: 'cat-demo-4', label: 'Atelier conseil (1 h)', unitPrice: 6000, vatRateBp: 2000, nature: 'services', favorite: true, category: 'Services' },
+          // Articles de boutique (écran Caisse) : un onglet par catégorie.
+          { id: 'cat-demo-5', label: 'Agenda 2027', unitPrice: 1375, priceTtc: 1650, vatRateBp: 2000, nature: 'biens', category: 'Papeterie' },
+          { id: 'cat-demo-6', label: 'Café en grains 250 g', unitPrice: 701, priceTtc: 740, vatRateBp: 550, nature: 'biens', category: 'Épicerie' },
+          { id: 'cat-demo-7', label: 'Thé vert bio 100 g', unitPrice: 777, priceTtc: 820, vatRateBp: 550, nature: 'biens', category: 'Épicerie' },
+          { id: 'cat-demo-8', label: 'Bougie parfumée', unitPrice: 1575, priceTtc: 1890, vatRateBp: 2000, nature: 'biens', category: 'Maison' },
+          { id: 'cat-demo-9', label: 'Mug céramique', unitPrice: 917, priceTtc: 1100, vatRateBp: 2000, nature: 'biens', category: 'Maison' },
+          { id: 'cat-demo-10', label: 'Tote bag en coton', unitPrice: 1250, priceTtc: 1500, vatRateBp: 2000, nature: 'biens', category: 'Maison' },
+          { id: 'cat-demo-11', label: 'Savon artisanal', unitPrice: 575, priceTtc: 690, vatRateBp: 2000, nature: 'biens', category: 'Maison' },
         ],
       },
     }),

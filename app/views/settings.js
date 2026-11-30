@@ -2,21 +2,23 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=71ecf60';
-import { isMicro } from '../render.js?v=71ecf60';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=71ecf60';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=71ecf60';
-import { ICONS } from '../icons.js?v=71ecf60';
-import { badge, viewHeader } from '../ui/common.js?v=71ecf60';
-import * as cloud from '../cloud.js?v=71ecf60';
-import { render } from '../render.js?v=71ecf60';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=71ecf60';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=71ecf60';
-import { normalizeIban } from '../../core/epc.js?v=71ecf60';
-import { stockPanel } from './pilotage.js?v=71ecf60';
-import { caisseSettingsTab } from './caisse-settings.js?v=71ecf60';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=71ecf60';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=71ecf60';
+import { field, html, opt, raw } from '../html.js?v=7529c2a';
+import { isMicro } from '../render.js?v=7529c2a';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=7529c2a';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=7529c2a';
+import { catalogCategories } from '../../core/catalog.js?v=7529c2a';
+import { backupStatus } from '../backup-folder.js?v=7529c2a';
+import { ICONS } from '../icons.js?v=7529c2a';
+import { badge, viewHeader } from '../ui/common.js?v=7529c2a';
+import * as cloud from '../cloud.js?v=7529c2a';
+import { render } from '../render.js?v=7529c2a';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=7529c2a';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=7529c2a';
+import { normalizeIban } from '../../core/epc.js?v=7529c2a';
+import { stockPanel } from './pilotage.js?v=7529c2a';
+import { caisseSettingsTab } from './caisse-settings.js?v=7529c2a';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=7529c2a';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=7529c2a';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -165,6 +167,18 @@ function catalogTab() {
             data-barcode-field
           />`,
           { hint: 'Facultatif. Les zéros du début sont gardés ; un code ne peut désigner qu’un article.' },
+        )}
+        ${field(
+          'Catégorie',
+          html`<input
+              class="input"
+              name="category"
+              value="${it.category || ''}"
+              maxlength="40"
+              list="catalog-categories"
+              placeholder="Ex. : Papeterie"
+            /><datalist id="catalog-categories">${catalogCategories(ws.company.catalog).map((c) => html`<option value="${c}"></option>`)}</datalist>`,
+          { hint: 'Facultatif. Chaque catégorie devient un onglet de l’écran Caisse.' },
         )}
         ${field('Prix TTC en caisse', html`<input class="input" name="priceTtc" inputmode="decimal" value="${money(it.priceTtc)}" placeholder="Facultatif" />`, { hint: 'Le prix affiché en magasin, s’il est arrondi (ex. : 12,90).' })}
       </div>
@@ -436,18 +450,60 @@ function openingTab() {
 }
 
 function dataTab() {
-  return html`<div class="card" style="display:flex;flex-direction:column;gap:10px">
-    <h2>Mes données</h2>
+  return html`${backupCard()}
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h2>Mes données</h2>
+      <p class="text-muted" style="margin:0">
+        ${ui.demo ? 'Démonstration : ces données fictives restent dans ce navigateur.' : 'Vos données sont enregistrées en base (hébergement à Paris), accessibles uniquement avec votre mot de passe et votre code de vérification.'}
+        Elles vous appartiennent : téléchargez-les à tout moment (comptabilité, factures, clients, banque, journal d’audit), dans un format lisible par tout
+        autre logiciel.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" data-action="data-export">Exporter toutes mes données</button
+        ><button class="btn btn-secondary" data-action="backup">Télécharger une copie de sauvegarde</button
+        ><button class="btn btn-secondary" data-action="${ui.demo ? 'demo-exit' : 'sign-out'}">
+          ${ui.demo ? 'Quitter la démonstration' : 'Se déconnecter'}
+        </button>
+      </div>
+    </div>`;
+}
+
+/** Sauvegarde automatique quotidienne dans un dossier de l'ordinateur (app/backup-folder.js). */
+function backupCard() {
+  if (ui.demo) return '';
+  const info = ui.backupInfo;
+  if (info === undefined || info === null) {
+    ui.backupInfo = false;
+    backupStatus().then((i) => {
+      ui.backupInfo = i;
+      render();
+    });
+  }
+  const i = info || {};
+  const when = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+  return html`<div class="card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+    <h2>Sauvegarde automatique</h2>
     <p class="text-muted" style="margin:0">
-      ${ui.demo ? 'Démonstration : ces données fictives restent dans ce navigateur.' : 'Vos données sont enregistrées en base (hébergement à Paris), accessibles uniquement avec votre mot de passe et votre code de vérification.'}
-      Elles vous appartiennent : téléchargez-les à tout moment (comptabilité, factures, clients, banque, journal d’audit), dans un format lisible par tout autre
-      logiciel.
+      Chaque jour, à l’ouverture de Nexus, une copie complète de vos données est enregistrée dans le dossier de votre choix ; les 30 dernières sont gardées.
+      Choisissez un dossier OneDrive, Google Drive ou Dropbox : la copie part aussi en dehors de votre ordinateur.
     </p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-secondary" data-action="data-export">Exporter toutes mes données</button
-      ><button class="btn btn-secondary" data-action="backup">Télécharger une copie de sauvegarde</button
-      ><button class="btn btn-secondary" data-action="${ui.demo ? 'demo-exit' : 'sign-out'}">${ui.demo ? 'Quitter la démonstration' : 'Se déconnecter'}</button>
-    </div>
+    ${
+      i.supported === false
+        ? html`<p style="margin:0">
+            Ce navigateur ne permet pas d’écrire dans un dossier : ouvrez Nexus avec Edge ou Chrome, ou téléchargez une copie ci-dessous.
+          </p>`
+        : i.folder
+          ? html`<p style="margin:0">
+                Dossier : <strong>${i.folder}</strong>${i.last ? html` · dernière copie le ${when(i.last.at)}` : ''}
+                ${i.needsPermission ? html` · ${badge('En pause : autorisation à renouveler', 'warning')}` : ''}
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                ${i.needsPermission ? html`<button class="btn btn-primary" data-action="backup-resume">Autoriser et sauvegarder</button>` : ''}
+                <button class="btn btn-secondary" data-action="backup-folder">Changer de dossier</button
+                ><button class="btn btn-secondary" data-action="backup-stop">Arrêter</button>
+              </div>`
+          : html`<div><button class="btn btn-primary" data-action="backup-folder">Choisir le dossier de sauvegarde</button></div>`
+    }
   </div>`;
 }
 

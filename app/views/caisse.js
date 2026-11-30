@@ -4,13 +4,14 @@
  * caisse-docs.js ; les actions dans actions/caisse.js.
  */
 
-import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=71ecf60';
-import { field, html, raw } from '../html.js?v=71ecf60';
-import { cloudState, eur, ui, ws } from '../state.js?v=71ecf60';
-import { badge, icon } from '../ui/common.js?v=71ecf60';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=71ecf60';
-import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=71ecf60';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=71ecf60';
+import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=7529c2a';
+import { catalogCategories } from '../../core/catalog.js?v=7529c2a';
+import { field, html, raw } from '../html.js?v=7529c2a';
+import { cloudState, eur, ui, ws } from '../state.js?v=7529c2a';
+import { badge, icon } from '../ui/common.js?v=7529c2a';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=7529c2a';
+import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=7529c2a';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=7529c2a';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -187,12 +188,20 @@ export function searchCatalog(query) {
 
 // Couleur stable par article (comme les touches de couleur des caisses) : même article, même couleur.
 const tint = (label) => [...String(label)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 8, 7);
-const FILTERS = [
-  ['favoris', 'Favoris', (i) => i.favorite],
-  ['tous', 'Tous', () => true],
-  ['biens', 'Produits', (i) => i.nature === 'biens'],
-  ['services', 'Services', (i) => i.nature !== 'biens'],
-];
+/**
+ * Onglets : Favoris, puis les catégories choisies dans les fiches articles (« Papeterie »…), puis Tous.
+ * Sans catégorie dans le catalogue : Produits et Services à la place.
+ */
+function filters(cat) {
+  const cats = catalogCategories(cat);
+  const middle = cats.length
+    ? cats.map((c) => [`cat:${c}`, c, (i) => i.category === c])
+    : [
+        ['biens', 'Produits', (i) => i.nature === 'biens'],
+        ['services', 'Services', (i) => i.nature !== 'biens'],
+      ];
+  return [['favoris', 'Favoris', (i) => i.favorite], ...middle, ['tous', 'Tous', () => true]];
+}
 
 function favorites() {
   const cat = ws.company.catalog || [];
@@ -201,7 +210,7 @@ function favorites() {
       <p style="margin:0">Le catalogue est vide : ajoutez vos articles dans <a href="#/parametres/catalogue">Paramètres › Prestations et articles</a>.</p>
     </div>`;
   const st = posState();
-  const tabs = FILTERS.filter(([key, , keep]) => key === 'tous' || cat.some(keep));
+  const tabs = filters(cat).filter(([key, , keep]) => key === 'tous' || cat.some(keep));
   const current = tabs.find(([key]) => key === st.filter) || tabs[0];
   const list = cat.filter(current[2]).slice(0, 60);
   const locked = Boolean(st.card);
