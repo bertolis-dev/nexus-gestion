@@ -3,16 +3,16 @@
  * espace client, rapprochement en un clic et exports des listes.
  */
 
-import { parseBudget } from '../../core/budget.js?v=d9f2509';
-import { parseDuration } from '../../core/timesheet.js?v=d9f2509';
-import { clientAux } from '../../core/invoices.js?v=d9f2509';
-import { invoicesCsv, purchasesCsv } from '../../core/exports.js?v=d9f2509';
-import { categoryById } from '../../core/pcg.js?v=d9f2509';
-import * as cloud from '../cloud.js?v=d9f2509';
-import { render } from '../render.js?v=d9f2509';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=d9f2509';
-import { download, save, toast } from '../store.js?v=d9f2509';
-import { runRemuneration } from '../views/pilotage.js?v=d9f2509';
+import { parseBudget } from '../../core/budget.js?v=9cc05d2';
+import { parseDuration } from '../../core/timesheet.js?v=9cc05d2';
+import { clientAux } from '../../core/invoices.js?v=9cc05d2';
+import { invoicesCsv, purchasesCsv } from '../../core/exports.js?v=9cc05d2';
+import { categoryById } from '../../core/pcg.js?v=9cc05d2';
+import * as cloud from '../cloud.js?v=9cc05d2';
+import { render } from '../render.js?v=9cc05d2';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=9cc05d2';
+import { download, save, toast } from '../store.js?v=9cc05d2';
+import { runRemuneration } from '../views/pilotage.js?v=9cc05d2';
 
 const cents = (text) => {
   const raw = String(text || '')

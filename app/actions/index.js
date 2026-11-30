@@ -3,22 +3,22 @@
  */
 
 /** Table de toutes les actions (clics sur un élément data-action), réparties par domaine. */
-import { actionsTable as site } from './site.js?v=d9f2509';
-import { actionsTable as shell } from './shell.js?v=d9f2509';
-import { actionsTable as sales } from './sales.js?v=d9f2509';
-import { actionsTable as expenses } from './expenses.js?v=d9f2509';
-import { actionsTable as bank } from './bank.js?v=d9f2509';
-import { actionsTable as compta } from './compta.js?v=d9f2509';
-import { actionsTable as vat } from './vat.js?v=d9f2509';
-import { actionsTable as closing } from './closing.js?v=d9f2509';
-import { actionsTable as micro } from './micro.js?v=d9f2509';
-import { actionsTable as settings } from './settings.js?v=d9f2509';
-import { actionsTable as clients } from './clients.js?v=d9f2509';
-import { actionsTable as pilotage } from './pilotage.js?v=d9f2509';
-import { actionsTable as rebill } from '../views/rebill.js?v=d9f2509';
-import { actionsTable as caisse } from './caisse.js?v=d9f2509';
-import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=d9f2509';
-import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=d9f2509';
+import { actionsTable as site } from './site.js?v=9cc05d2';
+import { actionsTable as shell } from './shell.js?v=9cc05d2';
+import { actionsTable as sales } from './sales.js?v=9cc05d2';
+import { actionsTable as expenses } from './expenses.js?v=9cc05d2';
+import { actionsTable as bank } from './bank.js?v=9cc05d2';
+import { actionsTable as compta } from './compta.js?v=9cc05d2';
+import { actionsTable as vat } from './vat.js?v=9cc05d2';
+import { actionsTable as closing } from './closing.js?v=9cc05d2';
+import { actionsTable as micro } from './micro.js?v=9cc05d2';
+import { actionsTable as settings } from './settings.js?v=9cc05d2';
+import { actionsTable as clients } from './clients.js?v=9cc05d2';
+import { actionsTable as pilotage } from './pilotage.js?v=9cc05d2';
+import { actionsTable as rebill } from '../views/rebill.js?v=9cc05d2';
+import { actionsTable as caisse } from './caisse.js?v=9cc05d2';
+import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=9cc05d2';
+import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=9cc05d2';
 
 const ACTIONS = {
   ...site,
@@ -39,7 +39,7 @@ const ACTIONS = {
   ...caissePayout,
 };
 
-import { ui } from '../state.js?v=d9f2509';
+import { ui } from '../state.js?v=9cc05d2';
 
 /** Exécute l'action demandée par un clic ; sans effet si elle est inconnue. */
 export function runAction(action, ctx) {

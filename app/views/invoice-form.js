@@ -2,16 +2,16 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=d9f2509';
-import { parseEuros } from '../../core/money.js?v=d9f2509';
-import { field, html, opt, raw } from '../html.js?v=d9f2509';
-import { ICONS } from '../icons.js?v=d9f2509';
-import { issueLink } from '../render.js?v=d9f2509';
-import { eur, pct, today, ui, ws } from '../state.js?v=d9f2509';
-import { save } from '../store.js?v=d9f2509';
-import { viewHeader } from '../ui/common.js?v=d9f2509';
-import { NEW_DOC_ROUTES } from './sales.js?v=d9f2509';
-import { rebillNotice } from './rebill.js?v=d9f2509';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=9cc05d2';
+import { parseEuros } from '../../core/money.js?v=9cc05d2';
+import { field, html, opt, raw } from '../html.js?v=9cc05d2';
+import { ICONS } from '../icons.js?v=9cc05d2';
+import { issueLink } from '../render.js?v=9cc05d2';
+import { eur, pct, today, ui, ws } from '../state.js?v=9cc05d2';
+import { save } from '../store.js?v=9cc05d2';
+import { viewHeader } from '../ui/common.js?v=9cc05d2';
+import { NEW_DOC_ROUTES } from './sales.js?v=9cc05d2';
+import { rebillNotice } from './rebill.js?v=9cc05d2';
 
 export function emptyLine() {
   return {
