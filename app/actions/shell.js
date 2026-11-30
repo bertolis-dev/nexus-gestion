@@ -2,13 +2,13 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=9cc05d2';
-import { removeDemo } from '../demo-store.js?v=9cc05d2';
-import { $, render, renderApp } from '../render.js?v=9cc05d2';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=9cc05d2';
-import { download, setTheme, toast } from '../store.js?v=9cc05d2';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=9cc05d2';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=9cc05d2';
+import * as cloud from '../cloud.js?v=c94d535';
+import { removeDemo } from '../demo-store.js?v=c94d535';
+import { $, render, renderApp } from '../render.js?v=c94d535';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=c94d535';
+import { download, setTheme, toast } from '../store.js?v=c94d535';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=c94d535';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=c94d535';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {

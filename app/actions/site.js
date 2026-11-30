@@ -2,12 +2,12 @@
  * Écran « site ».
  */
 
-import { seedDemo } from '../demo.js?v=9cc05d2';
-import { promptInstall } from '../pwa.js?v=9cc05d2';
-import { $, render } from '../render.js?v=9cc05d2';
-import { closeLightbox, openLightbox } from '../site/landing.js?v=9cc05d2';
-import { ui } from '../state.js?v=9cc05d2';
-import { toast } from '../store.js?v=9cc05d2';
+import { seedDemo } from '../demo.js?v=c94d535';
+import { promptInstall } from '../pwa.js?v=c94d535';
+import { $, render } from '../render.js?v=c94d535';
+import { closeLightbox, openLightbox } from '../site/landing.js?v=c94d535';
+import { ui } from '../state.js?v=c94d535';
+import { toast } from '../store.js?v=c94d535';
 
 /** Actions « site » : data-action → fonction. */
 export const actionsTable = {

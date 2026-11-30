@@ -3,8 +3,8 @@
  * Méthode installée sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { sum } from '../money.js?v=9cc05d2';
-import { isOnReceipt, receiptEvents, receiptTargets } from '../receipts.js?v=9cc05d2';
+import { sum } from '../money.js?v=c94d535';
+import { isOnReceipt, receiptEvents, receiptTargets } from '../receipts.js?v=c94d535';
 
 export const receiptVatMethods = {
   /**

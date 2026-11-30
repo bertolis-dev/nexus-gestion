@@ -4,13 +4,13 @@
  * Actions et formulaires dans le même fichier (préfixe posset-).
  */
 
-import { field, html, opt, raw } from '../html.js?v=9cc05d2';
-import { cloudState, ui, ws } from '../state.js?v=9cc05d2';
-import { badge } from '../ui/common.js?v=9cc05d2';
-import { isPosManager, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=9cc05d2';
-import * as caisse from '../caisse-cloud.js?v=9cc05d2';
-import { render } from '../render.js?v=9cc05d2';
-import { save, toast } from '../store.js?v=9cc05d2';
+import { field, html, opt, raw } from '../html.js?v=c94d535';
+import { cloudState, ui, ws } from '../state.js?v=c94d535';
+import { badge } from '../ui/common.js?v=c94d535';
+import { isPosManager, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=c94d535';
+import * as caisse from '../caisse-cloud.js?v=c94d535';
+import { render } from '../render.js?v=c94d535';
+import { save, toast } from '../store.js?v=c94d535';
 
 const owner = () => ui.demo || (cloudState.role || 'dirigeant') === 'dirigeant';
 

@@ -2,9 +2,9 @@
  * Éléments d'interface communs : icônes, logo, badges, titres d'écran, vocabulaire courant.
  */
 
-import { html, raw } from '../html.js?v=9cc05d2';
-import { ICONS } from '../icons.js?v=9cc05d2';
-import { ui } from '../state.js?v=9cc05d2';
+import { html, raw } from '../html.js?v=c94d535';
+import { ICONS } from '../icons.js?v=c94d535';
+import { ui } from '../state.js?v=c94d535';
 
 // ------------------------------------------------------------------ gabarits (échappement par défaut)
 

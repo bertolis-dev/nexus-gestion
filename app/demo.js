@@ -2,12 +2,12 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=9cc05d2';
-import { Workspace } from '../core/workspace.js?v=9cc05d2';
-import { vatNumberFromSiren } from '../core/company.js?v=9cc05d2';
-import { render } from './render.js?v=9cc05d2';
-import { frDate, setWs, today, ui, ws } from './state.js?v=9cc05d2';
-import { save, toast } from './store.js?v=9cc05d2';
+import { parseBankCsv } from '../core/bank.js?v=c94d535';
+import { Workspace } from '../core/workspace.js?v=c94d535';
+import { vatNumberFromSiren } from '../core/company.js?v=c94d535';
+import { render } from './render.js?v=c94d535';
+import { frDate, setWs, today, ui, ws } from './state.js?v=c94d535';
+import { save, toast } from './store.js?v=c94d535';
 
 // ------------------------------------------------------------------ démonstration
 

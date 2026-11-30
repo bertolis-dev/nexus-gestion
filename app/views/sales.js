@@ -2,22 +2,22 @@
  * Écran « sales ».
  */
 
-import { VAT_RATES_BP, checkInvoice, computeTotals, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=9cc05d2';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=9cc05d2';
-import { field, html, opt, raw } from '../html.js?v=9cc05d2';
-import { ICONS } from '../icons.js?v=9cc05d2';
-import { canValidate, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=9cc05d2';
-import { save, toast } from '../store.js?v=9cc05d2';
-import { isUnconfirmed } from '../sync-ui.js?v=9cc05d2';
-import { badge, viewHeader } from '../ui/common.js?v=9cc05d2';
-import { qrSvg } from '../ui/qr.js?v=9cc05d2';
-import { invoicePaymentQr } from '../../core/epc.js?v=9cc05d2';
-import { lifecycleCard } from './expenses.js?v=9cc05d2';
-import { viewInvoiceForm } from './invoice-form.js?v=9cc05d2';
-import { depositCard } from './deposit.js?v=9cc05d2';
-import { rebillNotice } from './rebill.js?v=9cc05d2';
-import { viewTime } from './pilotage.js?v=9cc05d2';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=9cc05d2';
+import { VAT_RATES_BP, checkInvoice, computeTotals, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=c94d535';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=c94d535';
+import { field, html, opt, raw } from '../html.js?v=c94d535';
+import { ICONS } from '../icons.js?v=c94d535';
+import { canValidate, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c94d535';
+import { save, toast } from '../store.js?v=c94d535';
+import { isUnconfirmed } from '../sync-ui.js?v=c94d535';
+import { badge, viewHeader } from '../ui/common.js?v=c94d535';
+import { qrSvg } from '../ui/qr.js?v=c94d535';
+import { invoicePaymentQr } from '../../core/epc.js?v=c94d535';
+import { lifecycleCard } from './expenses.js?v=c94d535';
+import { viewInvoiceForm } from './invoice-form.js?v=c94d535';
+import { depositCard } from './deposit.js?v=c94d535';
+import { rebillNotice } from './rebill.js?v=c94d535';
+import { viewTime } from './pilotage.js?v=c94d535';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c94d535';
 
 // ------------------------------------------------------------------ factures (§3.2, §3.5)
 

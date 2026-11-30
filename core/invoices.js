@@ -4,12 +4,12 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=9cc05d2';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=9cc05d2';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=9cc05d2';
-import { tradeZone } from './countries.js?v=9cc05d2';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=9cc05d2';
-import { addDays } from './dates.js?v=9cc05d2';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=c94d535';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=c94d535';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=c94d535';
+import { tradeZone } from './countries.js?v=c94d535';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=c94d535';
+import { addDays } from './dates.js?v=c94d535';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 
