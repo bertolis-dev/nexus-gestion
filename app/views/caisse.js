@@ -4,12 +4,12 @@
  * caisse-docs.js ; les actions dans actions/caisse.js.
  */
 
-import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=c94d535';
-import { field, html, raw } from '../html.js?v=c94d535';
-import { eur, ui, ws } from '../state.js?v=c94d535';
-import { badge, icon, viewHeader } from '../ui/common.js?v=c94d535';
-import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=c94d535';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=c94d535';
+import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=fe98808';
+import { field, html, raw } from '../html.js?v=fe98808';
+import { eur, ui, ws } from '../state.js?v=fe98808';
+import { badge, icon, viewHeader } from '../ui/common.js?v=fe98808';
+import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=fe98808';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=fe98808';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -35,12 +35,27 @@ export function viewCaisse(arg) {
   if (!reg) return html`${header}${chooseRegister()}`;
   const session = ws.currentSession(reg.id);
   if (!session) return html`${header}${openForm(reg)}`;
-  return html`${header} ${pendingFinalizations(reg)}
+  return html`${posBar(reg, nav)} ${pendingFinalizations(reg)}
     <div class="pos-layout">
       <section class="pos-left" aria-label="Recherche et articles">${scanPanel()}${favorites()}</section>
       <section class="pos-right" aria-label="Panier">${cartPanel(reg)}</section>
     </div>
     ${st.cash ? cashDialog() : ''} ${st.card ? cardDialog(reg) : ''}`;
+}
+
+/** Bandeau de caisse compact (comme sur un terminal de magasin) : nom de la caisse, mode, date et accès rapides. */
+function posBar(reg, nav) {
+  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return html`<header class="pos-bar">
+    <div class="pos-bar-id">
+      <span class="pos-bar-dot" aria-hidden="true"></span>
+      <div>
+        <h1 class="pos-bar-title" tabindex="-1">${/caisse/i.test(reg.name) ? reg.name : `Caisse · ${reg.name}`}</h1>
+        <span class="pos-bar-sub">Caisse ouverte · ${today}${reg.mode === 'test' ? html` ${badge('Mode test : sans effet réel', 'warning')}` : ''}</span>
+      </div>
+    </div>
+    <nav class="pos-bar-nav" aria-label="Caisse">${nav}</nav>
+  </header>`;
 }
 
 function chooseRegister() {
@@ -87,9 +102,10 @@ function scanPanel() {
   const st = posState();
   const locked = Boolean(st.card);
   const results = st.query ? searchCatalog(st.query) : [];
-  return html`<form class="card pos-scan" data-form="pos-scan" autocomplete="off">
+  return html`<form class="pos-scan" data-form="pos-scan" autocomplete="off">
     <label for="pos-scan-input" class="pos-scan-label">Scanner ou rechercher un article</label>
     <div class="pos-scan-row">
+      <span class="pos-scan-icon" aria-hidden="true">${icon('scanFrame', 22)}</span>
       <input
         class="input pos-scan-input"
         id="pos-scan-input"
@@ -149,24 +165,56 @@ export function searchCatalog(query) {
   return (ws.company.catalog || []).filter((i) => norm(i.label).includes(q) || (i.barcode || '').startsWith(query.trim())).slice(0, 12);
 }
 
+// Couleur stable par article (comme les touches de couleur des caisses) : même article, même couleur.
+const tint = (label) => [...String(label)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 8, 7);
+const initials = (label) =>
+  String(label)
+    .split(/[\s'’-]+/)
+    .filter((w) => /\p{L}|\d/u.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toLocaleUpperCase('fr'))
+    .join('');
+
+const FILTERS = [
+  ['favoris', 'Favoris', (i) => i.favorite],
+  ['tous', 'Tous', () => true],
+  ['biens', 'Produits', (i) => i.nature === 'biens'],
+  ['services', 'Services', (i) => i.nature !== 'biens'],
+];
+
 function favorites() {
   const cat = ws.company.catalog || [];
-  const favs = cat.filter((i) => i.favorite);
-  const list = (favs.length ? favs : cat).slice(0, 16);
-  if (!list.length)
-    return html`<div class="card">
-      <p class="text-muted" style="margin:0">
-        Le catalogue est vide : ajoutez vos articles dans <a href="#/parametres/catalogue">Paramètres › Prestations et articles</a>.
-      </p>
+  if (!cat.length)
+    return html`<div class="pos-empty-cat">
+      <p style="margin:0">Le catalogue est vide : ajoutez vos articles dans <a href="#/parametres/catalogue">Paramètres › Prestations et articles</a>.</p>
     </div>`;
-  const locked = Boolean(posState().card);
-  return html`<div class="card">
-    <h2 style="margin-top:0">${favs.length ? 'Articles favoris' : 'Articles'}</h2>
-    <div class="pos-favs">
+  const st = posState();
+  const tabs = FILTERS.filter(([key, , keep]) => key === 'tous' || cat.some(keep));
+  const current = tabs.find(([key]) => key === st.filter) || tabs[0];
+  const list = cat.filter(current[2]).slice(0, 60);
+  const locked = Boolean(st.card);
+  return html`<div class="pos-catalog">
+    <div class="pos-tabs" role="group" aria-label="Catégories d’articles">
+      ${tabs.map(
+        ([key, label, keep]) =>
+          html`<button
+            type="button"
+            class="pos-tab ${key === current[0] ? 'is-active' : ''}"
+            data-action="pos-filter"
+            data-value="${key}"
+            aria-pressed="${key === current[0] ? 'true' : 'false'}"
+          >
+            ${key === 'favoris' ? icon('starFilled', 14) : ''}${label}<span class="pos-tab-count">${cat.filter(keep).length}</span>
+          </button>`,
+      )}
+    </div>
+    <div class="pos-tiles">
       ${list.map(
         (i) =>
-          html`<button type="button" class="pos-fav" data-action="pos-add" data-id="${i.id}" ${locked ? raw('disabled') : ''}>
-            <span class="pos-fav-label">${i.label}</span><span class="pos-fav-price">${eur(unitTtcOf(i, franchise()))}</span>
+          html`<button type="button" class="pos-tile pos-c${tint(i.label)}" data-action="pos-add" data-id="${i.id}" ${locked ? raw('disabled') : ''}>
+            <span class="pos-tile-mono" aria-hidden="true">${initials(i.label)}</span>
+            <span class="pos-tile-label">${i.label}</span>
+            <span class="pos-tile-price">${eur(unitTtcOf(i, franchise()))}</span>
           </button>`,
       )}
     </div>
@@ -180,10 +228,14 @@ function cartPanel(reg) {
   const locked = Boolean(st.card);
   const manager = isPosManager();
   const parked = parkedCarts();
-  return html`<div class="card pos-cart">
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  return html`<div class="pos-cart">
     <div class="pos-cart-head">
-      <h2 style="margin:0">Panier</h2>
-      ${lines.length ? html`<button type="button" class="btn-link" data-action="pos-clear" ${locked ? raw('disabled') : ''}>Vider</button>` : ''}
+      <div>
+        <h2>Ticket en cours</h2>
+        <span class="pos-cart-count">${lines.length ? `${qtyTxt(Math.round(count * 1000) / 1000)} article${count > 1 ? 's' : ''}` : 'Aucun article'}</span>
+      </div>
+      ${lines.length ? html`<button type="button" class="pos-head-btn" data-action="pos-clear" ${locked ? raw('disabled') : ''}>${icon('close', 14)} Vider</button>` : ''}
     </div>
     ${
       lines.length
@@ -191,11 +243,15 @@ function cartPanel(reg) {
               ${lines.map(
                 (l, i) =>
                   html`<li class="pos-line ${st.flash === i ? 'pos-flash' : ''}" ${st.flash === i ? raw('aria-live="polite"') : ''}>
-                    <div class="pos-line-main">
-                      <span class="pos-line-label">${l.label}</span>
-                      <span class="text-muted pos-line-unit"
-                        >${eur(l.unitTtc)} × ${qtyTxt(l.qty)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''} · TVA ${pctTxt(l.vatRateBp)}</span
-                      >
+                    <div class="pos-line-top">
+                      <span class="pos-line-qty" aria-hidden="true">${qtyTxt(l.qty)}</span>
+                      <div class="pos-line-main">
+                        <span class="pos-line-label">${l.label}</span>
+                        <span class="text-muted pos-line-unit"
+                          >${eur(l.unitTtc)} × ${qtyTxt(l.qty)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''} · TVA ${pctTxt(l.vatRateBp)}</span
+                        >
+                      </div>
+                      <strong class="pos-line-total">${eur(lineTtc(l))}</strong>
                     </div>
                     <div class="pos-line-ctrl">
                       <button
@@ -229,10 +285,9 @@ function cartPanel(reg) {
                         +
                       </button>
                       ${manager ? html`<input class="input pos-disc" data-pos-discount="${i}" value="${l.discountBp ? String(l.discountBp / 100).replace('.', ',') : ''}" placeholder="Remise %" inputmode="decimal" aria-label="Remise sur ${l.label} (%)" ${locked ? raw('disabled') : ''} />` : ''}
-                      <strong class="pos-line-total">${eur(lineTtc(l))}</strong>
                       <button
                         type="button"
-                        class="btn-icon"
+                        class="btn-icon pos-line-remove"
                         data-action="pos-remove"
                         data-index="${i}"
                         aria-label="Retirer ${l.label} du panier"
@@ -253,26 +308,38 @@ function cartPanel(reg) {
                   </div>`,
               )}
             </dl>`
-        : html`<p class="text-muted">Scannez un article ou choisissez-le à gauche.</p>`
+        : html`<div class="pos-cart-empty">
+            <span class="pos-cart-empty-icon" aria-hidden="true">${icon('scanFrame', 34)}</span>
+            <p>Scannez un article ou touchez une tuile à gauche.</p>
+          </div>`
     }
-    <div class="pos-total" aria-live="polite"><span>Total TTC</span><strong>${eur(totals.totalTtc)}</strong></div>
-    <div class="pos-pay">
-      <button type="button" class="btn btn-primary pos-big" data-action="pos-card" ${!lines.length || locked || !reg.readerId ? raw('disabled') : ''}>
-        ${icon('card', 18)} Encaisser par carte
-      </button>
-      <button type="button" class="btn btn-secondary pos-big" data-action="pos-cash" ${!lines.length || locked ? raw('disabled') : ''}>
-        ${icon('coin', 18)} Espèces
-      </button>
-    </div>
-    ${!reg.readerId ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>` : ''}
-    <div class="pos-park">
-      <button type="button" class="btn-link" data-action="pos-park" ${!lines.length || locked ? raw('disabled') : ''}>Mettre le panier en attente</button>
-      ${parked.map(
-        (p) =>
-          html`<button type="button" class="btn btn-secondary btn-sm" data-action="pos-unpark" data-id="${p.id}" ${locked ? raw('disabled') : ''}>
-            Reprendre ${p.label} (${eur(cartTotals(p.lines).totalTtc)})
-          </button>`,
-      )}
+    <div class="pos-cart-foot">
+      <div class="pos-total" aria-live="polite"><span>Total TTC</span><strong>${eur(totals.totalTtc)}</strong></div>
+      <div class="pos-pay pos-pay-main">
+        <button
+          type="button"
+          class="btn btn-primary pos-big pos-pay-card"
+          data-action="pos-card"
+          ${!lines.length || locked || !reg.readerId ? raw('disabled') : ''}
+        >
+          ${icon('card', 20)} Carte bancaire
+        </button>
+        <button type="button" class="btn pos-big pos-pay-cash" data-action="pos-cash" ${!lines.length || locked ? raw('disabled') : ''}>
+          ${icon('coin', 20)} Espèces
+        </button>
+      </div>
+      ${!reg.readerId ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>` : ''}
+      <div class="pos-park">
+        <button type="button" class="pos-park-btn" data-action="pos-park" ${!lines.length || locked ? raw('disabled') : ''}>
+          ${icon('pause', 14)} Mettre en attente
+        </button>
+        ${parked.map(
+          (p) =>
+            html`<button type="button" class="btn btn-secondary btn-sm" data-action="pos-unpark" data-id="${p.id}" ${locked ? raw('disabled') : ''}>
+              Reprendre ${p.label} (${eur(cartTotals(p.lines).totalTtc)})
+            </button>`,
+        )}
+      </div>
     </div>
   </div>`;
 }
@@ -291,6 +358,20 @@ function cashDialog() {
           .filter((v, i, a) => (i === 0 || v > total) && a.indexOf(v) === i)
           .slice(0, 4)
           .map((v) => html`<button type="button" class="btn btn-secondary" data-action="pos-cash-quick" data-value="${v}">${eur(v)}</button>`)}
+      </div>
+      <div class="pos-keypad" role="group" aria-label="Pavé numérique">
+        ${['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'back'].map(
+          (k) =>
+            html`<button
+              type="button"
+              class="pos-key ${k === 'back' ? 'pos-key-back' : ''}"
+              data-action="pos-cash-key"
+              data-value="${k}"
+              ${k === 'back' ? raw('aria-label="Effacer le dernier chiffre"') : ''}
+            >
+              ${k === 'back' ? '⌫' : k}
+            </button>`,
+        )}
       </div>
       <p class="pos-change" aria-live="polite">
         ${ok ? html`Monnaie à rendre : <strong>${eur(given - total)}</strong>` : given ? html`<span class="text-danger">Somme insuffisante : il manque ${eur(total - (given || 0))}</span>` : ''}

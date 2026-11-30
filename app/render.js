@@ -2,28 +2,28 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { html, raw } from './html.js?v=c94d535';
-import { ICONS } from './icons.js?v=c94d535';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=c94d535';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=c94d535';
-import { getTheme } from './store.js?v=c94d535';
-import { syncStatusHtml } from './sync-ui.js?v=c94d535';
-import { LOGO, badge, brand } from './ui/common.js?v=c94d535';
-import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=c94d535';
-import { viewBank } from './views/bank.js?v=c94d535';
-import { viewClosing } from './views/closing.js?v=c94d535';
-import { viewCompta } from './views/compta.js?v=c94d535';
-import { viewExpenses } from './views/expenses.js?v=c94d535';
-import { viewHome } from './views/home.js?v=c94d535';
-import { viewUrssaf } from './views/micro.js?v=c94d535';
-import { viewOnboarding } from './views/onboarding.js?v=c94d535';
-import { runRecurring, viewSales } from './views/sales.js?v=c94d535';
-import { viewSettings } from './views/settings.js?v=c94d535';
-import { viewClients } from './views/clients.js?v=c94d535';
-import { viewPilotage } from './views/pilotage.js?v=c94d535';
-import { viewCaisse } from './views/caisse.js?v=c94d535';
-import { focusScan } from './actions/caisse.js?v=c94d535';
-import { viewVat } from './views/vat.js?v=c94d535';
+import { html, raw } from './html.js?v=fe98808';
+import { ICONS } from './icons.js?v=fe98808';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=fe98808';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=fe98808';
+import { getTheme } from './store.js?v=fe98808';
+import { syncStatusHtml } from './sync-ui.js?v=fe98808';
+import { LOGO, badge, brand } from './ui/common.js?v=fe98808';
+import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=fe98808';
+import { viewBank } from './views/bank.js?v=fe98808';
+import { viewClosing } from './views/closing.js?v=fe98808';
+import { viewCompta } from './views/compta.js?v=fe98808';
+import { viewExpenses } from './views/expenses.js?v=fe98808';
+import { viewHome } from './views/home.js?v=fe98808';
+import { viewUrssaf } from './views/micro.js?v=fe98808';
+import { viewOnboarding } from './views/onboarding.js?v=fe98808';
+import { runRecurring, viewSales } from './views/sales.js?v=fe98808';
+import { viewSettings } from './views/settings.js?v=fe98808';
+import { viewClients } from './views/clients.js?v=fe98808';
+import { viewPilotage } from './views/pilotage.js?v=fe98808';
+import { viewCaisse } from './views/caisse.js?v=fe98808';
+import { focusScan } from './actions/caisse.js?v=fe98808';
+import { viewVat } from './views/vat.js?v=fe98808';
 
 // ------------------------------------------------------------------ rendu général
 

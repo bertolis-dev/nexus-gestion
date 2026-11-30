@@ -2,13 +2,13 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=c94d535';
-import { removeDemo } from '../demo-store.js?v=c94d535';
-import { $, render, renderApp } from '../render.js?v=c94d535';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=c94d535';
-import { download, setTheme, toast } from '../store.js?v=c94d535';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=c94d535';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=c94d535';
+import * as cloud from '../cloud.js?v=fe98808';
+import { removeDemo } from '../demo-store.js?v=fe98808';
+import { $, render, renderApp } from '../render.js?v=fe98808';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=fe98808';
+import { download, setTheme, toast } from '../store.js?v=fe98808';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=fe98808';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=fe98808';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {

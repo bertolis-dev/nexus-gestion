@@ -2,14 +2,14 @@
  * Écran « closing ».
  */
 
-import { allocationProposal } from '../../core/closing.js?v=c94d535';
-import { closingPackage } from '../../core/closing-package.js?v=c94d535';
-import * as cloud from '../cloud.js?v=c94d535';
-import { parseEuros } from '../../core/money.js?v=c94d535';
-import { render } from '../render.js?v=c94d535';
-import { cloudState, today, ui, ws } from '../state.js?v=c94d535';
-import { download, save, toast } from '../store.js?v=c94d535';
-import { closeYearFlow } from '../views/closing.js?v=c94d535';
+import { allocationProposal } from '../../core/closing.js?v=fe98808';
+import { closingPackage } from '../../core/closing-package.js?v=fe98808';
+import * as cloud from '../cloud.js?v=fe98808';
+import { parseEuros } from '../../core/money.js?v=fe98808';
+import { render } from '../render.js?v=fe98808';
+import { cloudState, today, ui, ws } from '../state.js?v=fe98808';
+import { download, save, toast } from '../store.js?v=fe98808';
+import { closeYearFlow } from '../views/closing.js?v=fe98808';
 
 /** Actions « closing » : data-action → fonction. */
 export const actionsTable = {

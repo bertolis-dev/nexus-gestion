@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=c94d535';
+import { capture, etapes, p } from './screens.js?v=fe98808';
 
 export const THEMES = [
   {
@@ -197,7 +197,7 @@ export const THEMES = [
         r: etapes(
           'Ouvrez la caisse avec le fonds de caisse (une fois par jour).',
           'Scannez les articles (un deuxième scan augmente la quantité) ou touchez un favori.',
-          'Cliquez sur <strong>Encaisser par carte</strong> : le client paie sur le terminal ; ou <strong>Espèces</strong> : saisissez la somme remise, Nexus calcule la monnaie.',
+          'Cliquez sur <strong>Carte bancaire</strong> : le client paie sur le terminal ; ou <strong>Espèces</strong> : saisissez la somme remise (au clavier ou sur le pavé numérique), Nexus calcule la monnaie.',
           'Le ticket s’imprime depuis l’historique, sur demande du client.',
         ),
       },

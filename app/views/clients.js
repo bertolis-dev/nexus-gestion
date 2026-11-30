@@ -3,12 +3,12 @@
  * factures et devis, habitudes de paiement), création, et import depuis un tableur.
  */
 
-import { clientDocuments, clientSummary } from '../../core/clients.js?v=c94d535';
-import { DOC_TITLES } from './sales.js?v=c94d535';
-import { field, html, opt } from '../html.js?v=c94d535';
-import { eur, frDate, today, ui, ws } from '../state.js?v=c94d535';
-import { badge, viewHeader } from '../ui/common.js?v=c94d535';
-import { clientPortalCard } from './pilotage.js?v=c94d535';
+import { clientDocuments, clientSummary } from '../../core/clients.js?v=fe98808';
+import { DOC_TITLES } from './sales.js?v=fe98808';
+import { field, html, opt } from '../html.js?v=fe98808';
+import { eur, frDate, today, ui, ws } from '../state.js?v=fe98808';
+import { badge, viewHeader } from '../ui/common.js?v=fe98808';
+import { clientPortalCard } from './pilotage.js?v=fe98808';
 
 const days = (n) => (n === null ? '—' : `${n} jour${n > 1 ? 's' : ''}`);
 

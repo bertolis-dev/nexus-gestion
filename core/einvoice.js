@@ -12,9 +12,9 @@
  * le validateur de la PA retenue.
  */
 
-import { tradeZone } from './countries.js?v=c94d535';
-import { lineHt, issuerName } from './invoices.js?v=c94d535';
-import { sum, vatFromHt } from './money.js?v=c94d535';
+import { tradeZone } from './countries.js?v=fe98808';
+import { lineHt, issuerName } from './invoices.js?v=fe98808';
+import { sum, vatFromHt } from './money.js?v=fe98808';
 
 const NS = {
   rsm: 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',

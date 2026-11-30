@@ -3,16 +3,16 @@
  * démonstration), reprise après coupure, retours, facture sur ticket, ouverture et clôture.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=c94d535';
-import { addToCart, cartTotals, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=c94d535';
-import { saveCatalogItem } from '../../core/catalog.js?v=c94d535';
-import { parseEuros } from '../../core/money.js?v=c94d535';
-import * as caisse from '../caisse-cloud.js?v=c94d535';
-import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=c94d535';
-import { render } from '../render.js?v=c94d535';
-import { cloudState, ui, ws } from '../state.js?v=c94d535';
-import { save, toast } from '../store.js?v=c94d535';
-import { searchCatalog } from '../views/caisse.js?v=c94d535';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=fe98808';
+import { addToCart, cartTotals, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=fe98808';
+import { saveCatalogItem } from '../../core/catalog.js?v=fe98808';
+import { parseEuros } from '../../core/money.js?v=fe98808';
+import * as caisse from '../caisse-cloud.js?v=fe98808';
+import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=fe98808';
+import { render } from '../render.js?v=fe98808';
+import { cloudState, ui, ws } from '../state.js?v=fe98808';
+import { save, toast } from '../store.js?v=fe98808';
+import { searchCatalog } from '../views/caisse.js?v=fe98808';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();
@@ -245,6 +245,22 @@ export const actionsTable = {
     posState().cash = { text: (v / 100).toFixed(2).replace('.', ','), given: v };
     render();
     requestAnimationFrame(() => document.querySelector('form[data-form="pos-cash"] [type="submit"]')?.focus());
+  },
+  // Pavé numérique (écran tactile) : même saisie que le clavier, deux décimales au plus.
+  'pos-cash-key': async ({ el }) => {
+    const st = posState();
+    const k = el.dataset.value;
+    let t = st.cash?.text || '';
+    if (k === 'back') t = t.slice(0, -1);
+    else if (k === ',') t = t.includes(',') ? t : `${t || '0'},`;
+    else if (!/,\d\d$/.test(t) && t.length < 9) t = t === '0' ? k : t + k;
+    const g = cents(t);
+    st.cash = { text: t, given: t && Number.isSafeInteger(g) ? g : null };
+    render();
+  },
+  'pos-filter': async ({ el }) => {
+    posState().filter = el.dataset.value;
+    show();
   },
   'pos-cash-cancel': async () => {
     posState().cash = null;

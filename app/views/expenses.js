@@ -2,21 +2,21 @@
  * Écran « expenses ».
  */
 
-import { VAT_RATES_BP } from '../../core/invoices.js?v=c94d535';
-import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=c94d535';
-import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=c94d535';
-import * as cloud from '../cloud.js?v=c94d535';
-import { field, html, opt, raw } from '../html.js?v=c94d535';
-import { ICONS } from '../icons.js?v=c94d535';
-import { isMicro, render } from '../render.js?v=c94d535';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c94d535';
-import { toast } from '../store.js?v=c94d535';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=c94d535';
-import { preparePhoto } from '../ui/photo.js?v=c94d535';
-import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=c94d535';
-import { viewAssets } from './assets.js?v=c94d535';
-import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=c94d535';
-import { viewMileage } from './pilotage.js?v=c94d535';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=fe98808';
+import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=fe98808';
+import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=fe98808';
+import * as cloud from '../cloud.js?v=fe98808';
+import { field, html, opt, raw } from '../html.js?v=fe98808';
+import { ICONS } from '../icons.js?v=fe98808';
+import { isMicro, render } from '../render.js?v=fe98808';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=fe98808';
+import { toast } from '../store.js?v=fe98808';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=fe98808';
+import { preparePhoto } from '../ui/photo.js?v=fe98808';
+import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=fe98808';
+import { viewAssets } from './assets.js?v=fe98808';
+import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=fe98808';
+import { viewMileage } from './pilotage.js?v=fe98808';
 
 // ------------------------------------------------------------------ dépenses (§3.3)
 
