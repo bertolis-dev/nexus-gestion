@@ -3,23 +3,27 @@
  */
 
 /** Table de toutes les actions (clics sur un élément data-action), réparties par domaine. */
-import { actionsTable as site } from './site.js?v=dd5bf9a';
-import { actionsTable as shell } from './shell.js?v=dd5bf9a';
-import { actionsTable as sales } from './sales.js?v=dd5bf9a';
-import { actionsTable as expenses } from './expenses.js?v=dd5bf9a';
-import { actionsTable as ocr } from './ocr.js?v=dd5bf9a';
-import { actionsTable as bank } from './bank.js?v=dd5bf9a';
-import { actionsTable as compta } from './compta.js?v=dd5bf9a';
-import { actionsTable as vat } from './vat.js?v=dd5bf9a';
-import { actionsTable as closing } from './closing.js?v=dd5bf9a';
-import { actionsTable as micro } from './micro.js?v=dd5bf9a';
-import { actionsTable as settings } from './settings.js?v=dd5bf9a';
-import { actionsTable as clients } from './clients.js?v=dd5bf9a';
-import { actionsTable as pilotage } from './pilotage.js?v=dd5bf9a';
-import { actionsTable as rebill } from '../views/rebill.js?v=dd5bf9a';
-import { actionsTable as caisse } from './caisse.js?v=dd5bf9a';
-import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=dd5bf9a';
-import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=dd5bf9a';
+import { actionsTable as site } from './site.js?v=d765e26';
+import { actionsTable as shell } from './shell.js?v=d765e26';
+import { actionsTable as sales } from './sales.js?v=d765e26';
+import { actionsTable as expenses } from './expenses.js?v=d765e26';
+import { actionsTable as ocr } from './ocr.js?v=d765e26';
+import { actionsTable as bank } from './bank.js?v=d765e26';
+import { actionsTable as compta } from './compta.js?v=d765e26';
+import { actionsTable as vat } from './vat.js?v=d765e26';
+import { actionsTable as closing } from './closing.js?v=d765e26';
+import { actionsTable as micro } from './micro.js?v=d765e26';
+import { actionsTable as settings } from './settings.js?v=d765e26';
+import { actionsTable as clients } from './clients.js?v=d765e26';
+import { actionsTable as pilotage } from './pilotage.js?v=d765e26';
+import { actionsTable as rebill } from '../views/rebill.js?v=d765e26';
+import { actionsTable as caisse } from './caisse.js?v=d765e26';
+import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=d765e26';
+import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=d765e26';
+import { actionsTable as caissePlus } from './caisse-plus.js?v=d765e26';
+import { actionsTable as caisseTools } from './caisse-tools.js?v=d765e26';
+import './caisse-keys.js?v=d765e26'; // douchette et dialogues de la caisse (écouteurs clavier)
+import { actionsTable as ventes } from './ventes.js?v=d765e26';
 
 const ACTIONS = {
   ...site,
@@ -39,9 +43,12 @@ const ACTIONS = {
   ...caisse,
   ...caisseSettings,
   ...caissePayout,
+  ...caissePlus,
+  ...caisseTools,
+  ...ventes,
 };
 
-import { ui } from '../state.js?v=dd5bf9a';
+import { ui } from '../state.js?v=d765e26';
 
 /** Exécute l'action demandée par un clic ; sans effet si elle est inconnue. */
 export function runAction(action, ctx) {

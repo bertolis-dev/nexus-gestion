@@ -2,14 +2,14 @@
  * Écran « expenses ».
  */
 
-import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=dd5bf9a';
-import { parseEuros } from '../../core/money.js?v=dd5bf9a';
-import * as cloud from '../cloud.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { eur, ui, ws } from '../state.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
-import { attachReceipt } from '../views/expenses.js?v=dd5bf9a';
-import { saveNexusRhImport } from '../views/nexusrh-import.js?v=dd5bf9a';
+import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=d765e26';
+import { parseEuros } from '../../core/money.js?v=d765e26';
+import * as cloud from '../cloud.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { eur, ui, ws } from '../state.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
+import { attachReceipt } from '../views/expenses.js?v=d765e26';
+import { saveNexusRhImport } from '../views/nexusrh-import.js?v=d765e26';
 
 /**
  * Dépense enregistrée depuis le formulaire. Ventilation lue sur la pièce (plusieurs taux de TVA) :

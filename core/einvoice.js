@@ -12,9 +12,9 @@
  * le validateur de la PA retenue.
  */
 
-import { tradeZone } from './countries.js?v=dd5bf9a';
-import { lineHt, issuerName } from './invoices.js?v=dd5bf9a';
-import { sum, vatFromHt } from './money.js?v=dd5bf9a';
+import { tradeZone } from './countries.js?v=d765e26';
+import { isCommercial, lineHt, issuerName } from './invoices.js?v=d765e26';
+import { sum, vatFromHt } from './money.js?v=d765e26';
 
 const NS = {
   rsm: 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
@@ -124,7 +124,7 @@ const categoryFor = (cat, rateBp) => (cat.code === 'S' && rateBp === 0 ? 'Z' : c
 /** Montants signés : un avoir (381) porte des montants positifs, c'est le type de document qui l'inverse. */
 export function buildCii(inv) {
   if (inv.status !== 'issued') throw new Error('Seule une facture émise peut être transmise.');
-  if (inv.type === 'quote') throw new Error('Un devis ne se transmet pas en facture électronique.');
+  if (isCommercial(inv)) throw new Error('Un devis ou un bon de commande ou de livraison ne se transmet pas en facture électronique.');
   const issuer = inv.issuer;
   const cat = vatCategory(inv, issuer);
   const vatOnReceipt = inv.operationNature === 'services' && !issuer.vatOnDebits && cat.code === 'S';

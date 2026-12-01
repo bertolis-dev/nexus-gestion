@@ -4,7 +4,7 @@
  * magasin) : TVA extraite du TTC par taux, sur le total de chaque taux (pas ligne à ligne).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=dd5bf9a';
+import { divRound, sum, vatFromHt } from '../money.js?v=d765e26';
 
 export class CartError extends Error {}
 
@@ -57,10 +57,13 @@ export function setDiscount(cart, index, pct) {
   cart.lines[index].discountBp = bp;
 }
 
-/** Total TTC d'une ligne : prix × quantité, moins la remise, arrondis au centime. */
+/**
+ * Total TTC d'une ligne : prix × quantité, moins la remise en %, arrondis au centime, moins la part de
+ * remise fidélité affectée à la ligne (loyaltyCents, voir core/pos/loyalty.js).
+ */
 export function lineTtc(l) {
   const gross = divRound(Math.round(l.qty * 1000) * l.unitTtc, 1000);
-  return gross - divRound(gross * (l.discountBp || 0), 10000);
+  return gross - divRound(gross * (l.discountBp || 0), 10000) - (l.loyaltyCents || 0);
 }
 
 /**

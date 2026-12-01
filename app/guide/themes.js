@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=dd5bf9a';
+import { capture, etapes, p } from './screens.js?v=d765e26';
 
 export const THEMES = [
   {
@@ -70,6 +70,28 @@ export const THEMES = [
           ),
       },
       {
+        id: 'f-anglais',
+        q: 'Comment facturer un client étranger en anglais ?',
+        vue: 'clients',
+        mots: 'anglais english langue etranger invoice quote reverse charge autoliquidation',
+        r: etapes(
+          'Fiche du client : <strong>Langue des factures et devis</strong> → Anglais (et son pays, son numéro de TVA s’il est dans l’UE).',
+          'Ses devis et factures s’impriment en anglais : « Invoice », « Due date », « VAT », et les mentions traduites (« Reverse charge – Article 196 of Directive 2006/112/EC », pénalités et indemnité de 40 €).',
+          'La langue se change aussi pièce par pièce dans le formulaire. La facture électronique jointe garde les mentions françaises.',
+        ),
+      },
+      {
+        id: 'f-bons',
+        q: 'Comment faire un bon de commande, un bon de livraison, puis la facture ?',
+        vue: 'ventes',
+        mots: 'bon de commande bon de livraison bc bl commande livraison partielle',
+        r: etapes(
+          'Factures → onglet <strong>Commandes et livraisons</strong> → <strong>Créer un bon de commande</strong> (reçu du client ou émis, avec sa référence de commande).',
+          'À chaque livraison, <strong>Créer le bon de livraison</strong> : les quantités restant à livrer sont proposées ; il s’imprime sans les prix.',
+          '<strong>Transformer en facture</strong> depuis le bon de commande ou un bon de livraison : les lignes et les références sont reprises.',
+        ),
+      },
+      {
         id: 'f-recurrente',
         q: 'Comment facturer automatiquement chaque mois ?',
         mots: 'recurrente abonnement mensuel automatique',
@@ -118,9 +140,9 @@ export const THEMES = [
         id: 'p-echeances',
         q: 'Quelles sont mes prochaines échéances fiscales ?',
         vue: 'pilotage',
-        mots: 'echeance calendrier fiscal impot cfe liasse das2 date limite',
+        mots: 'echeance calendrier fiscal impot cfe liasse das2 date limite agenda ics',
         r: p(
-          'Écran <strong>Pilotage</strong>, onglet Échéances : les 12 prochains mois, avec le montant estimé quand Nexus peut le calculer (impôt sur les sociétés). Celles des 15 prochains jours sont aussi dans « À faire ».',
+          'Écran <strong>Pilotage</strong>, onglet Échéances : les 12 prochains mois, avec le montant estimé quand Nexus peut le calculer (impôt sur les sociétés). Celles des 15 prochains jours sont aussi dans « À faire ». <strong>Télécharger pour mon agenda (.ics)</strong> les ajoute à Google Agenda ou Outlook, TVA et URSSAF comprises, avec un rappel 7 jours avant et la veille.',
         ),
       },
       {
@@ -160,12 +182,12 @@ export const THEMES = [
         mots: 'espace client devis accepter en ligne signature bon pour accord portail',
         r:
           etapes(
-            'Émettez le devis (Factures → Devis).',
-            'Sur la fiche du client, carte <strong>Espace client</strong>, créez le lien et envoyez-le-lui.',
-            'Le client ouvre le lien, lit le devis, saisit son nom et clique sur <strong>Accepter le devis</strong> : son nom, la date et l’heure sont enregistrés.',
+            'Émettez le devis (Factures → Devis), ouvrez-le et cliquez sur <strong>Envoyer pour signature</strong> : copiez le lien ou préparez l’e-mail (le lien ne montre que ce devis).',
+            'Le client ouvre le lien, lit le devis, tape son nom et clique sur <strong>Bon pour accord</strong> : son nom, la date, l’heure et l’empreinte du devis accepté sont enregistrés.',
+            'Autre possibilité : sur la fiche du client, carte <strong>Espace client</strong>, un lien vers tous ses documents, où il accepte aussi ses devis.',
           ) +
           p(
-            'Le devis apparaît alors « Accepté en ligne » : transformez-le en facture en un clic. Ce n’est pas une signature électronique certifiée, mais une acceptation datée et nominative.',
+            'Le devis apparaît alors « Accepté en ligne » : établissez la facture ou un acompte en un clic. Ce n’est pas une signature électronique certifiée, mais une acceptation datée, nominative et liée au contenu exact du devis.',
           ),
       },
     ],
@@ -197,8 +219,43 @@ export const THEMES = [
         r: etapes(
           'Ouvrez la caisse avec le fonds de caisse (une fois par jour).',
           'Scannez les articles (un deuxième scan augmente la quantité) ou touchez un favori.',
-          'Cliquez sur <strong>Carte</strong> : le client paie sur le terminal ; ou <strong>Espèces</strong> : saisissez la somme remise (au clavier ou sur le pavé numérique), Nexus calcule la monnaie.',
+          'Cliquez sur <strong>Carte</strong> : le client paie sur le terminal ; ou <strong>Espèces</strong> : saisissez la somme remise (au clavier ou sur le pavé numérique), Nexus calcule la monnaie ; ou <strong>Autre paiement</strong> pour un chèque, un titre-restaurant ou plusieurs moyens.',
           'Le ticket s’imprime depuis l’historique, sur demande du client.',
+        ),
+      },
+      {
+        id: 'c-plusieurs',
+        q: 'Comment régler un ticket par chèque, titre-restaurant ou plusieurs moyens ?',
+        vue: 'caisse',
+        mots: 'cheque titre restaurant ticket resto paiement plusieurs fois fractionne carte especes reste du',
+        r: etapes(
+          'Cliquez sur <strong>Autre paiement</strong> sous le total.',
+          'Choisissez le moyen (espèces, carte, chèque, titre-restaurant) et le montant, puis <strong>Ajouter ce règlement</strong> : le reste dû s’affiche.',
+          'Recommencez jusqu’à zéro : la vente s’enregistre seule. La monnaie n’est rendue que sur les espèces ; une seule carte par ticket.',
+          'En comptabilité, les chèques vont en 5112 (à remettre en banque) et les titres-restaurant en 5118 (à se faire rembourser) ; la clôture les totalise à part.',
+        ),
+      },
+      {
+        id: 'c-fidelite',
+        q: 'Comment mettre en place la carte de fidélité ?',
+        vue: 'parametres',
+        mots: 'fidelite carte points remise client caisse',
+        r: etapes(
+          'Paramètres › <strong>Caisse</strong> › Carte de fidélité : cochez la case et réglez les points par euro et la remise (par exemple 5 € pour 100 points).',
+          'En caisse, touchez <strong>Carte de fidélité</strong> et choisissez le client (sa carte est créée, numéro en 29…) ou scannez sa carte.',
+          'Le bouton « + » applique une remise sur le ticket : c’est une réduction du prix (comptée en 709), pas un moyen de paiement.',
+        ),
+      },
+      {
+        id: 'c-outils',
+        q: 'Écran client, statistiques, inventaire et étiquettes : où les trouver ?',
+        vue: 'caisse',
+        mots: 'ecran client afficheur statistiques meilleures ventes panier moyen inventaire douchette etiquettes code barres ean',
+        r: etapes(
+          '<strong>Écran client</strong> (bandeau de la caisse) ouvre une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total en grand, puis « Merci » et la monnaie rendue.',
+          '<strong>Statistiques</strong> : tickets, chiffre d’affaires, panier moyen, meilleures ventes et ventes par heure, par jour, semaine ou mois.',
+          '<strong>Inventaire</strong> : scannez chaque article compté ; Nexus compare au stock théorique et enregistre les écarts en corrections de stock.',
+          '<strong>Étiquettes</strong> : choisissez les articles et le nombre d’étiquettes (nom, prix, code-barres), « Créer un code » pour un article qui n’en a pas, puis imprimez.',
         ),
       },
       {

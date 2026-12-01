@@ -4,6 +4,8 @@
  * factures déposées sont marquées « Déposée » (cycle de vie, voir lifecycle.js).
  */
 
+import { isCommercial } from './invoices.js?v=d765e26';
+
 export const PLATFORMS = {
   qonto: 'Qonto',
   shine: 'Shine',
@@ -15,7 +17,7 @@ export const PLATFORMS = {
 /** Factures émises (factures, avoirs, acomptes) pas encore déposées, dans l'ordre de numérotation. */
 export function depositCandidates(book) {
   return book.invoices
-    .filter((i) => i.status === 'issued' && i.type !== 'quote' && !(book.lifecycle[i.id] || []).some((e) => e.status === 'deposee'))
+    .filter((i) => i.status === 'issued' && !isCommercial(i) && !(book.lifecycle[i.id] || []).some((e) => e.status === 'deposee'))
     .sort((a, b) => (a.number || '').localeCompare(b.number || ''));
 }
 
@@ -26,7 +28,7 @@ export const depositMethods = {
     const label = PLATFORMS[platform] || PLATFORMS.autre;
     for (const id of ids) {
       const inv = this.book.get(id);
-      if (inv.status !== 'issued' || inv.type === 'quote') throw new Error('Seule une facture émise se dépose.');
+      if (inv.status !== 'issued' || isCommercial(inv)) throw new Error('Seule une facture émise se dépose.');
       const events = (this.book.lifecycle[id] ||= []);
       if (events.some((e) => e.status === 'deposee')) continue;
       // Toujours ajouté en fin de liste, même après un statut final (voir currentStatus) : une insertion

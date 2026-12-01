@@ -7,7 +7,8 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=dd5bf9a';
+import { issuerName } from './invoices.js?v=d765e26';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, printedMentions } from './doc-i18n.js?v=d765e26';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -56,16 +57,6 @@ const MUTED = [0.357, 0.384, 0.439]; // #5b6270
 const A4 = [595.28, 841.89];
 const M = 48; // marges
 
-const money = (cents) => {
-  const neg = cents < 0;
-  const abs = Math.abs(cents);
-  const euros = String(Math.trunc(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${neg ? '-' : ''}${euros},${String(abs % 100).padStart(2, '0')} €`;
-};
-const frDate = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');
-const rate = (bp) => `${String(bp / 100).replace('.', ',')} %`;
-const TITLES = { invoice: 'FACTURE', credit: 'AVOIR', deposit: 'FACTURE D’ACOMPTE', quote: 'DEVIS' };
-
 /** Identifiant de document (trailer /ID) stable pour une facture donnée. */
 function documentId(text) {
   let h = [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b];
@@ -97,7 +88,17 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const color = (c) => rgb(...c);
   const issuer = invoice.issuer || {};
   const client = invoice.client || {};
-  const title = `${TITLES[invoice.type] ? TITLES[invoice.type][0] + TITLES[invoice.type].slice(1).toLowerCase() : 'Facture'} ${invoice.number}`;
+  // Langue de la pièce (fiche client ou choix sur la pièce) : libellés, montants et mentions traduits.
+  const lang = docLang(invoice);
+  const L = docLabels(lang);
+  const money = (cents) => docMoney(cents, lang);
+  const frDate = docDate;
+  const rate = (bp) => docRate(bp, lang);
+  const colon = lang === 'en' ? ':' : ' :';
+  const type = L.titles[invoice.type] ? invoice.type : 'invoice';
+  const title = `${L.names[type]} ${invoice.number}`;
+  // Bon de livraison : quantités seulement (ni prix ni totaux) ; mention de réception en bas.
+  const noPrices = invoice.type === 'delivery';
 
   // Caractères absents de la police remplacés (PDF/A interdit le glyphe .notdef).
   const clean = (font, s) =>
@@ -155,34 +156,38 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const issuerLines = [
     issuer.address,
     issuer.siren ? `SIREN ${issuer.siren}` : '',
-    issuer.vatNumber ? `N° TVA ${issuer.vatNumber}` : '',
-    [issuer.registration, issuer.capital ? `capital ${issuer.capital}` : ''].filter(Boolean).join(' · '),
+    issuer.vatNumber ? `${L.vatNo} ${issuer.vatNumber}` : '',
+    [issuer.registration, issuer.capital ? `${L.capital} ${issuer.capital}` : ''].filter(Boolean).join(' · '),
   ].filter(Boolean);
   issuerLines.forEach((l, i) => text(l, x0, y - 30 - i * 12, { size: 9, c: MUTED }));
   const right = A4[0] - M;
-  text(TITLES[invoice.type] || 'FACTURE', right, y - 18, { size: 22, font: bold, c: NAVY, align: 'right' });
-  text(`N° ${invoice.number}`, right, y - 36, { size: 11, font: bold, align: 'right' });
-  text(`Date : ${frDate(invoice.issueDate)}`, right, y - 50, { size: 9.5, c: MUTED, align: 'right' });
-  if (invoice.type !== 'quote' && invoice.dueDate) text(`Échéance : ${frDate(invoice.dueDate)}`, right, y - 63, { size: 9.5, c: MUTED, align: 'right' });
-  if (invoice.type === 'quote' && invoice.dueDate) text(`Valable jusqu’au ${frDate(invoice.dueDate)}`, right, y - 63, { size: 9.5, c: MUTED, align: 'right' });
-  if (invoice.creditOf) text(`Avoir sur la facture ${invoice.creditOf}`, right, y - 76, { size: 9.5, c: MUTED, align: 'right' });
+  text(L.titles[type], right, y - 18, { size: 22, font: bold, c: NAVY, align: 'right' });
+  text(`${L.number} ${invoice.number}`, right, y - 36, { size: 11, font: bold, align: 'right' });
+  text(`${L.date}${colon} ${frDate(invoice.issueDate)}`, right, y - 50, { size: 9.5, c: MUTED, align: 'right' });
+  const dueLabel = { quote: L.validUntil, order: L.plannedDelivery, delivery: L.deliveredOn }[invoice.type];
+  const dueText = dueLabel ? `${dueLabel} ${frDate(invoice.dueDate)}` : `${L.dueDate}${colon} ${frDate(invoice.dueDate)}`;
+  if (invoice.dueDate) text(dueText, right, y - 63, { size: 9.5, c: MUTED, align: 'right' });
+  if (invoice.creditOf) text(L.creditOf(invoice.creditOf), right, y - 76, { size: 9.5, c: MUTED, align: 'right' });
+  const refs = [invoice.orderRef, invoice.clientRef ? `${lang === 'en' ? 'Ref.' : 'Réf.'} ${invoice.clientRef}` : ''].filter(Boolean).join(' · ');
+  if (refs && !invoice.creditOf) text(refs, right, y - 76, { size: 9.5, c: MUTED, align: 'right' });
   y -= Math.max(40 + issuerLines.length * 12, 86);
   page.drawRectangle({ x: M, y, width: 64, height: 3, color: color(GOLD) });
   y -= 22;
 
   // ---- client et livraison
-  text('Facturé à', M, y, { size: 9, font: bold, c: MUTED });
+  const partyLabel = { delivery: L.recipient, order: L.client, quote: L.client }[invoice.type] || L.billedTo;
+  text(partyLabel, M, y, { size: 9, font: bold, c: MUTED });
   const clientLines = [
     client.name,
     client.address,
     client.country && client.country !== 'FR' ? client.country : '',
     client.siren ? `SIREN ${client.siren}` : '',
-    client.vatNumber ? `N° TVA ${client.vatNumber}` : '',
+    client.vatNumber ? `${L.vatNo} ${client.vatNumber}` : '',
   ].filter(Boolean);
   clientLines.forEach((l, i) => text(l, M, y - 14 - i * 13, { size: 10, font: i === 0 ? bold : regular }));
   if (invoice.deliveryDate || invoice.deliveryAddress) {
-    text('Livraison', A4[0] / 2, y, { size: 9, font: bold, c: MUTED });
-    [invoice.deliveryDate ? `Le ${frDate(invoice.deliveryDate)}` : '', invoice.deliveryAddress || '']
+    text(L.delivery, A4[0] / 2, y, { size: 9, font: bold, c: MUTED });
+    [invoice.deliveryDate ? L.deliveryOn(frDate(invoice.deliveryDate)) : '', invoice.deliveryAddress || '']
       .filter(Boolean)
       .forEach((l, i) => text(l, A4[0] / 2, y - 14 - i * 13, { size: 10 }));
   }
@@ -190,32 +195,33 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
 
   // ---- lignes
   const cols = { label: M + 8, qty: 365, price: 440, vat: 482, total: right - 8 };
-  const exempt = invoice.totals?.vatBreakdown?.every((r) => r.rateBp === 0);
+  const exempt = noPrices || invoice.totals?.vatBreakdown?.every((r) => r.rateBp === 0);
+  const qtyX = noPrices ? cols.total : cols.qty;
   function tableHeader() {
     page.drawRectangle({ x: M, y: y - 20, width: right - M, height: 20, color: color(NAVY) });
     const h = { size: 9, font: bold, c: [1, 1, 1] };
-    text('Désignation', cols.label, y - 13.5, h);
-    text('Qté', cols.qty, y - 13.5, { ...h, align: 'right' });
-    text('Prix unitaire HT', cols.price, y - 13.5, { ...h, align: 'right' });
-    if (!exempt) text('TVA', cols.vat, y - 13.5, { ...h, align: 'right' });
-    text('Total HT', cols.total, y - 13.5, { ...h, align: 'right' });
+    text(L.label, cols.label, y - 13.5, h);
+    text(L.qty, qtyX, y - 13.5, { ...h, align: 'right' });
+    if (!noPrices) text(L.unitPrice, cols.price, y - 13.5, { ...h, align: 'right' });
+    if (!exempt) text(L.vat, cols.vat, y - 13.5, { ...h, align: 'right' });
+    if (!noPrices) text(L.totalHt, cols.total, y - 13.5, { ...h, align: 'right' });
     y -= 34;
   }
   tableHeader();
   for (const l of invoice.lines || []) {
     const labelLines = wrap(l.label, 9.5, cols.qty - cols.label - 50);
     // Remise de la ligne : mention obligatoire (C. com. art. L.441-9), sous la désignation.
-    if (l.discountBp) labelLines.push(`Remise ${rate(l.discountBp)}`);
+    if (l.discountBp && !noPrices) labelLines.push(L.discount(rate(l.discountBp)));
     const h = labelLines.length * 12 + 8;
     ensure(h);
     labelLines.forEach((t, i) => text(t, cols.label, y - i * 12, { size: 9.5 }));
     const qtyMilli = Math.round(Number(l.qty) * 1000);
     const gross = Math.round((qtyMilli * l.unitPrice) / 1000);
     const ht = gross - Math.round((gross * (l.discountBp || 0)) / 10000);
-    text(String(l.qty).replace('.', ','), cols.qty, y, { size: 9.5, align: 'right' });
-    text(money(l.unitPrice), cols.price, y, { size: 9.5, align: 'right' });
+    text(docQty(l.qty, lang), qtyX, y, { size: 9.5, align: 'right' });
+    if (!noPrices) text(money(l.unitPrice), cols.price, y, { size: 9.5, align: 'right' });
     if (!exempt) text(rate(l.vatRateBp), cols.vat, y, { size: 9.5, align: 'right' });
-    text(money(ht), cols.total, y, { size: 9.5, align: 'right' });
+    if (!noPrices) text(money(ht), cols.total, y, { size: 9.5, align: 'right' });
     y -= h;
     // Filet entre deux lignes : sous les jambages de la ligne écrite, au-dessus de la suivante.
     page.drawLine({ start: { x: M, y: y + 11 }, end: { x: right, y: y + 11 }, thickness: 0.5, color: color([0.84, 0.855, 0.878]) });
@@ -223,33 +229,33 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
 
   // ---- totaux
   const t = invoice.totals || {};
-  const rows = [['Total HT', money(t.totalHt || 0)]];
-  if (!exempt) for (const r of t.vatBreakdown || []) rows.push([`TVA ${rate(r.rateBp)} sur ${money(r.base)}`, money(r.vat)]);
-  rows.push(['Total TTC', money(t.totalTtc || 0)]);
-  if (t.depositsDeducted) rows.push(['Acomptes déjà versés', money(-t.depositsDeducted)]);
-  ensure(rows.length * 15 + 40);
-  y -= 6;
-  for (const [label, value] of rows) {
-    text(label, cols.price - 60, y, { size: 9.5, c: MUTED });
-    text(value, cols.total, y, { size: 9.5, align: 'right' });
-    y -= 15;
+  const rows = [[L.totalHt, money(t.totalHt || 0)]];
+  if (!exempt) for (const r of t.vatBreakdown || []) rows.push([L.vatOn(rate(r.rateBp), money(r.base)), money(r.vat)]);
+  rows.push([L.totalTtc, money(t.totalTtc || 0)]);
+  if (t.depositsDeducted) rows.push([L.depositsPaid, money(-t.depositsDeducted)]);
+  if (noPrices) y -= 10;
+  else {
+    ensure(rows.length * 15 + 40);
+    y -= 6;
+    for (const [label, value] of rows) {
+      text(label, cols.price - 60, y, { size: 9.5, c: MUTED });
+      text(value, cols.total, y, { size: 9.5, align: 'right' });
+      y -= 15;
+    }
+    page.drawRectangle({ x: cols.price - 60, y: y + 6, width: right - (cols.price - 60), height: 1.5, color: color(GOLD) });
+    y -= 10;
+    const net = t.netToPay ?? t.totalTtc ?? 0;
+    const netLabel = { credit: L.creditAmount, quote: L.totalAmount, order: L.totalAmount }[invoice.type] || L.netToPay;
+    text(netLabel, cols.price - 60, y, { size: 12, font: bold, c: NAVY });
+    text(money(net), cols.total, y, { size: 12, font: bold, c: NAVY, align: 'right' });
+    y -= 30;
   }
-  page.drawRectangle({ x: cols.price - 60, y: y + 6, width: right - (cols.price - 60), height: 1.5, color: color(GOLD) });
-  y -= 10;
-  const net = t.netToPay ?? t.totalTtc ?? 0;
-  text(invoice.type === 'credit' ? 'Montant de l’avoir' : invoice.type === 'quote' ? 'Montant total' : 'Net à payer', cols.price - 60, y, {
-    size: 12,
-    font: bold,
-    c: NAVY,
-  });
-  text(money(net), cols.total, y, { size: 12, font: bold, c: NAVY, align: 'right' });
-  y -= 30;
 
-  // ---- paiement et mentions
+  // ---- paiement et mentions (conditions de paiement : factures et acomptes, ni devis, ni bons, ni avoirs)
   const payment = [];
-  if (invoice.type !== 'quote' && invoice.type !== 'credit' && invoice.dueDate) payment.push(`À régler au plus tard le ${frDate(invoice.dueDate)}.`);
-  if (issuer.iban && invoice.type !== 'quote' && invoice.type !== 'credit')
-    payment.push(`Virement : IBAN ${issuer.iban}${issuer.bic ? ` · BIC ${issuer.bic}` : ''}`);
+  const payable = !invoice.type || invoice.type === 'invoice' || invoice.type === 'deposit';
+  if (payable && invoice.dueDate) payment.push(L.payBy(frDate(invoice.dueDate)));
+  if (issuer.iban && payable) payment.push(`${L.transfer}${colon} IBAN ${issuer.iban}${issuer.bic ? ` · BIC ${issuer.bic}` : ''}`);
   // QR code de virement SEPA (core/epc.js) : matrice de modules fournie par l'appelant.
   if (paymentQr?.length) {
     const size = 74;
@@ -267,12 +273,12 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
       }
     });
     const tx = M + size + 14;
-    text('Payer par virement', tx, top - 16, { size: 10, font: bold, c: NAVY });
-    text('Scannez ce code avec l’application de votre banque :', tx, top - 31, { size: 8.5, c: MUTED });
-    text('bénéficiaire, IBAN, montant et référence sont pré-remplis.', tx, top - 43, { size: 8.5, c: MUTED });
+    text(L.payTitle, tx, top - 16, { size: 10, font: bold, c: NAVY });
+    text(L.payHint1, tx, top - 31, { size: 8.5, c: MUTED });
+    text(L.payHint2, tx, top - 43, { size: 8.5, c: MUTED });
     y = top - size - 22;
   }
-  const notes = [...payment, ...(invoice.mentions || [])];
+  const notes = [...payment, ...printedMentions(invoice)];
   for (const note of notes) {
     const lines = wrap(note, 8.5, right - M);
     ensure(lines.length * 11 + 4);
@@ -283,12 +289,8 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   // ---- pied de page (toutes les pages)
   pages.forEach((p, i) => {
     page = p;
-    text(
-      `${issuerName(issuer)} · SIREN ${issuer.siren || ''} · ${invoice.number} · page ${i + 1} / ${pages.length}`,
-      A4[0] / 2 - width(`${issuerName(issuer)} · SIREN ${issuer.siren || ''} · ${invoice.number} · page ${i + 1} / ${pages.length}`, 7.5) / 2,
-      24,
-      { size: 7.5, c: MUTED },
-    );
+    const footer = `${issuerName(issuer)} · SIREN ${issuer.siren || ''} · ${invoice.number} · ${L.page(i + 1, pages.length)}`;
+    text(footer, A4[0] / 2 - width(footer, 7.5) / 2, 24, { size: 7.5, c: MUTED });
   });
 
   // ---- structure PDF/A-3 : métadonnées, intention de sortie, facture électronique jointe
@@ -344,7 +346,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     doc.catalog.set(PDFName.of('Names'), ctx.obj({ EmbeddedFiles: { Names: specs.flatMap(([name, ref]) => [PDFHexString.fromText(name), ref]) } }));
   }
   doc.catalog.set(PDFName.of('ViewerPreferences'), ctx.obj({ DisplayDocTitle: true }));
-  doc.catalog.set(PDFName.of('Lang'), PDFString.of('fr-FR'));
+  doc.catalog.set(PDFName.of('Lang'), PDFString.of(L.pdfLang));
 
   const id = PDFHexString.of(documentId(`${issuer.siren}|${invoice.number}|${now.toISOString()}`));
   ctx.trailerInfo.ID = ctx.obj([id, id]);

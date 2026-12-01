@@ -2,12 +2,13 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=dd5bf9a';
-import { Workspace } from '../core/workspace.js?v=dd5bf9a';
-import { vatNumberFromSiren } from '../core/company.js?v=dd5bf9a';
-import { render } from './render.js?v=dd5bf9a';
-import { frDate, setWs, today, ui, ws } from './state.js?v=dd5bf9a';
-import { save, toast } from './store.js?v=dd5bf9a';
+import { parseBankCsv } from '../core/bank.js?v=d765e26';
+import { Workspace } from '../core/workspace.js?v=d765e26';
+import { createDeliveryFromOrder } from '../core/orders.js?v=d765e26';
+import { vatNumberFromSiren } from '../core/company.js?v=d765e26';
+import { render } from './render.js?v=d765e26';
+import { frDate, setWs, today, ui, ws } from './state.js?v=d765e26';
+import { save, toast } from './store.js?v=d765e26';
 
 // ------------------------------------------------------------------ démonstration
 
@@ -34,8 +35,10 @@ export function seedDemo() {
         fiscalYear: { start: d(1, 1), end: d(12, 31) },
         paymentTermsDays: 30,
         iban: 'FR76 3000 6000 0112 3456 7890 189',
-        // Caisse : quelques articles avec code-barres (dont un code commençant par des zéros), module affiché.
+        // Caisse : quelques articles avec code-barres (dont un code commençant par des zéros), module affiché,
+        // carte de fidélité proposée (1 point par euro, 5 € de remise pour 100 points).
         posEnabled: true,
+        posLoyalty: { enabled: true, pointsPerEuro: 1, rewardPoints: 100, rewardCents: 500 },
         catalog: [
           {
             id: 'cat-demo-1',
@@ -90,7 +93,14 @@ export function seedDemo() {
       },
     }),
   );
-  const martin = ws.saveClient({ name: 'Martin SAS', siren: '552100554', address: '1 place Bellecour, 69002 Lyon', email: 'compta@martin.example' });
+  // Martin SAS a une carte de fidélité de la caisse (EAN-13 interne en 29).
+  const martin = ws.saveClient({
+    name: 'Martin SAS',
+    siren: '552100554',
+    address: '1 place Bellecour, 69002 Lyon',
+    email: 'compta@martin.example',
+    loyaltyCard: '2900000000018',
+  });
   const bio = ws.saveClient({ name: 'Bio & Co SARL', siren: '443061841', address: '8 quai Rambaud, 69002 Lyon', email: 'factures@bioco.example' });
   ws.ledger.addDraft({
     journal: 'AN',
@@ -152,6 +162,24 @@ export function seedDemo() {
     ],
   });
   ws.issueInvoice(quote.id);
+  // Une commande reçue de Bio & Co, livrée en partie : l'onglet « Commandes et livraisons » montre le circuit.
+  const order = ws.issueInvoice(
+    ws.book.createDraft({
+      type: 'order',
+      orderDirection: 'received',
+      clientRef: 'CDE-2291',
+      client: bio,
+      issueDate: back(1, 20),
+      dueDate: back(0, 5),
+      lines: [
+        { label: 'Kakémonos imprimés', qty: 4, unitPrice: 12000, vatRateBp: 2000, nature: 'biens' },
+        { label: 'Pose sur le stand', qty: 1, unitPrice: 30000, vatRateBp: 2000, nature: 'services' },
+      ],
+    }).id,
+  );
+  const delivery = createDeliveryFromOrder(ws.book, order.id, { issueDate: back(1, 27) });
+  ws.book.updateDraft(delivery.id, { lines: [{ ...delivery.lines[0], qty: 2 }] });
+  ws.issueInvoice(delivery.id);
   ws.saveRecurring({
     client: bio,
     frequency: 'monthly',

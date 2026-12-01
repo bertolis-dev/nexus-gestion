@@ -16,9 +16,10 @@
  * cahier des charges pour limiter la responsabilité de BERTOLIS) : ce contrôle est fait en base.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=dd5bf9a';
-import { fixedAssets, assetsCrossCheck } from './assets.js?v=dd5bf9a';
-import { balancesOf } from './statements.js?v=dd5bf9a';
+import { divRound, sum, vatFromHt } from './money.js?v=d765e26';
+import { fixedAssets, assetsCrossCheck } from './assets.js?v=d765e26';
+import { balancesOf } from './statements.js?v=d765e26';
+import { isCommercial } from './invoices.js?v=d765e26';
 
 /** Nom d'un exercice : « 2026 », ou « 2025-2026 » s'il est à cheval sur deux années civiles. */
 export function fiscalYearLabel(fy) {
@@ -67,7 +68,7 @@ export function closingChecklist(ws, { today }) {
     'banque',
   );
 
-  const drafts = ws.book.invoices.filter((i) => i.status === 'draft' && i.type !== 'quote' && inYear(i.issueDate || '')).length;
+  const drafts = ws.book.invoices.filter((i) => i.status === 'draft' && !isCommercial(i) && inYear(i.issueDate || '')).length;
   add(
     'drafts',
     'Aucune facture de l’exercice ne reste en brouillon',
@@ -204,7 +205,7 @@ export function depreciationEntry(ws) {
 }
 
 // États financiers (compte de résultat, bilan) : core/statements.js, réexportés ici.
-export { incomeStatement, balanceSheet, pnlRubric } from './statements.js?v=dd5bf9a';
+export { incomeStatement, balanceSheet, pnlRubric } from './statements.js?v=d765e26';
 
 // ------------------------------------------------------------------ impôt sur les sociétés
 

@@ -8,7 +8,7 @@
  * fonction (fichier, onProgress) → texte, pour vérifier le pré-remplissage sans faire tourner l'OCR.
  */
 
-import { OCR_DIR, PDFJS_DIR } from './vendor/ocr-paths.js?v=dd5bf9a';
+import { OCR_DIR, PDFJS_DIR } from './vendor/ocr-paths.js?v=d765e26';
 
 const APP = new URL('./', import.meta.url); // dossier app/ (sans le ?v= du fichier)
 const at = (path) => new URL(path, APP).href;

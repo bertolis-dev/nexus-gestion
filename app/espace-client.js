@@ -5,15 +5,17 @@
  * client_portal / accept_quote de la base (migration 0034), jamais dans une adresse ni un journal.
  */
 
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=dd5bf9a';
-import { html } from './html.js?v=dd5bf9a';
-import { formatEuros } from '../core/money.js?v=dd5bf9a';
-import { invoicePaymentQr } from '../core/epc.js?v=dd5bf9a';
-import { qrSvg } from './ui/qr.js?v=dd5bf9a';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=d765e26';
+import { html } from './html.js?v=d765e26';
+import { formatEuros } from '../core/money.js?v=d765e26';
+import { invoicePaymentQr } from '../core/epc.js?v=d765e26';
+import { qrSvg } from './ui/qr.js?v=d765e26';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
-const KIND = { invoice: 'Facture', credit: 'Avoir', deposit: 'Facture d’acompte', quote: 'Devis' };
+const KIND = { invoice: 'Facture', credit: 'Avoir', deposit: 'Facture d’acompte', quote: 'Devis', order: 'Bon de commande', delivery: 'Bon de livraison' };
+/** Pièces sans paiement attendu : devis, avoirs, bons de commande et de livraison. */
+const UNPAID = new Set(['quote', 'credit', 'order', 'delivery']);
 const frDate = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
 let data = null;
@@ -37,8 +39,7 @@ function toast(message, error = false) {
 }
 
 /** Reste à payer d'une facture : net à payer, moins règlements et avoirs. */
-const outstanding = (d) =>
-  d.type === 'quote' || d.type === 'credit' ? 0 : Math.max(0, (d.totals.netToPay ?? d.totals.totalTtc) - Number(d.paid) - Number(d.credited));
+const outstanding = (d) => (UNPAID.has(d.type) ? 0 : Math.max(0, (d.totals.netToPay ?? d.totals.totalTtc) - Number(d.paid) - Number(d.credited)));
 
 function status(d) {
   if (d.type === 'quote') {
@@ -48,6 +49,7 @@ function status(d) {
       : html`<span class="badge badge-info">Valable jusqu’au ${frDate(d.dueDate)}</span>`;
   }
   if (d.type === 'credit') return html`<span class="badge badge-primary">Avoir</span>`;
+  if (d.type === 'order' || d.type === 'delivery') return html`<span class="badge badge-info">${KIND[d.type]}</span>`;
   const due = outstanding(d);
   if (!due) return html`<span class="badge badge-success">Payée</span>`;
   return html`<span class="badge ${d.dueDate < todayIso() ? 'badge-warning' : 'badge-info'}">Reste ${formatEuros(due)} · échéance ${frDate(d.dueDate)}</span>`;
@@ -142,12 +144,12 @@ function fail(message) {
 async function downloadPdf(id) {
   const d = data.documents.find((x) => x.id === id);
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=dd5bf9a');
+    const { invoicePdf } = await import('./facturx-ui.js?v=d765e26');
     const bytes = await invoicePdf(d, d.issuer, { outstanding: outstanding(d) });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), {
       href: url,
-      download: `${d.type === 'quote' ? 'devis' : d.type === 'credit' ? 'avoir' : 'facture'}-${d.number}.pdf`,
+      download: `${{ quote: 'devis', credit: 'avoir', order: 'bon-de-commande', delivery: 'bon-de-livraison' }[d.type] || 'facture'}-${d.number}.pdf`,
     });
     document.body.append(a);
     a.click();

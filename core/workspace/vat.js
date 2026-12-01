@@ -3,8 +3,9 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=dd5bf9a';
-import { sum } from '../money.js?v=dd5bf9a';
+import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=d765e26';
+import { sum } from '../money.js?v=d765e26';
+import { isCommercial } from '../invoices.js?v=d765e26';
 
 export const vatMethods = {
   /** Déclarations déjà validées (conservées dans les paramètres de la structure). */
@@ -15,7 +16,7 @@ export const vatMethods = {
   /** Une facture se date du jour de son émission : jamais dans une période de TVA déjà déclarée. */
   _assertNotDeclared(draft) {
     const undeclared = this._firstUndeclaredDay();
-    if (undeclared && draft?.status === 'draft' && draft.type !== 'quote' && draft.issueDate < undeclared)
+    if (undeclared && draft?.status === 'draft' && !isCommercial(draft) && draft.issueDate < undeclared)
       throw new Error(`La TVA est déjà déclarée jusqu’au ${undeclared.split('-').reverse().join('/')} exclu : datez la facture d’aujourd’hui.`);
   },
 

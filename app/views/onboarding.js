@@ -2,21 +2,21 @@
  * Écran « onboarding ».
  */
 
-import { firstFiscalYear } from '../../core/dates.js?v=dd5bf9a';
-import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=dd5bf9a';
-import { isValidSiren } from '../../core/invoices.js?v=dd5bf9a';
-import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=dd5bf9a';
-import { buildChart } from '../../core/pcg.js?v=dd5bf9a';
-import { Workspace } from '../../core/workspace.js?v=dd5bf9a';
-import * as cloud from '../cloud.js?v=dd5bf9a';
-import { lookupSiren } from '../company-lookup.js?v=dd5bf9a';
-import { companyFromOnboarding } from '../../core/company.js?v=dd5bf9a';
-import { choiceGroup, field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
-import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=dd5bf9a';
-import { badge, brand } from '../ui/common.js?v=dd5bf9a';
+import { firstFiscalYear } from '../../core/dates.js?v=d765e26';
+import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=d765e26';
+import { isValidSiren } from '../../core/invoices.js?v=d765e26';
+import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=d765e26';
+import { buildChart } from '../../core/pcg.js?v=d765e26';
+import { Workspace } from '../../core/workspace.js?v=d765e26';
+import * as cloud from '../cloud.js?v=d765e26';
+import { lookupSiren } from '../company-lookup.js?v=d765e26';
+import { companyFromOnboarding } from '../../core/company.js?v=d765e26';
+import { choiceGroup, field, html, opt, raw } from '../html.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
+import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=d765e26';
+import { badge, brand } from '../ui/common.js?v=d765e26';
 
 // ------------------------------------------------------------------ assistant d'installation (§3.1)
 

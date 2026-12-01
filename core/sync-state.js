@@ -3,8 +3,8 @@
  * clos). Séparé de core/sync.js (état → opérations) ; réexporté par lui.
  */
 
-import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=dd5bf9a';
-import { parisDateOf } from './dates.js?v=dd5bf9a';
+import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=d765e26';
+import { parisDateOf } from './dates.js?v=d765e26';
 
 // ------------------------------------------------------------------ lignes → état
 
@@ -45,6 +45,12 @@ function draftFromRow(i) {
     'attachReceipt',
     'saleId',
     'saleRef',
+    // Langue du document, bons de commande et de livraison (core/sync.js, DRAFT_SALES_KEYS).
+    'lang',
+    'orderRef',
+    'deliveryRefs',
+    'clientRef',
+    'orderDirection',
   ])
     if (x[k]) draft[k] = x[k];
   return draft;

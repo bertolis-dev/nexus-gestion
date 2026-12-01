@@ -2,9 +2,9 @@
  * Éléments d'interface communs : icônes, logo, badges, titres d'écran, vocabulaire courant.
  */
 
-import { html, raw } from '../html.js?v=dd5bf9a';
-import { ICONS } from '../icons.js?v=dd5bf9a';
-import { ui } from '../state.js?v=dd5bf9a';
+import { html, raw } from '../html.js?v=d765e26';
+import { ICONS } from '../icons.js?v=d765e26';
+import { ui } from '../state.js?v=d765e26';
 
 // ------------------------------------------------------------------ gabarits (échappement par défaut)
 
@@ -27,4 +27,16 @@ export const viewHeader = (title, subtitle, actions) =>
       ${subtitle ? html`<p class="view-subtitle">${subtitle}</p>` : ''}
     </div>
     ${actions ? html`<div class="detail-header-actions">${actions}</div>` : ''}
+  </div>`;
+
+/** Onglets de l'écran Factures (factures, devis, bons de commande et de livraison, récurrentes, temps passé). */
+export const salesTabs = (active) =>
+  html`<div class="tabs" style="margin-bottom:14px">
+    ${[
+      ['factures', 'Factures'],
+      ['devis', 'Devis'],
+      ['commandes', 'Commandes et livraisons'],
+      ['recurrentes', 'Récurrentes'],
+      ['temps', 'Temps passé'],
+    ].map(([k, l]) => html`<button class="tab ${k === active ? 'active' : ''}" data-action="sales-tab" data-tab="${k}">${l}</button>`)}
   </div>`;

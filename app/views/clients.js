@@ -3,12 +3,13 @@
  * factures et devis, habitudes de paiement), création, et import depuis un tableur.
  */
 
-import { clientDocuments, clientSummary } from '../../core/clients.js?v=dd5bf9a';
-import { DOC_TITLES } from './sales.js?v=dd5bf9a';
-import { field, html, opt } from '../html.js?v=dd5bf9a';
-import { eur, frDate, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { badge, viewHeader } from '../ui/common.js?v=dd5bf9a';
-import { clientPortalCard } from './pilotage.js?v=dd5bf9a';
+import { clientDocuments, clientSummary } from '../../core/clients.js?v=d765e26';
+import { DOC_TITLES } from './sales.js?v=d765e26';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=d765e26';
+import { field, html, opt } from '../html.js?v=d765e26';
+import { eur, frDate, today, ui, ws } from '../state.js?v=d765e26';
+import { badge, viewHeader } from '../ui/common.js?v=d765e26';
+import { clientPortalCard } from './pilotage.js?v=d765e26';
 
 const days = (n) => (n === null ? '—' : `${n} jour${n > 1 ? 's' : ''}`);
 
@@ -260,6 +261,13 @@ function clientForm(c) {
       ${field('Adresse', html`<input class="input" name="address" value="${e.address || ''}" />`)}
       ${field('Pays', html`<input class="input" name="country" maxlength="2" value="${e.country || 'FR'}" style="max-width:90px;text-transform:uppercase" />`, { hint: 'Code du pays : FR, BE, DE…' })}
       ${field('N° de TVA intracommunautaire', html`<input class="input" name="vatNumber" value="${e.vatNumber || ''}" />`, { hint: 'Pour un client professionnel d’un autre pays de l’UE.' })}
+      ${field(
+        'Langue des factures et devis',
+        html`<select class="input" name="lang">
+          ${Object.entries(DOC_LANGS).map(([k, l]) => opt(k, l, (e.lang || 'fr') === k))}
+        </select>`,
+        { hint: 'Anglais : libellés et mentions légales traduits (client étranger).' },
+      )}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-primary" type="submit">${fresh ? 'Créer le client' : 'Enregistrer'}</button>

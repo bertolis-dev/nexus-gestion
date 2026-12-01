@@ -9,11 +9,11 @@
  * nombre d'écritures validées), l'état est rechargé depuis la base, qui fait foi.
  */
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=dd5bf9a';
-import { stateFromRows, refusedUpdate } from '../core/sync.js?v=dd5bf9a';
-import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=dd5bf9a';
-import { ACCOUNTS } from '../core/pcg.js?v=dd5bf9a';
-import { mfaState, canRemoveFactor } from '../core/mfa.js?v=dd5bf9a';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=d765e26';
+import { stateFromRows, refusedUpdate } from '../core/sync.js?v=d765e26';
+import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=d765e26';
+import { ACCOUNTS } from '../core/pcg.js?v=d765e26';
+import { mfaState, canRemoveFactor } from '../core/mfa.js?v=d765e26';
 
 // supabase-js (copie locale, app/vendor/) n'est chargé qu'en mode connecté : la démonstration et
 // le site public ne téléchargent pas ces 220 Ko.
@@ -21,7 +21,7 @@ let client = null;
 const authListeners = [];
 async function connect() {
   if (!client) {
-    const { createClient } = await import('./vendor/supabase.js?v=dd5bf9a');
+    const { createClient } = await import('./vendor/supabase.js?v=d765e26');
     // Session gardée dans le navigateur et renouvelée automatiquement : on reste connecté d'une visite
     // à l'autre, jusqu'à « Se déconnecter » (comme Nexus RH).
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -390,12 +390,25 @@ const missingTable = (err) => ['42P01', 'PGRST205', 'PGRST202', '42883'].include
 /** Devis acceptés en ligne : { [id du devis]: { by, at } } ; vide si la migration n'est pas appliquée. */
 export async function quoteAcceptances(structureId) {
   const supabase = await connect();
-  const { data, error } = await supabase.from('quote_acceptances').select('invoice_id, accepted_by, accepted_at').eq('structure_id', structureId);
+  // « * » : l'empreinte du devis accepté (document_hash) n'existe qu'après la migration 0039.
+  const { data, error } = await supabase.from('quote_acceptances').select('*').eq('structure_id', structureId);
   if (error) {
     if (missingTable(error)) return {};
     throw error;
   }
-  return Object.fromEntries(data.map((a) => [a.invoice_id, { by: a.accepted_by, at: a.accepted_at }]));
+  return Object.fromEntries(
+    data.map((a) => [a.invoice_id, { by: a.accepted_by, at: a.accepted_at, hash: a.document_hash || null, online: Boolean(a.signature_id) }]),
+  );
+}
+/** Migration 0039 appliquée ? { orders, signatures } ; erreur si la fonction n'existe pas encore. */
+export async function ventesCapabilities() {
+  const supabase = await connect();
+  return check(await supabase.rpc('ventes_capabilities'));
+}
+/** Lien de signature d'un devis émis (migration 0039) : { token, id, expires_at, document_hash }, secret rendu une fois. */
+export async function createQuoteSignature(invoiceId) {
+  const supabase = await connect();
+  return check(await supabase.rpc('create_quote_signature', { p_invoice: invoiceId }));
 }
 /** Liens actifs de l'espace d'un client (sous-compte 411…). */
 export async function listClientLinks(structureId, clientAux) {

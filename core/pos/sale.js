@@ -4,8 +4,9 @@
  * correction est un retour (opération en moins) rattaché à la vente.
  */
 
-import { divRound, sum } from '../money.js?v=dd5bf9a';
-import { cartTotals, lineTtc } from './cart.js?v=dd5bf9a';
+import { divRound, sum } from '../money.js?v=d765e26';
+import { cartTotals, lineTtc } from './cart.js?v=d765e26';
+import { PaymentError, checkPayments, methodTotals } from './payments.js?v=d765e26';
 
 export class SaleError extends Error {}
 
@@ -18,17 +19,19 @@ export const ticketNumber = (prefix, year, n, mode = 'live') => `${mode === 'tes
 
 /**
  * Vente prête à enregistrer, à partir des lignes du panier et des règlements confirmés.
- * @param {{ lines, payments: { method: 'cash'|'card', amount, given?, change?, attemptId?, paymentIntentId?, card? }[] }} p
+ * @param {{ lines, payments: { method: 'cash'|'card'|'cheque'|'voucher', amount, given?, change?, attemptId?, paymentIntentId? }[], loyalty? }} p
  */
-export function buildSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments }) {
+export function buildSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments, loyalty = null }) {
   if (!lines.length) throw new SaleError('Le panier est vide.');
   const totals = cartTotals(lines);
   if (!totals.totalTtc) throw new SaleError('Le total du ticket est nul.');
-  const paid = sum(payments.map((p) => p.amount));
-  if (paid !== totals.totalTtc) throw new SaleError(`Règlements (${paid / 100} €) différents du total (${totals.totalTtc / 100} €).`);
-  for (const p of payments) {
-    if (p.method === 'card' && !p.paymentIntentId) throw new SaleError('Paiement par carte sans confirmation du prestataire.');
-    if (!['cash', 'card'].includes(p.method)) throw new SaleError('Mode de règlement inconnu.');
+  if (lines.some((l) => !Number.isSafeInteger(l.loyaltyCents || 0) || l.loyaltyCents < 0 || lineTtc(l) < 0)) throw new SaleError('Remise fidélité invalide.');
+  if (!loyalty && lines.some((l) => l.loyaltyCents)) throw new SaleError('Remise fidélité sans carte de fidélité.');
+  try {
+    checkPayments(totals.totalTtc, payments);
+  } catch (err) {
+    if (err instanceof PaymentError) throw new SaleError(err.message);
+    throw err;
   }
   return {
     id,
@@ -42,6 +45,7 @@ export function buildSale({ id, number, registerId, sessionId, cashier, at, mode
     lines: lines.map((l) => ({ ...l, ttc: lineTtc(l) })),
     totals,
     payments: structuredClone(payments),
+    ...(loyalty ? { loyalty: structuredClone(loyalty) } : {}),
     invoiceId: null,
   };
 }
@@ -83,7 +87,7 @@ export function buildReturn(sale, previous, { id, number, at, user, reason, want
       throw new SaleError(
         `« ${line.label} » : ${String(left).replace('.', ',')} au plus ${left > 1 ? 'peuvent encore être rendus' : 'peut encore être rendu'}.`,
       );
-    const ttc = qty === left ? line.ttc - already.ttc : Math.min(lineTtc({ ...line, qty }), line.ttc - already.ttc);
+    const ttc = qty === left ? line.ttc - already.ttc : Math.min(partialTtc(line, qty), line.ttc - already.ttc);
     lines.push({
       lineIndex: w.lineIndex,
       itemId: line.itemId,
@@ -118,6 +122,16 @@ export function buildReturn(sale, previous, { id, number, at, user, reason, want
   };
 }
 
+/**
+ * Montant d'une quantité partielle d'une ligne : prix et remise en % recalculés sur la quantité, part de
+ * remise fidélité au prorata de la quantité (jamais négatif).
+ */
+export function partialTtc(line, qty) {
+  const own = lineTtc({ ...line, qty, loyaltyCents: 0 });
+  const loyalty = divRound((line.loyaltyCents || 0) * Math.round(qty * 1000), Math.round(line.qty * 1000));
+  return Math.max(0, own - loyalty);
+}
+
 /** Totaux d'un retour, même méthode que le ticket (TVA extraite du TTC par taux). */
 export function returnTotals(lines) {
   const t = cartTotals(lines.map((l) => ({ ...l, unitTtc: l.ttc, qty: 1, discountBp: 0 })));
@@ -125,15 +139,15 @@ export function returnTotals(lines) {
 }
 
 /**
- * Récapitulatif d'une session de caisse : ventes et retours par mode, espèces attendues
- * (fonds initial + ventes en espèces − remboursements en espèces).
+ * Récapitulatif d'une session de caisse : ventes et retours par mode (espèces, carte, chèque,
+ * titre-restaurant), espèces attendues (fonds initial + ventes en espèces − remboursements en espèces).
  */
 export function sessionSummary(session, sales, returns) {
   const mine = sales.filter((s) => s.sessionId === session.id);
   const back = returns.filter((r) => mine.some((s) => s.id === r.saleId) || r.sessionId === session.id);
-  const by = (method) => sum(mine.flatMap((s) => s.payments.filter((p) => p.method === method).map((p) => p.amount)));
+  const by = methodTotals(mine.flatMap((s) => s.payments));
   const refunded = (method) => sum(back.filter((r) => r.refund.method === method && r.refund.status === 'done').map((r) => r.refund.amount));
-  const cash = by('cash');
+  const cash = by.cash;
   const cashOut = refunded('cash');
   return {
     tickets: mine.length,
@@ -141,7 +155,9 @@ export function sessionSummary(session, sales, returns) {
     salesHt: sum(mine.map((s) => s.totals.totalHt)),
     salesVat: sum(mine.map((s) => s.totals.totalVat)),
     cash,
-    card: by('card'),
+    card: by.card,
+    cheque: by.cheque,
+    voucher: by.voucher,
     refundsCash: cashOut,
     refundsCard: refunded('card'),
     returns: back.length,

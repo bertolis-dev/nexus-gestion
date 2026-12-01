@@ -73,6 +73,9 @@ export function entryPayload(e, meta) {
   };
 }
 
+/** Champs des brouillons de vente ajoutés par la langue du document et les bons (gardés dans `extra`). */
+export const DRAFT_SALES_KEYS = ['lang', 'orderRef', 'deliveryRefs', 'clientRef', 'orderDirection'];
+
 export function invoiceDraftRow(inv, meta) {
   return {
     id: inv.id,
@@ -93,7 +96,8 @@ export function invoiceDraftRow(inv, meta) {
       period: inv.period || null,
       // Livraison : seulement si elle diffère de la date d'émission ou de l'adresse du client.
       ...Object.fromEntries(
-        ['deliveryDate', 'deliveryAddress', 'deliveryCountry', 'reason', 'rebillOf', 'attachReceipt', 'saleId', 'saleRef']
+        // Langue du document, bons de commande et de livraison (références croisées, sens du bon).
+        [...['deliveryDate', 'deliveryAddress', 'deliveryCountry', 'reason', 'rebillOf', 'attachReceipt', 'saleId', 'saleRef'], ...DRAFT_SALES_KEYS]
           .filter((k) => inv[k])
           .map((k) => [k, inv[k]]),
       ),
@@ -348,7 +352,7 @@ export function planSync(before, after, meta) {
   return ops;
 }
 
-export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=dd5bf9a';
+export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=d765e26';
 
 export function applySyncResult(ws, op, result) {
   if (op.kind !== 'rpc' || op.fn !== 'save_draft_entry' || !result || typeof result !== 'object' || result.seq == null) return false;

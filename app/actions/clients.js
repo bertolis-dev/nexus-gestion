@@ -2,13 +2,13 @@
  * Actions de l'écran « Clients ».
  */
 
-import { importClientsCsv } from '../../core/clients.js?v=dd5bf9a';
-import { decodeStatement } from '../../core/bank-import.js?v=dd5bf9a';
-import { isValidSiren } from '../../core/invoices.js?v=dd5bf9a';
-import { lookupSiren } from '../company-lookup.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { ui, ws } from '../state.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
+import { importClientsCsv } from '../../core/clients.js?v=d765e26';
+import { decodeStatement } from '../../core/bank-import.js?v=d765e26';
+import { isValidSiren } from '../../core/invoices.js?v=d765e26';
+import { lookupSiren } from '../company-lookup.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { ui, ws } from '../state.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
 
 /** Enregistrement de la fiche (création ou modification). */
 export function clientSubmit(f) {
@@ -27,6 +27,8 @@ export function clientSubmit(f) {
     address: (f.address || '').trim(),
     country,
     vatNumber: (f.vatNumber || '').replace(/\s/g, '').toUpperCase(),
+    // Langue des documents : seulement l'anglais est enregistré (le français est la valeur par défaut).
+    lang: f.lang === 'en' ? 'en' : undefined,
   };
   const existing = f.id && ws.clients.find((c) => c.id === f.id);
   const duplicate = ws.clients.find((c) => c.id !== f.id && ((siren && c.siren === siren) || c.name.trim().toLowerCase() === name.toLowerCase()));

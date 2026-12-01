@@ -5,12 +5,16 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=dd5bf9a';
-import { addDays } from '../dates.js?v=dd5bf9a';
-import { stockLevels } from '../stock.js?v=dd5bf9a';
-import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=dd5bf9a';
-import { computeTotals } from '../invoices.js?v=dd5bf9a';
-import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=dd5bf9a';
+import { divRound, sum, vatFromHt } from '../money.js?v=d765e26';
+import { addDays } from '../dates.js?v=d765e26';
+import { stockLevels } from '../stock.js?v=d765e26';
+import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=d765e26';
+import { computeTotals } from '../invoices.js?v=d765e26';
+import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=d765e26';
+import { cartTotals } from '../pos/cart.js?v=d765e26';
+import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=d765e26';
+import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=d765e26';
+import { posStats } from '../pos/stats.js?v=d765e26';
 
 export const emptyPos = () => ({ sessions: [], sales: [], returns: [], payouts: [], counters: {} });
 
@@ -77,11 +81,23 @@ export const posMethods = {
 
   /**
    * Vente encaissée : ticket figé, écriture de recette (mode réel seulement). `id` et `number` sont
-   * fournis par la base en mode connecté ; sinon attribués ici.
+   * fournis par la base en mode connecté ; sinon attribués ici. Fidélité : `loyalty` déjà calculée par
+   * la base (mode connecté), ou `loyaltyRequest` { card, clientId, rewards } contrôlée ici.
    */
-  recordSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments }) {
+  recordSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments, loyalty = null, loyaltyRequest = null }) {
     return this._atomic(() => {
+      const fid =
+        loyalty ||
+        (loyaltyRequest?.card
+          ? saleLoyalty(loyaltyRequest, {
+              rule: loyaltyRule(this.company.posLoyalty),
+              balance: this.loyaltyBalance(loyaltyRequest.card, mode),
+              lines,
+              totalTtc: cartTotals(lines).totalTtc,
+            })
+          : null);
       const sale = buildSale({
+        loyalty: fid,
         id: id || this._id('V'),
         number: number || this._posNumber('T', at, mode),
         registerId,
@@ -104,6 +120,25 @@ export const posMethods = {
 
   posSale(id) {
     return this._pos().sales.find((s) => s.id === id) || null;
+  },
+
+  /** Solde de points d'une carte de fidélité d'après les tickets (et retours) chargés. */
+  loyaltyBalance(card, mode = 'live') {
+    return loyaltyBalance(this._pos().sales, this._pos().returns, card, mode);
+  },
+
+  /** Statistiques de caisse d'une période { from, to }. */
+  posStats(range) {
+    return posStats(this._pos().sales, this._pos().returns, range);
+  },
+
+  /**
+   * Inventaire : un mouvement « Inventaire du … » par article compté dont le compté diffère du stock
+   * théorique ; tout ou rien.
+   */
+  recordInventory(counts, { date, zeroMissing = false }) {
+    const moves = inventoryMoves(inventoryRows(this.stockLevels(), counts, { zeroMissing }), { date });
+    return this._atomic(() => moves.map((m) => this.addStockMove(m)));
   },
 
   /** Retour sur un ticket : espèces rendues aussitôt ; carte en attente de la confirmation du prestataire. */

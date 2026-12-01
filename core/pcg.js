@@ -71,6 +71,8 @@ export const ACCOUNTS = [
   ['512900', 'Banque - compte 10', 'Compte bancaire n° 10'],
   ['530000', 'Caisse', 'Espèces'],
   ['511500', 'Cartes bancaires à l’encaissement', 'Paiements par carte en attente de versement'],
+  ['511200', 'Chèques à encaisser', 'Chèques reçus en caisse, pas encore remis en banque'],
+  ['511800', 'Titres-restaurant à l’encaissement', 'Titres-restaurant reçus en caisse, pas encore remboursés'],
   ['580000', 'Virements internes', 'Transferts entre mes comptes'],
   // Classe 6 — charges
   ['601000', 'Achats de matières premières', 'Matières premières'],
@@ -111,6 +113,8 @@ export const ACCOUNTS = [
   ['706000', 'Prestations de services', 'Prestations de services'],
   ['707000', 'Ventes de marchandises', 'Ventes de marchandises'],
   ['708500', 'Ports et frais accessoires facturés', 'Frais de livraison facturés'],
+  ['709600', 'Rabais, remises et ristournes accordés sur prestations de services', 'Remises fidélité sur prestations'],
+  ['709700', 'Rabais, remises et ristournes accordés sur ventes de marchandises', 'Remises fidélité sur marchandises'],
   ['758000', 'Produits divers de gestion courante', 'Écarts et recettes diverses'],
   ['768000', 'Autres produits financiers', 'Intérêts reçus'],
 ].map(([number, label, plainLabel]) => ({ number, label, plainLabel, classe: Number(number[0]) }));

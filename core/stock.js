@@ -5,7 +5,8 @@
  * caisse (rapprochées par l'identifiant de l'article).
  */
 
-import { sum } from './money.js?v=dd5bf9a';
+import { sum } from './money.js?v=d765e26';
+import { isCommercial } from './invoices.js?v=d765e26';
 
 const key = (label) =>
   String(label || '')
@@ -19,7 +20,7 @@ export function soldQuantities(invoices) {
   const sold = new Map();
   for (const inv of invoices) {
     // Facture liée à une vente de caisse : la sortie de stock a déjà été comptée par la vente.
-    if (inv.status !== 'issued' || inv.type === 'quote' || inv.saleId) continue;
+    if (inv.status !== 'issued' || isCommercial(inv) || inv.saleId) continue;
     const sign = inv.type === 'credit' ? -1 : 1;
     for (const l of inv.lines || []) sold.set(key(l.label), (sold.get(key(l.label)) || 0) + sign * Number(l.qty || 0));
   }

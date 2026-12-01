@@ -3,8 +3,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum } from '../money.js?v=dd5bf9a';
-import { lineHt } from '../invoices.js?v=dd5bf9a';
+import { divRound, sum } from '../money.js?v=d765e26';
+import { isCommercial, lineHt } from '../invoices.js?v=d765e26';
 import {
   ACTIVITY_TYPES,
   acreReminder,
@@ -17,11 +17,11 @@ import {
   urssafDeadline,
   urssafDeclaration,
   vatFranchiseMessage,
-} from '../micro.js?v=dd5bf9a';
-import { combineEstimates } from '../workspace.js?v=dd5bf9a';
-import { dueReminderLevel } from '../reminders.js?v=dd5bf9a';
-import { cashForecast } from '../forecast.js?v=dd5bf9a';
-import { fiscalTodo } from '../fiscal-calendar.js?v=dd5bf9a';
+} from '../micro.js?v=d765e26';
+import { combineEstimates } from '../workspace.js?v=d765e26';
+import { dueReminderLevel } from '../reminders.js?v=d765e26';
+import { cashForecast } from '../forecast.js?v=d765e26';
+import { fiscalTodo } from '../fiscal-calendar.js?v=d765e26';
 
 export const microMethods = {
   /** Liste « À faire » classée par urgence (§5). */
@@ -189,7 +189,7 @@ export const microMethods = {
         text: `Relancer ${r.invoice.client.name} — facture ${r.invoice.number} en retard de ${r.lateDays} j (relance n° ${level})`,
       });
     }
-    const drafts = this.book.invoices.filter((i) => i.status === 'draft' && i.type !== 'quote');
+    const drafts = this.book.invoices.filter((i) => i.status === 'draft' && !isCommercial(i));
     if (drafts.length)
       items.push({ urgency: 1, kind: 'draft', view: 'ventes', text: `${drafts.length} facture${drafts.length > 1 ? 's' : ''} en brouillon à émettre` });
     const noReceipt = this.transactions.filter((t) => t.missingReceipt);

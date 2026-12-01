@@ -3,7 +3,7 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { sum } from '../money.js?v=dd5bf9a';
+import { sum } from '../money.js?v=d765e26';
 import {
   allocationEntry,
   balanceSheet,
@@ -16,9 +16,10 @@ import {
   inventoryEntry,
   nextYearOpening,
   resultEntry,
-} from '../closing.js?v=dd5bf9a';
-import { nextFiscalYear } from '../dates.js?v=dd5bf9a';
-import { Workspace } from '../workspace.js?v=dd5bf9a';
+} from '../closing.js?v=d765e26';
+import { nextFiscalYear } from '../dates.js?v=d765e26';
+import { Workspace } from '../workspace.js?v=d765e26';
+import { isCommercial } from '../invoices.js?v=d765e26';
 
 export const closingMethods = {
   addInventory(item) {
@@ -110,7 +111,7 @@ export const closingMethods = {
     for (const r of reversals) next.ledger.addDraft(r);
     // Encaissement rapproché après la dernière déclaration de l'exercice : sa TVA devient exigible le
     // premier jour du nouvel exercice (la 445800 est reprise dans les à-nouveaux).
-    for (const i of next.book.invoices) if (i.status === 'issued' && i.type !== 'credit' && i.type !== 'quote') next._syncReceiptVat(i, nextStart);
+    for (const i of next.book.invoices) if (i.status === 'issued' && i.type !== 'credit' && !isCommercial(i)) next._syncReceiptVat(i, nextStart);
     return next;
   },
 };

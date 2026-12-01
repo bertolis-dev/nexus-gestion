@@ -5,9 +5,10 @@
  * du navigateur (feuille de style d'impression de l'application).
  */
 
-import { trialBalance, generalLedger, journalReport } from './reports.js?v=dd5bf9a';
-import { JOURNALS } from './ledger.js?v=dd5bf9a';
-import { formatDecimalComma } from './money.js?v=dd5bf9a';
+import { trialBalance, generalLedger, journalReport } from './reports.js?v=d765e26';
+import { JOURNALS } from './ledger.js?v=d765e26';
+import { formatDecimalComma } from './money.js?v=d765e26';
+import { isCommercial } from './invoices.js?v=d765e26';
 
 /**
  * Cellule CSV. Un texte commençant par =, +, -, @, une tabulation ou un retour chariot serait
@@ -84,7 +85,7 @@ export function invoicesCsv(book) {
       money(i.totals.totalHt),
       money(i.totals.totalVat),
       money(i.totals.totalTtc),
-      i.type === 'quote' ? '' : money(book.outstanding(i)),
+      isCommercial(i) ? '' : money(book.outstanding(i)),
     ]);
   return toCsv(['Type', 'Numéro', 'Date', 'Échéance', 'Client', 'SIREN', 'Total HT', 'TVA', 'Total TTC', 'Reste dû'], rows);
 }

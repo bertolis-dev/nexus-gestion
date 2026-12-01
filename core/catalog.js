@@ -3,7 +3,7 @@
  * centimes, taux de TVA et nature, proposés pendant la saisie d'une ligne de facture ou de devis.
  */
 
-import { checkBarcode } from './pos/barcode.js?v=dd5bf9a';
+import { checkBarcode } from './pos/barcode.js?v=d765e26';
 
 const key = (label) =>
   String(label || '')

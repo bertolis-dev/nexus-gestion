@@ -1,23 +1,23 @@
 /**
- * Écran « sales ».
+ * Écran « Factures » : factures, devis, bons de commande et de livraison, récurrentes. La fiche d'une
+ * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, checkInvoice, computeTotals, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=dd5bf9a';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=dd5bf9a';
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { ICONS } from '../icons.js?v=dd5bf9a';
-import { canValidate, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
-import { isUnconfirmed } from '../sync-ui.js?v=dd5bf9a';
-import { badge, viewHeader } from '../ui/common.js?v=dd5bf9a';
-import { qrSvg } from '../ui/qr.js?v=dd5bf9a';
-import { invoicePaymentQr } from '../../core/epc.js?v=dd5bf9a';
-import { lifecycleCard } from './expenses.js?v=dd5bf9a';
-import { viewInvoiceForm } from './invoice-form.js?v=dd5bf9a';
-import { depositCard } from './deposit.js?v=dd5bf9a';
-import { rebillNotice } from './rebill.js?v=dd5bf9a';
-import { viewTime } from './pilotage.js?v=dd5bf9a';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=dd5bf9a';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=d765e26';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=d765e26';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=d765e26';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { ICONS } from '../icons.js?v=d765e26';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=d765e26';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=d765e26';
+import { viewInvoiceForm } from './invoice-form.js?v=d765e26';
+import { viewInvoice } from './sales-doc.js?v=d765e26';
+import { depositCard } from './deposit.js?v=d765e26';
+import { viewTime } from './pilotage.js?v=d765e26';
+
+export { viewInvoice };
 
 // ------------------------------------------------------------------ factures (§3.2, §3.5)
 
@@ -30,25 +30,84 @@ export const STATUS = {
 };
 
 /** Routes de création : le type de document découle de l'adresse. */
-export const NEW_DOC_ROUTES = { nouvelle: 'invoice', 'nouveau-devis': 'quote', 'nouvel-acompte': 'deposit' };
+export const NEW_DOC_ROUTES = {
+  nouvelle: 'invoice',
+  'nouveau-devis': 'quote',
+  'nouvel-acompte': 'deposit',
+  'nouveau-bon-commande': 'order',
+  'nouveau-bon-livraison': 'delivery',
+};
 
-export const DOC_TITLES = { invoice: 'FACTURE', credit: 'AVOIR', deposit: "FACTURE D'ACOMPTE", quote: 'DEVIS' };
+export const DOC_TITLES = {
+  invoice: 'FACTURE',
+  credit: 'AVOIR',
+  deposit: "FACTURE D'ACOMPTE",
+  quote: 'DEVIS',
+  order: 'BON DE COMMANDE',
+  delivery: 'BON DE LIVRAISON',
+};
 
 export function totalFor(i) {
   return i.status === 'issued' ? i.totals.totalTtc : computeTotals(i, { franchise: isVatExempt(i, ws.company) }).totalTtc;
 }
 
+/** Onglet d'une pièce dans la liste. */
+const tabOf = (i) => (i.type === 'quote' ? 'devis' : i.type === 'order' || i.type === 'delivery' ? 'commandes' : 'factures');
+
+const EMPTY = {
+  devis: ['Aucun devis pour l’instant', 'Un devis accepté se transforme en facture en un clic.', 'nouveau-devis', 'Créer un devis'],
+  commandes: [
+    'Aucun bon de commande ni de livraison',
+    'Enregistrez la commande d’un client, livrez-la en une ou plusieurs fois, puis facturez en un clic.',
+    'nouveau-bon-commande',
+    'Créer un bon de commande',
+  ],
+  factures: ['Aucune facture pour l’instant', 'Créez la première en moins de 2 minutes.', 'nouvelle', 'Créer une facture'],
+};
+
+/** Onglet « Commandes et livraisons » : explication et création, ou mise à jour du serveur à appliquer. */
+function ordersIntro(ordersOk) {
+  const year = today().slice(0, 4);
+  return html`<div class="card no-print orders-intro" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+    <p style="margin:0">
+      Bon de commande (reçu du client ou émis) → bon(s) de livraison → facture. Numérotation propre (BC-${year}-0001, BL-${year}-0001), sans écriture comptable
+      : seule la facture compte.
+    </p>
+    ${
+      ordersOk
+        ? html`<div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-primary" href="#/ventes/nouveau-bon-commande">Créer un bon de commande</a
+            ><a class="btn btn-secondary" href="#/ventes/nouveau-bon-livraison">Bon de livraison seul</a>
+          </div>`
+        : html`<div class="notice-gold server-update" role="status">${SERVER_UPDATE.orders}</div>`
+    }
+  </div>`;
+}
+
 export function viewSales(arg) {
+  // Bons de commande et de livraison : rien ne se crée tant que le serveur n'a pas la migration 0039.
+  if (['order', 'delivery'].includes(NEW_DOC_ROUTES[arg]) && !serverReady('orders'))
+    return html`<button class="btn-link" data-href="#/ventes">← Retour aux factures</button>${viewHeader('Bons de commande et de livraison')}
+      <div class="notice-gold server-update" role="status">${SERVER_UPDATE.orders}</div>`;
   if (NEW_DOC_ROUTES[arg] || (arg && arg.startsWith('modifier-'))) return viewInvoiceForm(arg);
   if (arg) return viewInvoice(arg);
   if (ui.salesTab === 'recurrentes') return viewRecurring();
   if (ui.salesTab === 'temps') return viewTime();
-  const quotesTab = ui.salesTab === 'devis';
+  const tab = ['devis', 'commandes'].includes(ui.salesTab) ? ui.salesTab : 'factures';
+  const quotesTab = tab === 'devis';
+  const ordersTab = tab === 'commandes';
   const rec = new Map(ws.receivables(today()).map((r) => [r.invoice.id, r]));
   const buckets = { 'a-echoir': 0, '0-30': 0, '31-60': 0, '+60': 0 };
   for (const r of rec.values()) if (r.outstanding > 0) buckets[r.bucket] += r.outstanding;
-  const docs = [...ws.book.invoices].reverse().filter((i) => (i.type === 'quote') === quotesTab);
-  const invoiced = new Set(ws.book.invoices.map((i) => i.quoteRef).filter(Boolean));
+  const docs = [...ws.book.invoices].reverse().filter((i) => tabOf(i) === tab);
+  // Devis facturé : une facture (pas un acompte) le reprend.
+  const invoiced = new Set(
+    ws.book.invoices
+      .filter((i) => i.type === 'invoice')
+      .map((i) => i.quoteRef)
+      .filter(Boolean),
+  );
+  const ordersOk = serverReady('orders');
   const actions = html`<a class="btn btn-primary" href="#/ventes/nouvelle">Créer une facture</a
     ><a class="btn btn-secondary" href="#/ventes/nouveau-devis">Créer un devis</a
     ><a class="btn btn-secondary" href="#/ventes/nouvel-acompte">Facture d'acompte</a
@@ -63,12 +122,17 @@ export function viewSales(arg) {
           : i.dueDate < today()
             ? badge('Expiré', 'muted')
             : badge('Envoyé', 'info');
+    if (i.type === 'order' || i.type === 'delivery') {
+      const delivery = i.type === 'order' ? DELIVERY_STATUS[deliveryStatus(ws.book, i)] : { label: 'Livré', tone: 'success' };
+      return html`<div class="badge-row">${badge(delivery.label, delivery.tone)}${invoiceOf(ws.book, i) ? badge('Facturé', 'primary') : ''}</div>`;
+    }
     if (i.type === 'credit') {
       const due = ws.book.outstanding(i);
       return html`<div class="badge-row">${badge('Avoir', 'primary')}${due < 0 ? badge(`À rembourser : ${eur(-due)}`, 'warning') : ''}</div>`;
     }
     return html`<div class="badge-row">${i.type === 'deposit' ? badge('Acompte', 'primary') : ''}${badge(...STATUS[rec.get(i.id).bucket])}</div>`;
   };
+  const empty = EMPTY[tab];
   return html` ${viewHeader('Factures', 'Ce que mes clients me doivent, et ce qu’ils ont réglé.', actions)}
     <div class="kpi-grid">
       ${[
@@ -85,13 +149,7 @@ export function viewSales(arg) {
           </div>`,
       )}
     </div>
-    <div class="tabs" style="margin-bottom:14px">
-      <button class="tab ${quotesTab ? '' : 'active'}" data-action="sales-tab" data-tab="factures">Factures</button>
-      <button class="tab ${quotesTab ? 'active' : ''}" data-action="sales-tab" data-tab="devis">Devis</button>
-      <button class="tab" data-action="sales-tab" data-tab="recurrentes">Récurrentes</button>
-      <button class="tab" data-action="sales-tab" data-tab="temps">Temps passé</button>
-    </div>
-    ${quotesTab ? '' : depositCard()}
+    ${salesTabs(tab)} ${tab === 'factures' ? depositCard() : ''} ${ordersTab ? ordersIntro(ordersOk) : ''}
     <div class="card table-card">
       ${
         docs.length
@@ -100,11 +158,12 @@ export function viewSales(arg) {
                 <thead>
                   <tr>
                     <th>N°</th>
+                    ${ordersTab ? html`<th>Pièce</th>` : ''}
                     <th>Client</th>
                     <th>Date</th>
-                    <th>${quotesTab ? 'Valable jusqu’au' : 'Échéance'}</th>
+                    <th>${quotesTab ? 'Valable jusqu’au' : ordersTab ? 'Livraison' : 'Échéance'}</th>
                     <th class="num">Total TTC</th>
-                    ${quotesTab ? '' : html`<th class="num">Reste dû</th>`}
+                    ${quotesTab || ordersTab ? '' : html`<th class="num">Reste dû</th>`}
                     <th>Statut</th>
                   </tr>
                 </thead>
@@ -114,11 +173,12 @@ export function viewSales(arg) {
                     const r = rec.get(i.id);
                     return html`<tr class="row-link" data-href="#/ventes/${i.id}">
                       <td class="mono">${i.number || '—'}</td>
+                      ${ordersTab ? html`<td>${i.type === 'order' ? 'Bon de commande' : 'Bon de livraison'}</td>` : ''}
                       <td>${i.client?.name || ''}</td>
                       <td>${frDate(i.issueDate)}</td>
                       <td>${frDate(i.dueDate)}</td>
-                      <td class="num">${eur(i.type === 'credit' ? -total : total)}</td>
-                      ${quotesTab ? '' : html`<td class="num">${r ? eur(r.outstanding) : ''}</td>`}
+                      <td class="num">${i.type === 'delivery' ? '—' : eur(i.type === 'credit' ? -total : total)}</td>
+                      ${quotesTab || ordersTab ? '' : html`<td class="num">${r ? eur(r.outstanding) : ''}</td>`}
                       <td>${statusOf(i)}</td>
                     </tr>`;
                   })}
@@ -127,9 +187,9 @@ export function viewSales(arg) {
             </div>`
           : html`<div class="empty-state">
               <div class="empty-icon">${raw(ICONS.receipt)}</div>
-              <h3>${quotesTab ? 'Aucun devis pour l’instant' : 'Aucune facture pour l’instant'}</h3>
-              <p class="text-muted">${quotesTab ? 'Un devis accepté se transforme en facture en un clic.' : 'Créez la première en moins de 2 minutes.'}</p>
-              <a class="btn btn-primary" href="#/ventes/${quotesTab ? 'nouveau-devis' : 'nouvelle'}">${quotesTab ? 'Créer un devis' : 'Créer une facture'}</a>
+              <h3>${empty[0]}</h3>
+              <p class="text-muted">${empty[1]}</p>
+              ${ordersTab && !ordersOk ? '' : html`<a class="btn btn-primary" href="#/ventes/${empty[2]}">${empty[3]}</a>`}
             </div>`
       }
     </div>`;
@@ -139,12 +199,7 @@ export function viewSales(arg) {
 export function viewRecurring() {
   const f = ui.recurringForm || {};
   const franchise = ws.company.vatRegime === 'franchise';
-  const tabs = html`<div class="tabs" style="margin-bottom:14px">
-    <button class="tab" data-action="sales-tab" data-tab="factures">Factures</button>
-    <button class="tab" data-action="sales-tab" data-tab="devis">Devis</button>
-    <button class="tab active" data-action="sales-tab" data-tab="recurrentes">Récurrentes</button>
-    <button class="tab" data-action="sales-tab" data-tab="temps">Temps passé</button>
-  </div>`;
+  const tabs = salesTabs('recurrentes');
   const rows = ws.recurring.map((t) => {
     const ht = t.lines.reduce((s, l) => s + lineHt(l), 0);
     return html`<tr>
@@ -257,201 +312,4 @@ export function runRecurring() {
       ),
     50,
   );
-}
-
-/** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
-function paymentQrBlock(inv, company, outstanding) {
-  const payload = invoicePaymentQr(inv, company, outstanding);
-  if (!payload) return '';
-  return html`<div class="payment-qr">
-    ${qrSvg(payload, { size: 112, label: `QR code de paiement de la facture ${inv.number}` })}
-    <div>
-      <strong>Payer par virement</strong>
-      <p class="text-muted">
-        Scannez ce code avec l’application de votre banque : bénéficiaire, IBAN, montant (${eur(outstanding)}) et référence sont pré-remplis.
-      </p>
-    </div>
-  </div>`;
-}
-
-export function viewInvoice(id) {
-  let inv;
-  try {
-    inv = ws.book.get(id);
-  } catch {
-    return html`<div class="empty-state">
-      <h3>Facture introuvable</h3>
-      <button class="btn btn-primary" data-href="#/ventes">Retour aux factures</button>
-    </div>`;
-  }
-  const issued = inv.status === 'issued';
-  const company = issued ? inv.issuer : ws.company;
-  const franchise = isVatExempt(inv, company);
-  const totals = issued ? inv.totals : computeTotals(inv, { franchise });
-  const outstanding = issued ? ws.book.outstanding(inv) : null;
-  const issues = issued ? [] : checkInvoice(inv, ws.company);
-  const payments = ws.book.payments[inv.id] || [];
-  const c = inv.client;
-  // Relance : niveau proposé (J+3, J+15, J+30), sinon le suivant ; modèle de l'entreprise (Paramètres).
-  const history = issued ? ws.reminderHistory(inv.id) : [];
-  const lateDays = Math.floor((Date.parse(today()) - Date.parse(inv.dueDate)) / 86400000);
-  const reminderLevel = dueReminderLevel(lateDays, history) || Math.min(3, Math.max(0, ...history.map((h) => h.level)) + 1);
-  const reminder = invoiceEmail(ws, inv) && issued && outstanding > 0 ? reminderMessage(ws, inv.id, reminderLevel, today()) : null;
-  const mailto = reminder
-    ? `mailto:${ui.demo ? '' : encodeURIComponent(reminder.to)}?subject=${encodeURIComponent(reminder.subject)}&body=${encodeURIComponent(reminder.body)}`
-    : '';
-  const quote = inv.type === 'quote';
-  // Mode connecté : le numéro n'est définitif qu'une fois attribué par la base.
-  const unconfirmed = issued && isUnconfirmed(inv);
-  const invoicedFrom = quote && issued ? ws.book.invoices.find((i) => i.quoteRef === inv.number) : null;
-  const subtitle = !issued
-    ? 'Brouillon : pas encore de numéro, modifiable.'
-    : unconfirmed
-      ? 'Émission en cours : numéro en attente de confirmation par le serveur. Impression et envoi disponibles dans un instant.'
-      : quote
-        ? invoicedFrom
-          ? `Devis facturé (${invoicedFrom.number || 'facture en brouillon'})`
-          : `Devis valable jusqu'au ${frDate(inv.dueDate)}`
-        : outstanding > 0
-          ? `Reste dû : ${eur(outstanding)}`
-          : inv.type === 'credit'
-            ? `Avoir sur la facture ${inv.creditOf}`
-            : 'Payée intégralement';
-  const actions = html` ${!issued ? html`<button class="btn btn-primary" data-action="invoice-issue-existing" data-id="${inv.id}">Émettre</button>${quote ? '' : html`<button class="btn btn-gold" data-action="invoice-issue-send" data-id="${inv.id}">Émettre et envoyer</button>`}<button class="btn btn-secondary" data-href="#/ventes/modifier-${inv.id}">Modifier</button><button class="btn btn-secondary" data-action="invoice-delete" data-id="${inv.id}">Supprimer</button>` : ''}
-  ${quote && issued && !invoicedFrom ? html`<button class="btn btn-gold" data-action="quote-convert" data-id="${inv.id}">Transformer en facture</button>` : ''}
-  ${issued && !unconfirmed ? html`<button class="btn btn-secondary" data-action="print">Imprimer / PDF</button>` : ''}
-  ${issued && !quote && !unconfirmed ? html`<button class="btn btn-primary" data-action="invoice-send" data-id="${inv.id}">Envoyer au client</button><button class="btn btn-secondary" data-action="invoice-pdf" data-id="${inv.id}">${inv.type === 'credit' ? 'Télécharger l’avoir (PDF)' : 'Télécharger la facture (PDF)'}</button><button class="btn btn-secondary" data-action="einvoice" data-id="${inv.id}">Facture électronique (XML)</button>` : ''}
-  ${
-    mailto && !quote && !unconfirmed
-      ? !ui.demo && cloudState.emailReady
-        ? html`<button class="btn btn-gold" data-action="reminder-email" data-id="${inv.id}" data-index="${reminderLevel}">
-            Relancer le client par e-mail
-          </button>`
-        : html`<a class="btn btn-gold" href="${mailto}" data-action="reminder-send" data-id="${inv.id}" data-index="${reminderLevel}">Relancer le client</a>`
-      : ''
-  }
-  ${issued && inv.type !== 'credit' && !quote ? html`<button class="btn btn-secondary" data-action="credit-note" data-id="${inv.id}">Créer un avoir</button>` : ''}`;
-  const historyNote = history.length
-    ? html`<p class="text-muted no-print" style="margin:-6px 0 14px">
-        Relances envoyées : ${history.map((h) => `${REMINDER_STEPS[h.level - 1]?.label.toLowerCase() || 'relance'} le ${frDate(h.date)}`).join(', ')}.
-      </p>`
-    : '';
-  return html` <div class="no-print">
-      <button class="btn-link" data-href="#/ventes">← Retour aux factures</button
-      >${viewHeader(unconfirmed ? `${quote ? 'Devis' : 'Facture'} en cours d’émission` : inv.number || (quote ? 'Brouillon de devis' : 'Brouillon de facture'), subtitle, actions)}
-    </div>
-    ${historyNote}${rebillNotice(inv)}
-    ${
-      issues.length
-        ? html`<div class="issues-box no-print" style="margin-bottom:14px">
-            <strong>Avant émission, complétez :</strong>
-            <ul>
-              ${issues.map((i) => html`<li>${i.message}</li>`)}
-            </ul>
-          </div>`
-        : ''
-    }
-    <article class="invoice-sheet">
-      <div class="sheet-head">
-        <div class="party">
-          <strong>${issuerName(company)}</strong
-          ><br />${company.address}<br />${company.legalForm}${company.capital ? ` au capital de ${company.capital}` : ''}${company.registration ? html`<br />${company.registration} ${company.siren}` : ''}<br />SIREN
-          ${company.siren}${company.vatNumber ? html`<br />TVA ${company.vatNumber}` : ''}
-        </div>
-        <div>
-          <h2 class="sheet-title">${DOC_TITLES[inv.type] || 'FACTURE'}</h2>
-          <div class="gold-rule"></div>
-          <div class="party">
-            N° <strong>${inv.number || '(attribué à l’émission)'}</strong><br />Date : ${frDate(inv.issueDate)}<br />${quote ? 'Valable jusqu’au' : 'Échéance'}
-            :
-            ${frDate(inv.dueDate)}${inv.creditOf ? html`<br />Avoir sur facture ${inv.creditOf}` : ''}${inv.quoteRef ? html`<br />Selon devis ${inv.quoteRef}` : ''}${inv.deliveryDate ? html`<br />Livraison / exécution : ${frDate(inv.deliveryDate)}` : ''}${inv.deliveryAddress ? html`<br />Livré à : ${inv.deliveryAddress}` : ''}${issued ? html`<br />Nature : ${inv.operationNature}` : ''}
-          </div>
-        </div>
-      </div>
-      <div class="party" style="margin-bottom:22px">
-        <span style="color:#5f6673">Facturé à</span><br /><strong>${c.name}</strong
-        ><br />${c.address || ''}${c.siren ? html`<br />SIREN ${c.siren}` : ''}${c.vatNumber ? html`<br />TVA ${c.vatNumber}` : ''}
-      </div>
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Désignation</th>
-            <th class="num">Qté</th>
-            <th class="num">PU HT</th>
-            ${franchise ? '' : html`<th class="num">TVA</th>`}
-            <th class="num">Total HT</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${inv.lines.map(
-            (l) =>
-              html`<tr>
-                <td>${l.label}</td>
-                <td class="num">${String(l.qty).replace('.', ',')}</td>
-                <td class="num">${eur(l.unitPrice)}</td>
-                ${franchise ? '' : html`<td class="num">${pct(l.vatRateBp)}</td>`}
-                <td class="num">${eur(lineHt(l))}</td>
-              </tr>`,
-          )}
-        </tbody>
-      </table>
-      <table class="totals-table" style="margin-top:14px">
-        <tbody>
-          <tr>
-            <td>Total HT</td>
-            <td class="num">${eur(totals.totalHt)}</td>
-          </tr>
-          ${totals.vatBreakdown
-            .filter((v) => v.vat)
-            .map(
-              (v) =>
-                html`<tr>
-                  <td>TVA ${pct(v.rateBp)}</td>
-                  <td class="num">${eur(v.vat)}</td>
-                </tr>`,
-            )}
-          <tr class="grand">
-            <td>Total TTC</td>
-            <td class="num">${eur(totals.totalTtc)}</td>
-          </tr>
-          ${(inv.deposits || []).map(
-            (x) =>
-              html`<tr>
-                <td>Acompte ${x.number} déduit</td>
-                <td class="num">${eur(-x.amountTtc)}</td>
-              </tr>`,
-          )}
-          ${
-            inv.deposits?.length
-              ? html`<tr class="grand">
-                  <td>Net à payer</td>
-                  <td class="num">${eur(totals.netToPay)}</td>
-                </tr>`
-              : ''
-          }
-        </tbody>
-      </table>
-      ${company.iban && !quote ? html`<p style="margin-top:18px;font-size:13.5px">Règlement par virement : <span class="mono">${company.iban}</span></p>` : ''}
-      ${paymentQrBlock(inv, company, outstanding)}
-      <div class="mentions">${(issued ? inv.mentions : []).map((m) => html`<div>${m}</div>`)}</div>
-    </article>
-    ${issued && !quote ? lifecycleCard(inv) : ''}
-    ${
-      payments.length
-        ? html`<div class="card table-card no-print" style="margin-top:20px">
-            <h2 style="padding:16px 16px 0">Règlements reçus</h2>
-            <table class="table">
-              <tbody>
-                ${payments.map(
-                  (p) =>
-                    html`<tr>
-                      <td>${frDate(p.date)}</td>
-                      <td class="num">${eur(p.amount)}</td>
-                    </tr>`,
-                )}
-              </tbody>
-            </table>
-          </div>`
-        : ''
-    }`;
 }

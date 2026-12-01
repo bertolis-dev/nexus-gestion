@@ -4,18 +4,36 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=dd5bf9a';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=dd5bf9a';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=dd5bf9a';
-import { tradeZone } from './countries.js?v=dd5bf9a';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=dd5bf9a';
-import { addDays } from './dates.js?v=dd5bf9a';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=d765e26';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=d765e26';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=d765e26';
+import { tradeZone } from './countries.js?v=d765e26';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=d765e26';
+import { addDays } from './dates.js?v=d765e26';
+import { legalMentions } from './mentions.js?v=d765e26';
+import { vatSplit } from './invoice-vat.js?v=d765e26';
+import { docLang } from './doc-i18n.js?v=d765e26';
+
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=d765e26';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=d765e26';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 
-export const FRANCHISE_MENTION = 'TVA non applicable, art. 293 B du CGI';
-export const LATE_PAYMENT_MENTION =
-  "En cas de retard de paiement : pénalités au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire pour frais de recouvrement de 40 € (art. L441-10 du Code de commerce). Pas d'escompte pour paiement anticipé.";
+/**
+ * Pièces commerciales, sans valeur comptable ni TVA à déclarer : devis, bon de commande, bon de
+ * livraison. Numérotées à l'émission, transformables en facture ; jamais d'écriture ni de restant dû.
+ */
+export const COMMERCIAL_TYPES = ['quote', 'order', 'delivery'];
+export const isCommercial = (inv) => COMMERCIAL_TYPES.includes(inv?.type);
+
+/** Série de numérotation par type de pièce (« F » pour les factures, avoirs et acomptes). */
+export const SERIES_BY_TYPE = { quote: 'D', order: 'BC', delivery: 'BL' };
+
+/** Numéro d'une pièce : « F2026-0001 », « D2026-0001 » ; « BC-2026-0001 », « BL-2026-0001 » pour les bons. */
+export function documentNumber(series, year, n) {
+  const seq = String(n).padStart(4, '0');
+  return series.length > 1 ? `${series}-${year}-${seq}` : `${series}${year}-${seq}`;
+}
 
 const SIREN_RE = /^\d{9}$/;
 
@@ -40,10 +58,11 @@ export const QUOTE_VALIDITY_DAYS = 30;
 
 /**
  * Échéance proposée à la création : délai de paiement de l'entreprise (30 jours par défaut) pour une
- * facture, validité pour un devis, paiement à réception pour une facture d'acompte.
+ * facture, validité pour un devis, paiement à réception pour une facture d'acompte ; livraison prévue
+ * à 15 jours pour un bon de commande, le jour même pour un bon de livraison.
  */
 export function defaultDueDate({ type = 'invoice', issueDate, paymentTermsDays }) {
-  const days = type === 'quote' ? QUOTE_VALIDITY_DAYS : type === 'deposit' ? 0 : paymentTermsDays || 30;
+  const days = { quote: QUOTE_VALIDITY_DAYS, deposit: 0, delivery: 0, order: 15 }[type] ?? (paymentTermsDays || 30);
   return addDays(issueDate, days);
 }
 
@@ -138,7 +157,7 @@ export function checkInvoice(invoice, company) {
   need(c.name, 'Le nom du client est manquant.', 'client.name');
   need(c.address, 'L’adresse du client est manquante.', 'client.address');
   const b2bFrance = c.type !== 'B2C' && (c.country || 'FR') === 'FR';
-  if (b2bFrance && invoice.type !== 'quote') {
+  if (b2bFrance && !isCommercial(invoice)) {
     need(isValidSiren(c.siren), 'Le SIREN de ce client est manquant : il est obligatoire pour envoyer la facture.', 'client.siren');
   }
   if (c.type !== 'B2C' && tradeZone(c.country) === 'UE' && company.vatRegime !== 'franchise') {
@@ -146,7 +165,12 @@ export function checkInvoice(invoice, company) {
   }
 
   need(invoice.issueDate, "La date d'émission est manquante.", 'issueDate');
-  need(invoice.dueDate, invoice.type === 'quote' ? 'La date de validité du devis est manquante.' : "La date d'échéance est manquante.", 'dueDate');
+  const dueLabel = {
+    quote: 'La date de validité du devis est manquante.',
+    order: 'La date de livraison prévue est manquante.',
+    delivery: 'La date de livraison est manquante.',
+  };
+  need(invoice.dueDate, dueLabel[invoice.type] || "La date d'échéance est manquante.", 'dueDate');
   if (invoice.issueDate && invoice.dueDate) {
     need(invoice.dueDate >= invoice.issueDate, "La date d'échéance est antérieure à la date d'émission.", 'dueDate');
   }
@@ -167,33 +191,6 @@ export function checkInvoice(invoice, company) {
   for (const l of invoice.lines || [])
     if ((l.discountBp || 0) < 0 || (l.discountBp || 0) > 10000) need(false, 'Une remise doit être comprise entre 0 et 100 %.', 'lines');
   return issues;
-}
-
-/** Mentions légales imprimées automatiquement selon le contexte. */
-export function legalMentions(invoice, company) {
-  const m = [];
-  if (company.vatRegime === 'franchise' && !invoice.keepVat) m.push(FRANCHISE_MENTION);
-  if (company.vatOnDebits) m.push('Option pour le paiement de la TVA d’après les débits');
-  const c = invoice.client || {};
-  const zone = tradeZone(c.country);
-  const nature = operationNature(invoice.lines);
-  if (company.vatRegime !== 'franchise' && zone !== 'FR' && (c.type !== 'B2C' || isVatExempt(invoice, company))) {
-    const goods = nature !== 'services';
-    const services = nature !== 'biens';
-    if (zone === 'UE') {
-      if (goods) m.push('Exonération de TVA, art. 262 ter I du CGI (livraison intracommunautaire)');
-      if (services) m.push('Autoliquidation — art. 283-2 du CGI / art. 196 de la directive 2006/112/CE');
-    } else {
-      if (goods) m.push('Exonération de TVA, art. 262 I du CGI (exportation hors de l’Union européenne)');
-      if (services && c.type !== 'B2C') m.push('TVA non applicable, art. 259-1 du CGI (prestation réalisée hors de France)');
-    }
-  }
-  if (invoice.type === 'quote')
-    m.push(`Devis valable jusqu'au ${invoice.dueDate.split('-').reverse().join('/')}. Bon pour accord : date et signature du client.`);
-  else if (c.type !== 'B2C') m.push(LATE_PAYMENT_MENTION);
-  if (invoice.quoteRef) m.push(`Selon devis ${invoice.quoteRef}`);
-  if (invoice.saleRef) m.push(`Facture du ticket de caisse ${invoice.saleRef}, réglé à la vente`);
-  return m;
 }
 
 export class InvoiceError extends Error {
@@ -233,7 +230,7 @@ export class InvoiceBook {
     const inv = {
       id: this.newId(++this.seq),
       type: 'invoice',
-      series: data.type === 'quote' ? 'D' : 'F',
+      series: SERIES_BY_TYPE[data.type] || 'F',
       status: 'draft',
       number: null,
       deposits: [],
@@ -281,7 +278,7 @@ export class InvoiceBook {
         `La date d'émission ne peut pas être antérieure à la dernière facture émise (${lastIssued}) : la numérotation doit rester chronologique.`,
       );
     }
-    const key = `${draft.series}${year}`;
+    const key = `${draft.series}${year}`; // clé du compteur (identique côté serveur)
     const n = (this.counters[key] || 0) + 1;
     const totals = computeTotals(draft, { franchise: isVatExempt(draft, this.company) });
     if (draft.type === 'credit') {
@@ -303,7 +300,7 @@ export class InvoiceBook {
     const issued = {
       ...draft,
       status: 'issued',
-      number: `${key}-${String(n).padStart(4, '0')}`,
+      number: documentNumber(draft.series, year, n),
       issuer: structuredClone({
         ...this.company,
         logo: undefined,
@@ -316,10 +313,12 @@ export class InvoiceBook {
       }),
       operationNature: operationNature(draft.lines),
       mentions: legalMentions(draft, this.company),
+      // Document en anglais : mentions traduites figées avec la pièce (le texte français reste la référence).
+      ...(docLang(draft) === 'en' ? { mentionsEn: legalMentions(draft, this.company, { lang: 'en' }) } : {}),
       totals,
     };
     if (issued.deposits?.length) this.#checkDeposits(issued);
-    if (ledger && issued.type !== 'quote' && !issued.saleId) {
+    if (ledger && !isCommercial(issued) && !issued.saleId) {
       const creditOfDeposit =
         issued.type === 'credit' && this.invoices.some((i) => i.type === 'deposit' && i.status === 'issued' && i.number === issued.creditOf);
       issued.entryId = ledger.addDraft(invoiceEntry(issued, this.company, { creditOfDeposit })).id;
@@ -378,13 +377,14 @@ export class InvoiceBook {
       issueDate,
       dueDate,
       quoteRef: q.number,
+      ...(q.lang ? { lang: q.lang } : {}),
     });
   }
 
   /** Avoir total ou partiel lié à une facture émise. */
   createCreditNote(invoiceId, { issueDate, lines, reason = '' }) {
     const original = this.get(invoiceId);
-    if (original.status !== 'issued' || original.type === 'credit' || original.type === 'quote')
+    if (original.status !== 'issued' || original.type === 'credit' || isCommercial(original))
       throw new InvoiceError('Un avoir se rattache à une facture émise.');
     return this.createDraft({
       type: 'credit',
@@ -404,7 +404,7 @@ export class InvoiceBook {
    * remboursement dû au client (montant négatif).
    */
   outstanding(inv) {
-    if (inv.status !== 'issued' || inv.type === 'quote' || inv.saleId) return 0; // vente de caisse : déjà encaissée
+    if (inv.status !== 'issued' || isCommercial(inv) || inv.saleId) return 0; // vente de caisse : déjà encaissée
     const own = (sign) => sign * inv.totals.netToPay - sum((this.payments[inv.id] || []).map((p) => p.amount));
     if (inv.type === 'credit') {
       const original = originalOf(this.invoices, inv);
@@ -419,7 +419,7 @@ export class InvoiceBook {
   /** Ajoute un statut de cycle de vie à une facture émise (jamais à un brouillon ni à un devis). */
   recordStatus(invoiceId, { status, date, source = 'manuel', detail = '' }) {
     const inv = this.get(invoiceId);
-    if (inv.status !== 'issued' || inv.type === 'quote') throw new InvoiceError('Seule une facture émise a un cycle de vie.');
+    if (inv.status !== 'issued' || isCommercial(inv)) throw new InvoiceError('Seule une facture émise a un cycle de vie.');
     if (!LIFECYCLE[status]) throw new InvoiceError(`Statut inconnu : ${status}`);
     const events = (this.lifecycle[invoiceId] ||= []);
     const last = currentStatus(events);
@@ -442,94 +442,14 @@ export function clientAux(client) {
   return client.aux || `411${client.code || client.name.slice(0, 8)}`.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-export const DOCUMENT_LABELS = { invoice: 'Facture', credit: 'Avoir', deposit: "Facture d'acompte", quote: 'Devis' };
-
-/** Compte de TVA d'une vente : services sans option débits → TVA exigible à l'encaissement (445800). */
-/**
- * TVA d'une facture répartie par nature d'opération et par taux : { biens: [...], services: [...] },
- * chaque élément { rateBp, base, vat }. La part des services est calculée au prorata de sa base,
- * celle des biens prend le reste : la somme égale toujours le total de la facture.
- */
-export function vatByNature(inv) {
-  const out = { biens: [], services: [] };
-  for (const v of inv.totals.vatBreakdown) {
-    if (!v.vat) continue;
-    const servicesBase = sum(inv.lines.filter((l) => l.nature === 'services' && l.vatRateBp === v.rateBp).map(lineHt));
-    const servicesVat = v.base ? divRound(v.vat * servicesBase, v.base) : 0;
-    if (servicesBase) out.services.push({ rateBp: v.rateBp, base: servicesBase, vat: servicesVat });
-    if (v.base - servicesBase) out.biens.push({ rateBp: v.rateBp, base: v.base - servicesBase, vat: v.vat - servicesVat });
-  }
-  return out;
-}
-
-/** Répartition exacte d'un montant entier selon des poids (le reste d'arrondi sur le dernier). */
-function allocate(total, weights) {
-  const all = sum(weights);
-  if (!all) return weights.map((_, i) => (i === weights.length - 1 ? total : 0));
-  let left = total;
-  return weights.map((w, i) => {
-    if (i === weights.length - 1) return left;
-    const part = divRound(total * w, all);
-    left -= part;
-    return part;
-  });
-}
-
-/**
- * Acomptes déduits d'une facture finale, par taux : ventilation de chaque acompte (enregistrée avec
- * lui), sinon au prorata de la TVA de la facture (factures enregistrées avant cette ventilation).
- */
-export function depositsByRate(inv) {
-  const out = new Map();
-  for (const d of inv.deposits || []) {
-    let rows = d.vatBreakdown;
-    if (!rows?.length) {
-      const rates = inv.totals.vatBreakdown.filter((v) => v.vat);
-      const weights = rates.map((v) => v.vat);
-      const bases = allocate(d.amountHt, weights);
-      const vats = allocate(d.amountVat, weights);
-      rows = rates.map((v, i) => ({ rateBp: v.rateBp, base: bases[i], vat: vats[i] }));
-    }
-    for (const r of rows) {
-      const o = out.get(r.rateBp) || { base: 0, vat: 0 };
-      o.base += r.base;
-      o.vat += r.vat;
-      out.set(r.rateBp, o);
-    }
-  }
-  return out;
-}
-
-/**
- * TVA d'une facture nette de ses acomptes, par taux, répartie entre la part exigible à la facturation
- * (`issue`) et celle exigible à l'encaissement (`receipt`) :
- *  - prestations de services : à l'encaissement, sauf option pour les débits ;
- *  - livraisons de biens : à la facturation, sauf un acompte (et l'avoir qui l'annule), exigible à son
- *    encaissement (CGI art. 269-2-a, depuis le 01/01/2023) — `receiptGoods`.
- * Le total des deux parts vaut exactement la TVA de la facture moins celle des acomptes déduits.
- */
-export function vatSplit(inv, { vatOnDebits = inv.issuer?.vatOnDebits, receiptGoods = inv.type === 'deposit' } = {}) {
-  const deposits = depositsByRate(inv);
-  const rates = new Map(inv.totals.vatBreakdown.filter((v) => v.vat || deposits.has(v.rateBp)).map((v) => [v.rateBp, v]));
-  for (const rateBp of deposits.keys()) if (!rates.has(rateBp)) rates.set(rateBp, { rateBp, base: 0, vat: 0 });
-  const issue = [];
-  const receipt = [];
-  for (const v of rates.values()) {
-    const d = deposits.get(v.rateBp) || { base: 0, vat: 0 };
-    const base = v.base - d.base;
-    const vat = v.vat - d.vat;
-    if (!base && !vat) continue;
-    // Part « services » du taux, d'après les lignes ; un taux présent seulement dans l'acompte suit la
-    // nature de la facture.
-    const servicesBase = sum(inv.lines.filter((l) => l.nature === 'services' && l.vatRateBp === v.rateBp).map(lineHt));
-    const share = v.base ? [servicesBase, v.base] : inv.operationNature === 'services' ? [1, 1] : [0, 1];
-    const services = { rateBp: v.rateBp, base: divRound(base * share[0], share[1]), vat: divRound(vat * share[0], share[1]) };
-    const goods = { rateBp: v.rateBp, base: base - services.base, vat: vat - services.vat };
-    if (services.base || services.vat) (vatOnDebits ? issue : receipt).push(services);
-    if (goods.base || goods.vat) (receiptGoods ? receipt : issue).push(goods);
-  }
-  return { issue, receipt };
-}
+export const DOCUMENT_LABELS = {
+  invoice: 'Facture',
+  credit: 'Avoir',
+  deposit: "Facture d'acompte",
+  quote: 'Devis',
+  order: 'Bon de commande',
+  delivery: 'Bon de livraison',
+};
 
 /**
  * Nom de l'émetteur tel qu'il doit figurer sur ses documents : un entrepreneur individuel ajoute « EI »
@@ -541,6 +461,7 @@ export function issuerName(company) {
   return `${name} EI`;
 }
 
+/** Compte de TVA d'une vente : services sans option débits → TVA exigible à l'encaissement (445800). */
 export function saleVatAccount(inv, company) {
   return inv.operationNature === 'services' && !company.vatOnDebits ? '445800' : '445710';
 }

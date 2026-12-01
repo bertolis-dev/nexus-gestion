@@ -1,24 +1,27 @@
 /**
  * Écran « Caisse » : recherche et douchette à gauche, panier à droite, total TTC et boutons
  * d'encaissement sous le total. Le ticket, l'historique, les retours et la clôture sont dans
- * caisse-docs.js ; les actions dans actions/caisse.js.
+ * caisse-docs.js ; paiement en plusieurs fois et fidélité dans caisse-plus.js ; statistiques,
+ * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=dd5bf9a';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=dd5bf9a';
-import { field, html, raw } from '../html.js?v=dd5bf9a';
-import { cloudState, eur, ui, ws } from '../state.js?v=dd5bf9a';
-import { badge, icon } from '../ui/common.js?v=dd5bf9a';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=dd5bf9a';
-import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=dd5bf9a';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=dd5bf9a';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=d765e26';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=d765e26';
+import { field, html, raw } from '../html.js?v=d765e26';
+import { cloudState, eur, ui, ws } from '../state.js?v=d765e26';
+import { badge, icon } from '../ui/common.js?v=d765e26';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=d765e26';
+import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=d765e26';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=d765e26';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=d765e26';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=d765e26';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
 
 export function viewCaisse(arg) {
   const reg = posRegister();
-  const sub = arg === 'historique' || arg === 'cloture' || Boolean(arg?.startsWith('ticket-'));
+  const sub = Boolean(arg);
   return html`${posBar(reg, sub)}
     <div class="pos-page">${caisseBody(arg)}</div>`;
 }
@@ -26,6 +29,9 @@ export function viewCaisse(arg) {
 function caisseBody(arg) {
   if (arg === 'historique') return viewHistory();
   if (arg === 'cloture') return viewClosing();
+  if (arg === 'stats') return viewStats();
+  if (arg === 'inventaire') return viewInventory();
+  if (arg === 'etiquettes') return viewLabels();
   if (arg?.startsWith('ticket-')) return viewTicket(arg.slice(7));
   const st = posState();
   const reg = posRegister();
@@ -41,7 +47,7 @@ function caisseBody(arg) {
       <section class="pos-left" aria-label="Recherche et articles">${scanPanel()}${favorites()}</section>
       <section class="pos-right" aria-label="Panier">${cartPanel(reg)}</section>
     </div>
-    ${st.cash ? cashDialog() : ''} ${st.card ? cardDialog(reg) : ''}`;
+    ${st.cash ? cashDialog() : ''} ${st.card ? cardDialog(reg) : ''} ${st.split && !st.card && !st.cash ? splitDialog() : ''} ${st.fid ? fidDialog() : ''}`;
 }
 
 const cashier = () => {
@@ -72,6 +78,10 @@ function posBar(reg, sub) {
         sub
           ? html`<a class="pos-bar-btn" href="#/caisse">${icon('undo', 14)} Retour à la vente</a>`
           : html`<a class="pos-bar-btn" href="#/caisse/historique">${icon('clipboard', 14)} Historique</a
+              ><a class="pos-bar-btn" href="#/caisse/stats">${icon('chart', 14)} Statistiques</a
+              ><a class="pos-bar-btn" href="#/caisse/inventaire">${icon('scanFrame', 14)} Inventaire</a
+              ><a class="pos-bar-btn" href="#/caisse/etiquettes">${icon('printer', 14)} Étiquettes</a
+              ><button type="button" class="pos-bar-btn" data-action="pos-display-open">${icon('monitor', 14)} Écran client</button
               >${open ? html`<a class="pos-bar-btn" href="#/caisse/cloture">${icon('lock', 14)} Clôture</a>` : ''}`
       }
       <a class="pos-bar-btn pos-bar-quit" href="#/accueil">${icon('exitDoor', 14)} Quitter la caisse</a>
@@ -110,7 +120,9 @@ function openForm(reg) {
 
 /** Carte payée chez le prestataire mais vente non enregistrée (coupure) : à finaliser sans réencaisser. */
 function pendingFinalizations(reg) {
-  const todo = (posState().attempts || []).filter((a) => a.registerId === reg.id && a.status === 'succeeded' && !a.saleId);
+  // Une carte déjà comptée dans le paiement en plusieurs fois en cours n'est pas « à finaliser ».
+  const counted = new Set((posState().cart.payments || []).map((p) => p.attemptId).filter(Boolean));
+  const todo = (posState().attempts || []).filter((a) => a.registerId === reg.id && a.status === 'succeeded' && !a.saleId && !counted.has(a.id));
   if (!todo.length) return '';
   return html`<div class="notice-gold" role="alert" style="margin-bottom:14px">
     <strong>Paiement par carte confirmé, vente non enregistrée</strong> (coupure pendant l’encaissement). Finalisez-la : la carte ne sera pas débitée une
@@ -121,7 +133,7 @@ function pendingFinalizations(reg) {
 
 function scanPanel() {
   const st = posState();
-  const locked = Boolean(st.card);
+  const locked = cartLocked();
   const results = st.query ? searchCatalog(st.query) : [];
   return html`<form class="pos-scan" data-form="pos-scan" autocomplete="off">
     <label for="pos-scan-input" class="pos-scan-label">Scanner ou rechercher un article</label>
@@ -213,7 +225,7 @@ function favorites() {
   const tabs = filters(cat).filter(([key, , keep]) => key === 'tous' || cat.some(keep));
   const current = tabs.find(([key]) => key === st.filter) || tabs[0];
   const list = cat.filter(current[2]);
-  const locked = Boolean(st.card);
+  const locked = cartLocked();
   return html`<div class="pos-catalog">
     <div class="pos-tabs" role="group" aria-label="Catégories d’articles">
       ${tabs.map(
@@ -246,7 +258,7 @@ function cartPanel(reg) {
   const st = posState();
   const lines = st.cart.lines;
   const totals = cartTotals(lines);
-  const locked = Boolean(st.card);
+  const locked = cartLocked();
   const manager = isPosManager();
   const parked = parkedCarts();
   const count = lines.reduce((n, l) => n + l.qty, 0);
@@ -337,7 +349,9 @@ function cartPanel(reg) {
       }
     </div>
     <div class="pos-cart-foot">
+      ${loyaltyPanel()}
       <div class="pos-total" aria-live="polite"><span>Total TTC</span><strong>${eur(totals.totalTtc)}</strong></div>
+      ${paidSoFar(totals.totalTtc)}
       <div class="pos-pay pos-pay-main">
         <button
           type="button"
@@ -351,6 +365,9 @@ function cartPanel(reg) {
           ${icon('coin', 20)} Espèces
         </button>
       </div>
+      <button type="button" class="btn btn-secondary pos-pay-other" data-action="pos-split" ${!lines.length || st.card ? raw('disabled') : ''}>
+        ${st.cart.payments?.length ? 'Continuer le paiement' : 'Autre paiement (chèque, titre-restaurant, plusieurs moyens)'}
+      </button>
       ${!reg.readerId ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>` : ''}
       <div class="pos-park">
         <button type="button" class="pos-park-btn" data-action="pos-park" ${!lines.length || locked ? raw('disabled') : ''}>

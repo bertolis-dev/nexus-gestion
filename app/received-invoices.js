@@ -3,9 +3,9 @@
  * extrait) ou archive ZIP contenant ces fichiers. pdf-lib n'est chargé que pour un PDF.
  */
 
-import { readIncomingInvoice } from '../core/einvoice-in.js?v=dd5bf9a';
-import { extractFacturXml } from '../core/facturx.js?v=dd5bf9a';
-import { readZip } from '../core/zip.js?v=dd5bf9a';
+import { readIncomingInvoice } from '../core/einvoice-in.js?v=d765e26';
+import { extractFacturXml } from '../core/facturx.js?v=d765e26';
+import { readZip } from '../core/zip.js?v=d765e26';
 
 /** Décompression « deflate » native du navigateur. */
 async function inflateRaw(bytes) {
@@ -14,7 +14,7 @@ async function inflateRaw(bytes) {
 }
 
 async function xmlOf(name, bytes) {
-  if (/\.pdf$/i.test(name)) return extractFacturXml(bytes, await import('./vendor/pdf-lib.js?v=dd5bf9a'));
+  if (/\.pdf$/i.test(name)) return extractFacturXml(bytes, await import('./vendor/pdf-lib.js?v=d765e26'));
   return new TextDecoder().decode(bytes);
 }
 

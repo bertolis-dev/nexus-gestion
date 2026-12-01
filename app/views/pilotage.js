@@ -3,16 +3,16 @@
  * écrans : temps passé (Factures), trajets (Dépenses), stock (Paramètres › Catalogue), espace client (fiche client).
  */
 
-import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=dd5bf9a';
-import { BUDGET_LINES, budgetReport } from '../../core/budget.js?v=dd5bf9a';
-import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=dd5bf9a';
-import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=dd5bf9a';
-import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=dd5bf9a';
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { isMicro } from '../render.js?v=dd5bf9a';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { badge, viewHeader } from '../ui/common.js?v=dd5bf9a';
-import { isOwner, prefs } from '../actions/pilotage.js?v=dd5bf9a';
+import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=d765e26';
+import { BUDGET_LINES, budgetReport } from '../../core/budget.js?v=d765e26';
+import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=d765e26';
+import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=d765e26';
+import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=d765e26';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { isMicro } from '../render.js?v=d765e26';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=d765e26';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=d765e26';
+import { isOwner, prefs } from '../actions/pilotage.js?v=d765e26';
 
 /** Préférence de saisie : réglage de l'entreprise, sinon celle gardée sur cet appareil (collaborateur). */
 const pref = (k) => ws.company[k] ?? prefs()[k];
@@ -68,6 +68,14 @@ function deadlinesTab() {
             </div>`
           : html`<p class="text-muted" style="padding:0 16px 16px">Aucune échéance dans les 12 prochains mois.</p>`
       }
+    </div>
+    <div class="card agenda-export" style="display:flex;flex-direction:column;gap:8px">
+      <h2>Dans mon agenda</h2>
+      <p class="text-muted" style="margin:0">
+        Toutes vos échéances des 12 prochains mois — impôts, TVA${isMicro() ? ', URSSAF' : ''}, CFE, comptes annuels — dans Google Agenda, Outlook ou
+        Calendrier, avec un rappel 7 jours avant et la veille. Réimportez le fichier pour le mettre à jour, sans doublon.
+      </p>
+      <div><button type="button" class="btn btn-secondary" data-action="fiscal-ics">Télécharger pour mon agenda (.ics)</button></div>
     </div>
     <p class="form-hint">
       Dates indicatives pour un exercice standard : le calendrier exact est publié chaque année sur impots.gouv.fr. En cas de doute, votre expert-comptable
@@ -237,12 +245,7 @@ export function viewTime() {
   const ids = new Set(ws.book.invoices.map((i) => i.id));
   const groups = unbilledByClient(ws.timeEntries, ids);
   const recent = ws.timeEntries.slice(0, 50);
-  const tabs = html`<div class="tabs" style="margin-bottom:14px">
-    <button class="tab" data-action="sales-tab" data-tab="factures">Factures</button>
-    <button class="tab" data-action="sales-tab" data-tab="devis">Devis</button>
-    <button class="tab" data-action="sales-tab" data-tab="recurrentes">Récurrentes</button>
-    <button class="tab active" data-action="sales-tab" data-tab="temps">Temps passé</button>
-  </div>`;
+  const tabs = salesTabs('temps');
   return html`${viewHeader('Factures', 'Notez vos heures par client, puis facturez-les en un clic.')} ${tabs}
   ${
     ws.clients.length
@@ -430,7 +433,13 @@ export function stockPanel() {
   if (!levels.length) return '';
   const f = ui.stockForm || {};
   return html`<div class="card table-card" style="min-width:0">
-      <h2 style="padding:16px 16px 0">Stock</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 16px 0">
+        <h2 style="margin:0">Stock</h2>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-secondary btn-sm" href="#/caisse/inventaire">Inventaire à la douchette</a>
+          <a class="btn btn-secondary btn-sm" href="#/caisse/etiquettes">Étiquettes</a>
+        </span>
+      </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Stock">
         <table class="table cards-mobile">
           <thead>

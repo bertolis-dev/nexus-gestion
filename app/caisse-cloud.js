@@ -4,8 +4,8 @@
  * contrôlés), pas par la file d'envoi ; leurs écritures comptables, elles, suivent la file habituelle.
  */
 
-import * as cloud from './cloud.js?v=dd5bf9a';
-import { parisDate } from '../core/pos/sale.js?v=dd5bf9a';
+import * as cloud from './cloud.js?v=d765e26';
+import { parisDate } from '../core/pos/sale.js?v=d765e26';
 
 const missing = (err) => ['42P01', 'PGRST205', 'PGRST202', '42883'].includes(err?.code);
 
@@ -21,6 +21,7 @@ export const saleFromRow = (r) => ({
   lines: r.lines,
   totals: r.totals,
   payments: r.payments,
+  ...(r.loyalty ? { loyalty: r.loyalty } : {}),
   invoiceId: r.invoice_id,
   hash: r.hash,
 });
@@ -102,10 +103,13 @@ export const checkReader = (registerId) => cloud.rpc('pos_reader_check', { p_reg
 export const configureStripe = (structureId, key) => cloud.rpc('pos_stripe_configure', { p_structure: structureId, p_key: key });
 export const openSession = async (registerId, float) => sessionFromRow(await cloud.rpc('pos_session_open', { p_register: registerId, p_float: float }));
 export const closeSession = async (sessionId, counted) => sessionFromRow(await cloud.rpc('pos_session_close', { p_session: sessionId, p_counted: counted }));
-export const finalizeSale = async ({ id, sessionId, lines, payments }) =>
-  saleFromRow(await cloud.rpc('pos_finalize_sale', { p_id: id, p_session: sessionId, p_lines: lines, p_payments: payments }));
-export const cardStart = async (registerId, saleRef, lines) =>
-  attemptFromRow(await cloud.rpc('pos_card_start', { p_register: registerId, p_sale_ref: saleRef, p_cart: lines }));
+export const finalizeSale = async ({ id, sessionId, lines, payments, loyalty = null }) =>
+  saleFromRow(await cloud.rpc('pos_finalize_sale', { p_id: id, p_session: sessionId, p_lines: lines, p_payments: payments, p_loyalty: loyalty }));
+/** Paiement par carte du ticket, ou d'une partie (`amount`, paiement en plusieurs fois). */
+export const cardStart = async (registerId, saleRef, lines, amount = null) =>
+  attemptFromRow(await cloud.rpc('pos_card_start', { p_register: registerId, p_sale_ref: saleRef, p_cart: lines, p_amount: amount }));
+/** Solde de points d'une carte de fidélité, sur tous les tickets du dossier. */
+export const loyaltyBalance = (structureId, card, mode = 'live') => cloud.rpc('pos_loyalty_balance', { p_structure: structureId, p_card: card, p_mode: mode });
 export const cardStatus = async (attemptId) => attemptFromRow(await cloud.rpc('pos_card_status', { p_attempt: attemptId }));
 export const cardCancel = async (attemptId) => attemptFromRow(await cloud.rpc('pos_card_cancel', { p_attempt: attemptId }));
 export const cardSimulate = async (attemptId, declined) => attemptFromRow(await cloud.rpc('pos_card_simulate', { p_attempt: attemptId, p_declined: declined }));

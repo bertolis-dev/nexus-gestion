@@ -4,9 +4,9 @@
  * « Déposée ».
  */
 
-import { depositCandidates, PLATFORMS } from '../../core/deposit.js?v=dd5bf9a';
-import { field, html, opt } from '../html.js?v=dd5bf9a';
-import { ui, ws } from '../state.js?v=dd5bf9a';
+import { depositCandidates, PLATFORMS } from '../../core/deposit.js?v=d765e26';
+import { field, html, opt } from '../html.js?v=d765e26';
+import { ui, ws } from '../state.js?v=d765e26';
 
 export function depositCard() {
   const todo = depositCandidates(ws.book);

@@ -10,9 +10,9 @@
  * dérive d'arrondi (le total des dotations égale exactement le coût).
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=dd5bf9a';
-import { categoryById } from './pcg.js?v=dd5bf9a';
-import { addDays } from './dates.js?v=dd5bf9a';
+import { divRound, sum, vatFromHt } from './money.js?v=d765e26';
+import { categoryById } from './pcg.js?v=d765e26';
+import { addDays } from './dates.js?v=d765e26';
 
 /** Durées d'usage courantes, à confirmer par l'expert-comptable. */
 export const DEFAULT_YEARS = { 205000: 1, 215400: 5, 218200: 5, 218300: 3, 218400: 10 };

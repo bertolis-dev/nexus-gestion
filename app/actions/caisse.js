@@ -1,18 +1,20 @@
 /**
  * Actions de l'écran Caisse : scan et panier, espèces, carte (terminal Stripe, ou terminal simulé en
- * démonstration), reprise après coupure, retours, facture sur ticket, ouverture et clôture.
+ * démonstration), reprise après coupure, retours, facture sur ticket, ouverture et clôture. Paiement
+ * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=dd5bf9a';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=dd5bf9a';
-import { saveCatalogItem } from '../../core/catalog.js?v=dd5bf9a';
-import { parseEuros } from '../../core/money.js?v=dd5bf9a';
-import * as caisse from '../caisse-cloud.js?v=dd5bf9a';
-import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { cloudState, ui, ws } from '../state.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
-import { searchCatalog } from '../views/caisse.js?v=dd5bf9a';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=d765e26';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=d765e26';
+import { saveCatalogItem } from '../../core/catalog.js?v=d765e26';
+import { parseEuros } from '../../core/money.js?v=d765e26';
+import * as caisse from '../caisse-cloud.js?v=d765e26';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { cloudState, ui, ws } from '../state.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
+import { searchCatalog } from '../views/caisse.js?v=d765e26';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=d765e26';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();
@@ -40,10 +42,11 @@ export function focusScan() {
       return;
     }
     // Focus perdu par le rendu (corps de page ou titre de l'écran) : retour au champ de scan, douchette prête.
-    if (!a || a === document.body || a.tagName === 'H1') document.getElementById('pos-scan-input')?.focus();
+    if (!a || a === document.body || a.tagName === 'H1') (document.getElementById('pos-scan-input') || document.getElementById('pos-inv-input'))?.focus();
   });
 }
-const show = () => {
+export const show = () => {
+  beforeShow();
   keepCart();
   render();
   focusScan();
@@ -51,7 +54,7 @@ const show = () => {
 
 function addItem(item, qty = 1) {
   const st = posState();
-  if (st.card) return;
+  if (cartLocked()) return;
   addToCart(st.cart, item, { qty, ...franchise() });
   st.flash = st.cart.lines.findIndex((l) => l.itemId === item.id && !l.discountBp);
   st.query = '';
@@ -59,26 +62,39 @@ function addItem(item, qty = 1) {
   show();
 }
 
-function resetCart() {
+export function resetCart() {
   const st = posState();
   st.cart = newCart(newSaleRef());
   st.flash = null;
   st.cash = null;
   st.card = null;
+  st.split = null;
+  st.fid = null;
 }
 
 /** Vente confirmée par la base (ou locale en démonstration) puis écriture comptable par la file habituelle. */
-async function finalize(payments, { lines, saleRef } = {}) {
+export async function finalize(payments, { lines, saleRef } = {}) {
   const st = posState();
   const reg = posRegister();
   const session = ws.currentSession(reg.id);
   const theLines = lines || st.cart.lines;
   const id = saleRef || st.cart.id;
+  const fid = loyaltyRequest(id);
   let sale;
   if (ui.demo) {
-    sale = ws.recordSale({ id, registerId: reg.id, sessionId: session.id, cashier: user(), at: nowIso(), mode: reg.mode, lines: theLines, payments });
+    sale = ws.recordSale({
+      id,
+      registerId: reg.id,
+      sessionId: session.id,
+      cashier: user(),
+      at: nowIso(),
+      mode: reg.mode,
+      lines: theLines,
+      payments,
+      loyaltyRequest: fid,
+    });
   } else {
-    const row = await caisse.finalizeSale({ id, sessionId: session.id, lines: theLines, payments });
+    const row = await caisse.finalizeSale({ id, sessionId: session.id, lines: theLines, payments, loyalty: fid });
     sale = ws.recordSale({ ...row, lines: row.lines, payments: row.payments });
   }
   save();
@@ -86,6 +102,7 @@ async function finalize(payments, { lines, saleRef } = {}) {
   st.lastSale = sale.id;
   resetCart();
   toast(`Vente ${sale.number} enregistrée : ${(sale.totals.totalTtc / 100).toFixed(2).replace('.', ',')} €.`);
+  afterSale(sale);
   show();
   return sale;
 }
@@ -110,6 +127,8 @@ async function poll(id) {
 async function afterCardSuccess(attempt) {
   const st = posState();
   if (!st.attempts.some((a) => a.id === attempt.id)) st.attempts.push(attempt);
+  // Carte pour une partie du ticket : règlement ajouté, le reste se paie dans « Autre paiement ».
+  if (attempt.amount < cartTotals(attempt.cart || st.cart.lines).totalTtc) return onPartialCard(attempt);
   try {
     await finalize([{ method: 'card', amount: attempt.amount, attemptId: attempt.id, paymentIntentId: attempt.paymentIntentId }], {
       lines: attempt.cart || st.cart.lines,
@@ -130,17 +149,23 @@ export function resumeCardAttempt() {
   if (!reg || st.card) return;
   const open = (st.attempts || []).find((a) => a.registerId === reg.id && ['pending', 'unknown'].includes(a.status));
   if (!open) return;
-  st.cart = { ...newCart(open.saleRef), lines: open.cart };
+  // Même panier (rechargement sur ce poste) : règlements déjà reçus et carte de fidélité gardés.
+  if (st.cart.id !== open.saleRef) st.cart = { ...newCart(open.saleRef), lines: open.cart };
   st.card = open;
   if (open.status === 'pending') poll(open.id);
 }
 
-async function startCard() {
+/**
+ * Paiement par carte du ticket, ou d'une partie (paiement en plusieurs fois : `partialAmount`). Un
+ * « Réessayer » reprend le même montant partiel.
+ */
+export async function startCard(ctx, partialAmount = posState().card?.partialAmount ?? null) {
   const st = posState();
   const reg = posRegister();
   if (st.card && !['failed', 'canceled'].includes(st.card.status)) return; // double clic : tentative déjà en cours
-  const amount = cartTotals(st.cart.lines).totalTtc;
-  st.card = { status: 'starting', amount };
+  const amount = partialAmount ?? cartTotals(st.cart.lines).totalTtc;
+  const extra = { partialAmount };
+  st.card = { status: 'starting', amount, ...extra };
   render();
   if (ui.demo) {
     st.card = {
@@ -151,14 +176,15 @@ async function startCard() {
       amount,
       paymentIntentId: `pi_demo${Date.now()}`,
       cart: structuredClone(st.cart.lines),
+      ...extra,
     };
     return render();
   }
   st.cancelRequested = false;
   try {
-    st.card = await caisse.cardStart(reg.id, st.cart.id, st.cart.lines);
+    st.card = { ...(await caisse.cardStart(reg.id, st.cart.id, st.cart.lines, partialAmount)), ...extra };
   } catch (err) {
-    st.card = { status: 'failed', amount, error: err.message };
+    st.card = { status: 'failed', amount, error: err.message, ...extra };
     return render();
   }
   if (st.cancelRequested && st.card.status === 'pending') {
@@ -220,7 +246,7 @@ export const actionsTable = {
     const st = posState();
     const list = parkedCarts();
     const at = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    saveParked([...list, { id: st.cart.id, label: `de ${at}`, lines: st.cart.lines }]);
+    saveParked([...list, { id: st.cart.id, label: `de ${at}`, lines: st.cart.lines, loyalty: st.cart.loyalty || null }]);
     resetCart();
     toast('Panier mis en attente.');
     show();
@@ -231,9 +257,9 @@ export const actionsTable = {
     const p = list.find((x) => x.id === id);
     const rest = list.filter((x) => x.id !== id);
     const at = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    if (st.cart.lines.length) rest.push({ id: st.cart.id, label: `de ${at}`, lines: st.cart.lines });
+    if (st.cart.lines.length) rest.push({ id: st.cart.id, label: `de ${at}`, lines: st.cart.lines, loyalty: st.cart.loyalty || null });
     saveParked(rest);
-    st.cart = { ...newCart(p.id), lines: p.lines };
+    st.cart = { ...newCart(p.id), lines: p.lines, loyalty: p.loyalty || null };
     show();
   },
   'pos-cash': async () => {
@@ -331,6 +357,7 @@ export async function caisseSubmit(kind, f, fd, form) {
     const st = posState();
     const raw = String(f.code || '').trim();
     if (!raw) return true;
+    if (await loyaltyScan(raw)) return true; // carte de fidélité scannée : client associé au ticket
     const item = findByBarcode(ws.company.catalog, raw);
     if (item) {
       addItem(item);
@@ -511,74 +538,8 @@ export function caisseChange(e) {
   return true;
 }
 
-/**
- * Douchette USB (mode clavier) : hors d'un champ de saisie, les caractères tapés vont dans le champ de
- * scan et Entrée valide. Dans un champ (quantité, remise, somme remise), la saisie reste ordinaire.
- */
-const BURST_MS = 40; // une douchette tape un caractère toutes les quelques millisecondes ; un humain, bien moins vite
-let burst = { target: null, before: '', chars: '', last: 0 };
-
-export function caisseKeydown(e) {
-  if (!location.hash.startsWith('#/caisse') || location.hash.includes('/ticket-') || e.ctrlKey || e.metaKey || e.altKey) return;
-  const st = posState();
-  const t = e.target;
-  const scan = document.getElementById('pos-scan-input');
-  const now = performance.now();
-  // Rafale dans un autre champ (quantité, remise, somme remise…) : c'est un scan, pas une saisie.
-  if (t !== scan && t.matches?.('input')) {
-    if (e.key.length === 1) {
-      if (now - burst.last > BURST_MS || burst.target !== t) burst = { target: t, before: t.value, chars: '', last: now };
-      burst.chars += e.key;
-      burst.last = now;
-      return;
-    }
-    if (e.key === 'Enter' && burst.target === t && burst.chars.length >= 6 && now - burst.last <= BURST_MS * 2) {
-      e.preventDefault();
-      e.stopPropagation();
-      const code = burst.chars;
-      t.value = burst.before; // la saisie en cours est rendue telle qu'elle était
-      burst = { target: null, before: '', chars: '', last: 0 };
-      if (st.cash || st.card) return toast('Paiement en cours : le scan est ignoré.', true);
-      return caisseSubmit('pos-scan', { code });
-    }
-    return;
-  }
-  if (st.cash || st.card) return;
-  if (t.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-  if (!scan || scan.disabled) return;
-  if (e.key.length === 1) {
-    scan.value = ''; // reste d'une recherche précédente : le nouveau code ne s'y colle pas
-    scan.focus();
-  }
-}
-
-/** Dialogues de paiement : Tab reste dans le dialogue ; Échap annule les espèces ou ferme une carte terminée. */
-function dialogKeys(e) {
-  const modal = document.querySelector('.pos-modal-card');
-  if (!modal) return;
-  const st = posState();
-  if (e.key === 'Escape') {
-    if (st.cash) actionsTable['pos-cash-cancel']();
-    else if (st.card && ['failed', 'canceled'].includes(st.card.status)) actionsTable['pos-card-close']();
-    return;
-  }
-  if (e.key !== 'Tab') return;
-  const items = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled])')];
-  if (!items.length) return;
-  const [first, last] = [items[0], items.at(-1)];
-  if (!modal.contains(document.activeElement)) {
-    e.preventDefault();
-    first.focus();
-  } else if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
-}
-
-// Écouteurs propres à la caisse (les autres formulaires restent dans events.js).
+// Écouteurs propres à la caisse (les autres formulaires restent dans events.js ; clavier et douchette
+// dans caisse-keys.js).
 if (typeof document !== 'undefined') {
   document.addEventListener('submit', (e) => {
     const form = e.target;
@@ -589,6 +550,4 @@ if (typeof document !== 'undefined') {
   });
   document.addEventListener('input', caisseInput);
   document.addEventListener('change', caisseChange);
-  document.addEventListener('keydown', caisseKeydown, true);
-  document.addEventListener('keydown', dialogKeys);
 }

@@ -2,14 +2,14 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=dd5bf9a';
-import { removeDemo } from '../demo-store.js?v=dd5bf9a';
-import { $, render, renderApp } from '../render.js?v=dd5bf9a';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { download, setTheme, toast } from '../store.js?v=dd5bf9a';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=dd5bf9a';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=dd5bf9a';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=dd5bf9a';
+import * as cloud from '../cloud.js?v=d765e26';
+import { removeDemo } from '../demo-store.js?v=d765e26';
+import { $, render, renderApp } from '../render.js?v=d765e26';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=d765e26';
+import { download, setTheme, toast } from '../store.js?v=d765e26';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=d765e26';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=d765e26';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=d765e26';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {

@@ -1,16 +1,18 @@
 /**
  * Paramètres › Caisse : activation du module, caisses et terminaux du dossier (mode test ou
- * production, caisse utilisée sur ce poste, test de connexion), clé Stripe déposée par le dirigeant.
- * Actions et formulaires dans le même fichier (préfixe posset-).
+ * production, caisse utilisée sur ce poste, test de connexion), clé Stripe déposée par le dirigeant,
+ * règle de la carte de fidélité. Actions et formulaires dans le même fichier (préfixe posset-).
  */
 
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { cloudState, ui, ws } from '../state.js?v=dd5bf9a';
-import { badge } from '../ui/common.js?v=dd5bf9a';
-import { isPosManager, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=dd5bf9a';
-import * as caisse from '../caisse-cloud.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { cloudState, ui, ws } from '../state.js?v=d765e26';
+import { badge } from '../ui/common.js?v=d765e26';
+import { isPosManager, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=d765e26';
+import * as caisse from '../caisse-cloud.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
+import { checkLoyaltyRule, loyaltyRule } from '../../core/pos/loyalty.js?v=d765e26';
+import { parseEuros } from '../../core/money.js?v=d765e26';
 
 const owner = () => ui.demo || (cloudState.role || 'dirigeant') === 'dirigeant';
 
@@ -74,7 +76,29 @@ export function caisseSettingsTab() {
       }
     </div>
     ${ui.demo ? html`<div class="card"><p class="text-muted" style="margin:0">En démonstration, la caisse utilise un terminal simulé : aucun prestataire n’est contacté.</p></div>` : ''}
-    ${!ui.demo && isPosManager() ? registerForm() : ''} ${!ui.demo && owner() ? stripeKeyForm(st.stripe || {}) : ''}`;
+    ${!ui.demo && isPosManager() ? registerForm() : ''} ${!ui.demo && owner() ? stripeKeyForm(st.stripe || {}) : ''} ${loyaltyForm()}`;
+}
+
+/** Carte de fidélité : X points par euro payé, remise de Y € pour Z points (dirigeant). */
+function loyaltyForm() {
+  const r = loyaltyRule(ws.company.posLoyalty);
+  const ro = owner() ? '' : raw('disabled');
+  return html`<form class="card" data-form="posset-loyalty" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+    <h2 style="margin:0">Carte de fidélité</h2>
+    <p class="text-muted" style="margin:0">
+      Le client présente sa carte (ou vous le choisissez dans vos clients) : il gagne des points à chaque achat et les échange contre une remise sur le ticket.
+      Les points se calculent d’après les tickets ; un retour retire les points gagnés au prorata.
+    </p>
+    <label class="form-field-checkbox" style="display:flex;gap:8px;align-items:center"
+      ><input type="checkbox" name="enabled" ${r.enabled ? raw('checked') : ''} ${ro} />Proposer la carte de fidélité en caisse</label
+    >
+    <div class="form-grid">
+      ${field('Points gagnés par euro payé', html`<input class="input" name="pointsPerEuro" inputmode="numeric" value="${r.pointsPerEuro}" ${ro} />`)}
+      ${field('Points pour une remise', html`<input class="input" name="rewardPoints" inputmode="numeric" value="${r.rewardPoints}" ${ro} />`)}
+      ${field('Montant de la remise (€)', html`<input class="input" name="rewardEuros" inputmode="decimal" value="${(r.rewardCents / 100).toFixed(2).replace('.', ',')}" ${ro} />`)}
+    </div>
+    ${owner() ? html`<div><button class="btn btn-primary" type="submit">Enregistrer la règle</button></div>` : html`<p class="form-hint" style="margin:0">Réglée par le dirigeant.</p>`}
+  </form>`;
 }
 
 function registerForm() {
@@ -153,6 +177,23 @@ async function onSubmit(e) {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(form));
   try {
+    if (kind === 'posset-loyalty') {
+      const cents = (() => {
+        try {
+          return parseEuros(String(f.rewardEuros || '').trim());
+        } catch {
+          return NaN;
+        }
+      })();
+      ws.company.posLoyalty = checkLoyaltyRule({
+        enabled: f.enabled === 'on',
+        pointsPerEuro: Number(f.pointsPerEuro),
+        rewardPoints: Number(f.rewardPoints),
+        rewardCents: cents,
+      });
+      save();
+      toast(ws.company.posLoyalty.enabled ? 'Carte de fidélité activée.' : 'Règle de fidélité enregistrée (carte non proposée en caisse).');
+    }
     if (kind === 'posset-register') {
       const row = await caisse.saveRegister(cloudState.meta.structureId, {
         id: f.id || null,

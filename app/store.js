@@ -2,9 +2,9 @@
  * Préférences, thème, enregistrement (démonstration ou base), notifications, erreurs inattendues.
  */
 
-import { Workspace } from '../core/workspace.js?v=dd5bf9a';
-import { getDemo, setDemo } from './demo-store.js?v=dd5bf9a';
-import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=dd5bf9a';
+import { Workspace } from '../core/workspace.js?v=d765e26';
+import { getDemo, setDemo } from './demo-store.js?v=d765e26';
+import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=d765e26';
 
 // ------------------------------------------------------------------ préférences, thème, stockage
 

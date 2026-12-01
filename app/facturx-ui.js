@@ -3,9 +3,10 @@
  * app/vendor/, 1,4 Mo) chargés seulement à la première facture téléchargée ou envoyée.
  */
 
-import { buildFacturXPdf } from '../core/facturx.js?v=dd5bf9a';
-import { buildCii } from '../core/einvoice.js?v=dd5bf9a';
-import { invoicePaymentQr } from '../core/epc.js?v=dd5bf9a';
+import { buildFacturXPdf } from '../core/facturx.js?v=d765e26';
+import { buildCii } from '../core/einvoice.js?v=d765e26';
+import { invoicePaymentQr } from '../core/epc.js?v=d765e26';
+import { isCommercial } from '../core/invoices.js?v=d765e26';
 
 let assets = null;
 const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
@@ -13,7 +14,7 @@ const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer
 async function loadAssets() {
   if (!assets) {
     const [lib, regular, bold, icc] = await Promise.all([
-      import('./vendor/pdf-lib.js?v=dd5bf9a'),
+      import('./vendor/pdf-lib.js?v=d765e26'),
       bytes('vendor/fonts/manrope-400.ttf'),
       bytes('vendor/fonts/manrope-700.ttf'),
       bytes('vendor/srgb.icc'),
@@ -29,18 +30,19 @@ function logoOf(company) {
   return m ? { bytes: Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0)), type: m[1] === 'png' ? 'png' : 'jpg' } : null;
 }
 
-export const pdfFileName = (inv) => `${inv.type === 'credit' ? 'avoir' : 'facture'}-${inv.number}.pdf`;
+const FILE_PREFIX = { credit: 'avoir', quote: 'devis', order: 'bon-de-commande', delivery: 'bon-de-livraison' };
+export const pdfFileName = (inv) => `${FILE_PREFIX[inv.type] || 'facture'}-${inv.number}.pdf`;
 
 /** PDF/A-3 Factur-X de la facture émise, avec le logo actuel de l'entreprise et le QR code de virement. */
 export async function invoicePdf(inv, company, { outstanding, attachments = [] } = {}) {
   const payload = invoicePaymentQr(inv, inv.issuer || company, outstanding);
-  const paymentQr = payload ? (await import('./vendor/qrcode.js?v=dd5bf9a')).qrMatrix(payload) : null;
-  // Devis : PDF simple, sans facture électronique jointe (un devis ne se transmet pas en Factur-X).
+  const paymentQr = payload ? (await import('./vendor/qrcode.js?v=d765e26')).qrMatrix(payload) : null;
+  // Devis, bon de commande ou de livraison : PDF simple, sans facture électronique jointe (pas de Factur-X).
   return buildFacturXPdf({
     ...(await loadAssets()),
     logo: logoOf(company),
     invoice: inv,
-    xml: inv.type === 'quote' ? null : buildCii(inv),
+    xml: isCommercial(inv) ? null : buildCii(inv),
     paymentQr,
     attachments,
   });

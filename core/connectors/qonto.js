@@ -7,7 +7,7 @@
  * faux serveur. Activation : création de l'application OAuth Qonto par BERTOLIS (prérequis externe).
  */
 
-import { parisDateOf, addDays } from '../dates.js?v=dd5bf9a';
+import { parisDateOf, addDays } from '../dates.js?v=d765e26';
 
 const cleanLabel = (s) =>
   String(s ?? '')

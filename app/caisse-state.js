@@ -3,8 +3,8 @@
  * en attente, rôle du caissier. La caisse de démonstration a un terminal simulé (aucun prestataire).
  */
 
-import { newCart } from '../core/pos/cart.js?v=dd5bf9a';
-import { cloudState, ui, ws } from './state.js?v=dd5bf9a';
+import { newCart } from '../core/pos/cart.js?v=d765e26';
+import { cloudState, ui, ws } from './state.js?v=d765e26';
 
 const POSTE_KEY = 'nexus_caisse_poste_';
 const PARKED_KEY = 'nexus_caisse_attente_';
@@ -39,8 +39,19 @@ export function posState() {
   return ui.pos;
 }
 
-/** Panier en cours gardé sur l'appareil. */
-export const keepCart = () => write(CART_KEY + scope(), { id: posState().cart.id, lines: posState().cart.lines });
+/** Panier en cours gardé sur l'appareil (avec les règlements déjà reçus et la carte de fidélité). */
+export const keepCart = () => {
+  const { id, lines, payments = [], loyalty = null } = posState().cart;
+  write(CART_KEY + scope(), { id, lines, payments, loyalty });
+};
+
+/** Panier figé : paiement par carte en cours, ou une partie du ticket déjà réglée. */
+export const cartLocked = () => Boolean(posState().card) || Boolean(posState().cart.payments?.length);
+
+/** Comptage d'inventaire en cours, gardé sur l'appareil (un long comptage survit à un rechargement). */
+const INV_KEY = 'nexus_caisse_inventaire_';
+export const inventoryCounts = () => read(INV_KEY + scope(), {});
+export const saveInventoryCounts = (counts) => write(INV_KEY + scope(), counts);
 
 /** Responsable (remises, retours, clôture, terminaux) : dirigeant ou expert-comptable ; tout en démonstration. */
 export const isPosManager = () => ui.demo || ['dirigeant', 'expert'].includes(cloudState.role || 'dirigeant');

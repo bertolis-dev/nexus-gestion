@@ -3,12 +3,13 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=dd5bf9a';
-import { returnedByLine } from '../../core/pos/sale.js?v=dd5bf9a';
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { eur, ui, ws } from '../state.js?v=dd5bf9a';
-import { badge, icon, viewHeader } from '../ui/common.js?v=dd5bf9a';
-import { isPosManager, posRegister } from '../caisse-state.js?v=dd5bf9a';
+import { issuerName } from '../../core/invoices.js?v=d765e26';
+import { returnedByLine } from '../../core/pos/sale.js?v=d765e26';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=d765e26';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { eur, ui, ws } from '../state.js?v=d765e26';
+import { badge, icon, viewHeader } from '../ui/common.js?v=d765e26';
+import { isPosManager, posRegister } from '../caisse-state.js?v=d765e26';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -19,7 +20,8 @@ export function viewTicket(id) {
   if (!sale) return html`${viewHeader('Ticket introuvable')}`;
   const c = ws.company;
   const returns = ws.pos.returns.filter((r) => r.saleId === sale.id);
-  const cash = sale.payments.find((p) => p.method === 'cash');
+  const cash = sale.payments.filter((p) => p.method === 'cash' && p.given);
+  const fid = sale.loyalty;
   const inv = sale.invoiceId ? ws.book.invoices.find((i) => i.id === sale.invoiceId) : null;
   return html` <div class="pos-ticket-layout">
     <article class="pos-ticket print-area" aria-label="Ticket ${sale.number}">
@@ -33,7 +35,12 @@ export function viewTicket(id) {
           ${sale.lines.map(
             (l) =>
               html`<tr>
-                <td>${l.label}<br /><span>${qtyTxt(l.qty)} × ${eur(l.unitTtc)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}</span></td>
+                <td>
+                  ${l.label}<br /><span
+                    >${qtyTxt(l.qty)} ×
+                    ${eur(l.unitTtc)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}${l.loyaltyCents ? ` − ${eur(l.loyaltyCents)} fidélité` : ''}</span
+                  >
+                </td>
                 <td class="num">${eur(l.ttc)}</td>
               </tr>`,
           )}
@@ -62,9 +69,17 @@ export function viewTicket(id) {
         </tbody>
       </table>
       <p>
-        ${sale.payments.map((p) => html`${p.method === 'cash' ? 'Espèces' : 'Carte bancaire'} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
-        ${cash?.given ? html`Remis : ${eur(cash.given)} · Rendu : ${eur(cash.given - cash.amount)}` : ''}
+        ${sale.payments.map((p) => html`${PAY_LABELS[p.method] || p.method} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
+        ${cash.map((p) => html`Espèces remises : ${eur(p.given)} · Rendu : ${eur(p.given - p.amount)}<br />`)}
       </p>
+      ${
+        fid
+          ? html`<p>
+              Carte de fidélité <span class="mono">${fid.card}</span
+              ><br />${fid.discount ? html`Remise fidélité : −${eur(fid.discount)} (${fid.used} points)<br />` : ''}Points gagnés : ${fid.earned}
+            </p>`
+          : ''
+      }
       ${returns.length ? html`<p>${returns.map((r) => html`Retour ${r.number} du ${time(r.at)} : −${eur(r.totals.totalTtc)}${r.refund.status !== 'done' ? ` (${r.refund.status === 'pending' ? 'remboursement en attente' : 'remboursement refusé'})` : ''}<br />`)}</p>` : ''}
       <p class="pos-ticket-foot">Merci de votre visite</p>
     </article>
@@ -191,7 +206,7 @@ export function viewHistory() {
                     return html`<tr class="clickable-row" data-href="#/caisse/ticket-${s.id}">
                       <td data-label="Ticket"><a class="doc-link mono" href="#/caisse/ticket-${s.id}">${s.number}</a></td>
                       <td data-label="Date">${time(s.at)}</td>
-                      <td data-label="Règlement">${s.payments.map((p) => (p.method === 'cash' ? 'Espèces' : 'Carte')).join(' + ')}</td>
+                      <td data-label="Règlement">${s.payments.map((p) => PAY_SHORT[p.method] || p.method).join(' + ')}</td>
                       <td class="num" data-label="Total TTC">${eur(s.totals.totalTtc)}</td>
                       <td data-label="Suivi">
                         ${s.mode === 'test' ? badge('Test', 'warning') : ''}${rets.length ? badge(`${rets.length} retour${rets.length > 1 ? 's' : ''}`, 'info') : ''}${s.invoiceId ? badge('Facturé', 'success') : ''}
@@ -236,6 +251,14 @@ function summaryTable(sum, extra = '') {
       <tr>
         <td>Cartes encaissées</td>
         <td class="num">${eur(sum.card)}</td>
+      </tr>
+      <tr>
+        <td>Chèques encaissés</td>
+        <td class="num">${eur(sum.cheque || 0)}</td>
+      </tr>
+      <tr>
+        <td>Titres-restaurant encaissés</td>
+        <td class="num">${eur(sum.voucher || 0)}</td>
       </tr>
       <tr>
         <td>Remboursements en espèces</td>

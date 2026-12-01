@@ -4,7 +4,7 @@
  * (numéro de facture). Aucune commission, aucun service tiers.
  */
 
-import { issuerName } from './invoices.js?v=dd5bf9a';
+import { isCommercial, issuerName } from './invoices.js?v=d765e26';
 
 /** IBAN sans espaces, en majuscules, avec clé de contrôle valide (modulo 97) ; sinon null. */
 export function normalizeIban(raw) {
@@ -49,7 +49,7 @@ export function epcPayload({ name, iban, bic = '', amount, reference = '' }) {
 
 /** Paiement par QR code pour une facture émise (pas un devis ni un avoir), ou null. */
 export function invoicePaymentQr(invoice, issuer, outstanding) {
-  if (!invoice || invoice.status !== 'issued' || invoice.type === 'quote' || invoice.type === 'credit') return null;
+  if (!invoice || invoice.status !== 'issued' || isCommercial(invoice) || invoice.type === 'credit') return null;
   const amount = outstanding ?? invoice.totals?.netToPay ?? invoice.totals?.totalTtc;
   return epcPayload({ name: issuer ? issuerName(issuer) : '', iban: issuer?.iban, bic: issuer?.bic, amount, reference: `Facture ${invoice.number}` });
 }

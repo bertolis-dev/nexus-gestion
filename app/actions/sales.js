@@ -2,21 +2,21 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=dd5bf9a';
-import { InvoiceError, defaultDueDate, isValidSiren } from '../../core/invoices.js?v=dd5bf9a';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=dd5bf9a';
-import { lookupSiren } from '../company-lookup.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import * as cloud from '../cloud.js?v=dd5bf9a';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=dd5bf9a';
-import { explainEmailError } from '../email-errors.js?v=dd5bf9a';
-import { download, save, toast, whenSaved } from '../store.js?v=dd5bf9a';
-import { isUnconfirmed } from '../sync-ui.js?v=dd5bf9a';
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=dd5bf9a';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=dd5bf9a';
-import { depositCandidates } from '../../core/deposit.js?v=dd5bf9a';
-import { createZip } from '../../core/zip.js?v=dd5bf9a';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=d765e26';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=d765e26';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=d765e26';
+import { lookupSiren } from '../company-lookup.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import * as cloud from '../cloud.js?v=d765e26';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=d765e26';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=d765e26';
+import { explainEmailError } from '../email-errors.js?v=d765e26';
+import { download, save, toast, whenSaved } from '../store.js?v=d765e26';
+import { isUnconfirmed } from '../sync-ui.js?v=d765e26';
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=d765e26';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=d765e26';
+import { depositCandidates } from '../../core/deposit.js?v=d765e26';
+import { createZip } from '../../core/zip.js?v=d765e26';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la
@@ -68,9 +68,8 @@ async function issueDraft(fromForm, id) {
       toast('Émission envoyée : le numéro s’affiche dès sa confirmation par le serveur.');
       return issued;
     }
-    toast(
-      `${issued.type === 'quote' ? 'Devis' : issued.type === 'deposit' ? "Facture d'acompte" : issued.type === 'credit' ? 'Avoir' : 'Facture'} ${issued.number} émis${issued.type === 'quote' || issued.type === 'credit' ? '' : 'e'}.`,
-    );
+    const label = { quote: 'Devis', deposit: "Facture d'acompte", credit: 'Avoir', order: 'Bon de commande', delivery: 'Bon de livraison' }[issued.type];
+    toast(`${label || 'Facture'} ${issued.number} émis${['invoice', 'deposit'].includes(issued.type) ? 'e' : ''}.`);
     return issued;
   } catch (err) {
     if (err instanceof InvoiceError && err.issues.length) {
@@ -271,7 +270,7 @@ export const actionsTable = {
     try {
       const pdf = await invoicePdf(inv, ws.company, { outstanding: ws.book.outstanding(inv), attachments: await receiptAttachments(inv) });
       download(pdfFileName(inv), pdf, 'application/pdf');
-      toast('Facture PDF téléchargée (Factur-X : la facture électronique est jointe au PDF).');
+      toast(isCommercial(inv) ? `${pdfFileName(inv)} téléchargé.` : 'Facture PDF téléchargée (Factur-X : la facture électronique est jointe au PDF).');
     } catch (err) {
       toast(`PDF impossible : ${err.message}`, true);
     }

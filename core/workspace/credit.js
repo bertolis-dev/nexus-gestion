@@ -5,7 +5,7 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { computeTotals, isVatExempt } from '../invoices.js?v=dd5bf9a';
+import { computeTotals, isCommercial, isVatExempt } from '../invoices.js?v=d765e26';
 
 const pct = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const euros = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
@@ -14,7 +14,7 @@ export const creditMethods = {
   _prepareCreditNote(id) {
     const draft = this.book.get(id);
     if (draft.type !== 'credit' || draft.status !== 'draft') return;
-    const original = this.book.invoices.find((i) => i.status === 'issued' && i.type !== 'credit' && i.type !== 'quote' && i.number === draft.creditOf);
+    const original = this.book.invoices.find((i) => i.status === 'issued' && i.type !== 'credit' && !isCommercial(i) && i.number === draft.creditOf);
     if (!original) throw new Error(`L’avoir doit corriger une facture émise : facture ${draft.creditOf || '(non indiquée)'} introuvable.`);
     // Facture de biens seulement, ou de services seulement : l'avoir prend sa nature.
     if (['biens', 'services'].includes(original.operationNature) && draft.lines.some((l) => l.nature !== original.operationNature))

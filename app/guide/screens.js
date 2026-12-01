@@ -49,11 +49,12 @@ export const ECRANS = {
     ],
   },
   ventes: {
-    resume: 'Vos devis, factures, factures d’acompte et avoirs : création, émission, envoi au client, suivi des paiements et relances.',
+    resume:
+      'Vos devis, factures, factures d’acompte, avoirs, bons de commande et de livraison : création, émission, envoi au client, suivi des paiements et relances.',
     intro:
       capture('factures', 'Écran Factures : liste des factures avec leur statut, le reste dû et l’âge des impayés') +
       p(
-        'La liste montre chaque facture avec son statut (brouillon, émise, payée, en retard) et ce qu’il reste à encaisser. Les onglets séparent les factures, les devis et les factures récurrentes.',
+        'La liste montre chaque facture avec son statut (brouillon, émise, payée, en retard) et ce qu’il reste à encaisser. Les onglets séparent les factures, les devis, les commandes et livraisons, et les factures récurrentes.',
       ) +
       capture('facture-edition', 'Formulaire de facture : client, lignes, remise, TVA et totaux calculés') +
       p(
@@ -70,9 +71,23 @@ export const ECRANS = {
       {
         q: 'Comment savoir si un client a accepté mon devis en ligne ?',
         r: p(
-          'Dans l’onglet Devis, le statut devient <strong>Accepté en ligne le …</strong> dès que votre client l’a accepté depuis son espace client (fiche du client). Ouvrez le devis et transformez-le en facture.',
+          'Dans l’onglet Devis, le statut devient <strong>Accepté en ligne le …</strong> dès que votre client l’a accepté, par le lien de signature du devis ou depuis son espace client. La fiche du devis indique son nom, la date, l’heure et l’empreinte du devis accepté, et propose d’établir la facture ou un acompte.',
         ),
-        mots: 'devis accepte signe bon pour accord en ligne',
+        mots: 'devis accepte signe bon pour accord en ligne signature',
+      },
+      {
+        q: 'Comment faire une facture ou un devis en anglais ?',
+        r: p(
+          'Sur la fiche du client, choisissez <strong>Langue des factures et devis : Anglais</strong> ; chaque pièce peut aussi changer de langue dans le formulaire (rubrique Document). Libellés, montants et mentions légales sont traduits (autoliquidation, franchise de TVA, pénalités de retard). La pièce reste une facture française : les mentions en français sont conservées dans la facture électronique.',
+        ),
+        mots: 'anglais english langue etranger traduction invoice quote',
+      },
+      {
+        q: 'Comment gérer un bon de commande et ses livraisons ?',
+        r: p(
+          'Onglet <strong>Commandes et livraisons</strong> : créez le bon de commande (reçu du client ou émis), puis <strong>Créer le bon de livraison</strong> à chaque livraison, en ajustant les quantités. Le bon de commande passe « Livré partiellement » puis « Livré totalement ». <strong>Transformer en facture</strong> reprend les lignes. Les bons sont numérotés (BC-, BL-) sans écriture comptable.',
+        ),
+        mots: 'bon de commande livraison bl bc commande client livre partiellement',
       },
       {
         q: 'Pourquoi Nexus refuse d’émettre ma facture ?',
@@ -381,6 +396,13 @@ export const ECRANS = {
         mots: 'calendrier fiscal date limite liasse cfe das2',
       },
       {
+        q: 'Comment ajouter mes échéances à mon agenda ?',
+        r: p(
+          'Onglet Échéances, <strong>Télécharger pour mon agenda (.ics)</strong> : ouvrez le fichier avec Google Agenda, Outlook ou Calendrier. Impôts, TVA, CFE, URSSAF et comptes annuels y figurent à 9 h le jour limite, avec un rappel 7 jours avant et la veille. Réimporté plus tard, le fichier met à jour les mêmes événements sans doublon.',
+        ),
+        mots: 'agenda calendrier ics google outlook rappel echeances',
+      },
+      {
         q: 'Que signifie « Prévu à date » dans le budget ?',
         r: p(
           'La part du budget annuel correspondant aux jours déjà écoulés de l’exercice : si votre chiffre d’affaires réalisé est en dessous, vous êtes en retard sur votre objectif.',
@@ -391,13 +413,19 @@ export const ECRANS = {
   },
   caisse: {
     resume:
-      'La vente au comptoir : scan des articles, panier, encaissement en espèces ou par carte sur le terminal Stripe, ticket, retours et clôture de caisse.',
+      'La vente au comptoir : scan des articles, panier, encaissement en espèces, par carte sur le terminal Stripe, par chèque ou titre-restaurant (ou plusieurs moyens), carte de fidélité, écran client, ticket, retours et clôture ; statistiques, inventaire et étiquettes.',
     intro:
       p(
         'À gauche, le champ de scan reçoit la douchette (elle tape le code puis Entrée) ou le nom d’un article ; en dessous, des onglets (Favoris, vos catégories d’articles, Tous) et vos articles en tuiles de couleur. À droite, le ticket en cours, la TVA par taux, le <strong>total TTC</strong> et les boutons <strong>Carte</strong> et <strong>Espèces</strong>.',
       ) +
       p(
         'Par carte, Nexus envoie le montant exact au terminal ; le client présente ou insère sa carte, et la vente n’est enregistrée que lorsque Stripe confirme le paiement. Pendant ce temps, le panier est bloqué.',
+      ) +
+      p(
+        '<strong>Autre paiement</strong> règle un ticket par chèque, titre-restaurant ou plusieurs moyens (une carte pour une partie, le reste en espèces…) : Nexus affiche le reste dû et ne rend la monnaie que sur les espèces. La <strong>carte de fidélité</strong> (client choisi ou carte scannée) cumule des points, échangés contre une remise sur le ticket.',
+      ) +
+      p(
+        'Le bandeau ouvre aussi l’<strong>écran client</strong> (une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total, monnaie rendue), les <strong>statistiques</strong>, l’<strong>inventaire</strong> à la douchette et les <strong>étiquettes</strong> code-barres.',
       ) +
       p(
         'Chaque vente reçoit un numéro de ticket, figé : une correction passe par un <strong>retour</strong> depuis le ticket. En fin de journée, le responsable compte les espèces et <strong>clôture la caisse</strong>.',
@@ -423,6 +451,20 @@ export const ECRANS = {
           'Historique → ouvrez le ticket → <strong>Retour d’articles</strong> (responsable) : quantités rendues, motif, et remboursement sur la carte (via le terminal) ou en espèces. Cochez « revendable » pour remettre l’article en stock.',
         ),
         mots: 'retour remboursement avoir echange',
+      },
+      {
+        q: 'Comment encaisser par chèque, titre-restaurant ou plusieurs moyens ?',
+        r: p(
+          'Cliquez sur <strong>Autre paiement</strong>, choisissez le moyen et le montant, puis <strong>Ajouter ce règlement</strong> ; recommencez jusqu’à ce que le reste dû soit nul. Une carte peut payer une partie du ticket (une seule carte par ticket). Pas de monnaie rendue sur un chèque ni un titre-restaurant : saisissez au plus le reste dû.',
+        ),
+        mots: 'cheque titre restaurant ticket resto plusieurs moyens paiement fractionne reste du',
+      },
+      {
+        q: 'Comment fonctionne la carte de fidélité ?',
+        r: p(
+          'Activez-la dans Paramètres › Caisse (points par euro, remise de tant d’euros pour tant de points). En caisse, scannez la carte du client ou touchez <strong>Carte de fidélité</strong> pour choisir le client : sa carte est créée au besoin. Les points se calculent d’après les tickets ; « + » applique une remise sur le ticket.',
+        ),
+        mots: 'fidelite points carte client remise',
       },
       {
         q: 'Mon client veut une facture',

@@ -7,9 +7,10 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=dd5bf9a';
-import { categoryById } from '../pcg.js?v=dd5bf9a';
-import { addDays } from '../dates.js?v=dd5bf9a';
+import { divRound, sum, vatFromHt } from '../money.js?v=d765e26';
+import { categoryById } from '../pcg.js?v=d765e26';
+import { addDays } from '../dates.js?v=d765e26';
+import { isCommercial } from '../invoices.js?v=d765e26';
 
 export class RebillError extends Error {}
 
@@ -66,7 +67,7 @@ export function rebillLines(purchase, { marginPct = 0, marginAmount = 0, franchi
 export const rebillMethods = {
   /** Facture (brouillon ou émise) qui refacture cette dépense, ou null. */
   rebilledBy(purchaseId) {
-    return this.book.invoices.find((i) => i.rebillOf?.purchaseId === purchaseId && i.type !== 'quote') || null;
+    return this.book.invoices.find((i) => i.rebillOf?.purchaseId === purchaseId && !isCommercial(i)) || null;
   },
 
   /** Dépenses marquées « à refacturer » et pas encore reprises sur une facture. */

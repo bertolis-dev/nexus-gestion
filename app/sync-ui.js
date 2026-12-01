@@ -2,18 +2,19 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=dd5bf9a';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=dd5bf9a';
-import { Workspace } from '../core/workspace.js?v=dd5bf9a';
-import * as cloud from './cloud.js?v=dd5bf9a';
-import { html } from './html.js?v=dd5bf9a';
-import { render } from './render.js?v=dd5bf9a';
-import { cloudState, newId, setWs, ui, ws } from './state.js?v=dd5bf9a';
-import { save, toast } from './store.js?v=dd5bf9a';
-import { loadPos, refundStart } from './caisse-cloud.js?v=dd5bf9a';
-import { posState } from './caisse-state.js?v=dd5bf9a';
-import { resumeCardAttempt } from './actions/caisse.js?v=dd5bf9a';
-import { startTour } from './ui/tour.js?v=dd5bf9a';
+import { pickStructure } from '../core/company.js?v=d765e26';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=d765e26';
+import { Workspace } from '../core/workspace.js?v=d765e26';
+import * as cloud from './cloud.js?v=d765e26';
+import { html } from './html.js?v=d765e26';
+import { render } from './render.js?v=d765e26';
+import { cloudState, newId, setWs, ui, ws } from './state.js?v=d765e26';
+import { save, toast } from './store.js?v=d765e26';
+import { loadPos, refundStart } from './caisse-cloud.js?v=d765e26';
+import { posState } from './caisse-state.js?v=d765e26';
+import { resumeCardAttempt } from './actions/caisse.js?v=d765e26';
+import { loadVentesCapabilities } from './ventes-server.js?v=d765e26';
+import { startTour } from './ui/tour.js?v=d765e26';
 
 // ------------------------------------------------------------------ synchronisation
 
@@ -83,6 +84,8 @@ export async function openStructure(structureId) {
   ui.freshClientLink = null;
   // Devis acceptés en ligne par les clients (espace client, migration 0034) : absents avant la migration.
   ui.quoteAcceptances = await cloud.quoteAcceptances(structureId).catch(() => ({}));
+  // Bons de commande et signature en ligne : seulement si la base a la migration 0039.
+  await loadVentesCapabilities();
   cloudState.outbox = new cloud.Outbox({ key: `${cloud.OUTBOX_PREFIX}${structureId}`, onStatus: onSyncStatus, onResult: onSyncResult });
   setWs(new Workspace({ company: state.company, state, newId }));
   ws.archives = await lastClosedYear(structureId, state.company);

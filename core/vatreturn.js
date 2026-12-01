@@ -20,10 +20,10 @@
  *   28 TVA nette due · 32 total à payer.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=dd5bf9a';
-import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=dd5bf9a';
-import { depositsByRate, vatSplit } from './invoices.js?v=dd5bf9a';
-import { tradeZone } from './countries.js?v=dd5bf9a';
+import { divRound, sum, vatFromHt } from './money.js?v=d765e26';
+import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=d765e26';
+import { depositsByRate, isCommercial, vatSplit } from './invoices.js?v=d765e26';
+import { tradeZone } from './countries.js?v=d765e26';
 
 /**
  * Lignes de la CA3 par taux de TVA, par millésime du formulaire 3310-CA3 — À VALIDER PAR L'EXPERT-
@@ -56,7 +56,7 @@ function exigibleParts(inv, payments, period) {
 
 /**
  * Prépare la CA3 d'une période à partir du Workspace (factures, paiements, dépenses, grand livre).
- * @param {import('./workspace.js?v=dd5bf9a').Workspace} ws
+ * @param {import('./workspace.js?v=d765e26').Workspace} ws
  * @param {{ from: string, to: string }} period
  * @param {{ previousCredit?: number }} opts crédit de TVA reporté de la déclaration précédente
  */
@@ -69,7 +69,7 @@ export function prepareCa3(ws, period, { previousCredit = 0 } = {}) {
   let otherExempt = 0;
 
   for (const inv of ws.book.invoices) {
-    if (inv.status !== 'issued' || inv.type === 'quote') continue;
+    if (inv.status !== 'issued' || isCommercial(inv)) continue;
     // TVA sur encaissements : facture, avoirs et encaissements forment un tout (receipts.js). L'avoir
     // d'une telle facture est compté avec elle ; la facture, à chaque événement de la période.
     const original = inv.type === 'credit' ? originalOf(ws.book.invoices, inv) : null;
@@ -168,7 +168,7 @@ export function prepareCa3(ws, period, { previousCredit = 0 } = {}) {
   // Lignes à 0 % d'une facture par ailleurs taxée (débours, opérations exonérées) : « autres
   // opérations non imposables » (E2), à la date d'émission.
   for (const inv of ws.book.invoices) {
-    if (inv.status !== 'issued' || inv.type === 'quote' || !inv.totals.totalVat || !inPeriod(inv.issueDate, period)) continue;
+    if (inv.status !== 'issued' || isCommercial(inv) || !inv.totals.totalVat || !inPeriod(inv.issueDate, period)) continue;
     const sign = inv.type === 'credit' ? -1 : 1;
     for (const v of inv.totals.vatBreakdown) {
       if (v.rateBp !== 0 || !v.base) continue;
@@ -233,7 +233,7 @@ export function prepareCa3(ws, period, { previousCredit = 0 } = {}) {
       `La TVA collectée d'après les factures (${collected / 100} €) diffère de celle comptabilisée en 44571 (${collectedLedger / 100} €) : vérifiez les écritures manuelles de la période.`,
     );
   }
-  const drafts = ws.book.invoices.filter((i) => i.status === 'draft' && i.type !== 'quote' && inPeriod(i.issueDate || '', period));
+  const drafts = ws.book.invoices.filter((i) => i.status === 'draft' && !isCommercial(i) && inPeriod(i.issueDate || '', period));
   if (drafts.length) warnings.push(`${drafts.length} facture(s) en brouillon datée(s) de la période ne sont pas prises en compte.`);
   const openTx = ws.transactions.filter((t) => t.status === 'open' && inPeriod(t.date, period));
   if (openTx.length)

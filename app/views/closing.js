@@ -2,18 +2,18 @@
  * Écran « closing ».
  */
 
-import { INVENTORY_TYPES, allocationProposal, balanceSheet, closingChecklist, fiscalYearLabel, incomeStatement } from '../../core/closing.js?v=dd5bf9a';
-import { addDays } from '../../core/dates.js?v=dd5bf9a';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=dd5bf9a';
-import { parseEuros } from '../../core/money.js?v=dd5bf9a';
-import * as cloud from '../cloud.js?v=dd5bf9a';
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { ICONS } from '../icons.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { cloudState, eur, frDate, pct, setWs, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { save, toast } from '../store.js?v=dd5bf9a';
-import { openStructure } from '../sync-ui.js?v=dd5bf9a';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=dd5bf9a';
+import { INVENTORY_TYPES, allocationProposal, balanceSheet, closingChecklist, fiscalYearLabel, incomeStatement } from '../../core/closing.js?v=d765e26';
+import { addDays } from '../../core/dates.js?v=d765e26';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=d765e26';
+import { parseEuros } from '../../core/money.js?v=d765e26';
+import * as cloud from '../cloud.js?v=d765e26';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { ICONS } from '../icons.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { cloudState, eur, frDate, pct, setWs, today, ui, ws } from '../state.js?v=d765e26';
+import { save, toast } from '../store.js?v=d765e26';
+import { openStructure } from '../sync-ui.js?v=d765e26';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=d765e26';
 
 // ------------------------------------------------------------------ clôture de l'exercice (lot 3)
 

@@ -2,16 +2,18 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=dd5bf9a';
-import { parseEuros } from '../../core/money.js?v=dd5bf9a';
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { ICONS } from '../icons.js?v=dd5bf9a';
-import { issueLink } from '../render.js?v=dd5bf9a';
-import { eur, pct, today, ui, ws } from '../state.js?v=dd5bf9a';
-import { save } from '../store.js?v=dd5bf9a';
-import { viewHeader } from '../ui/common.js?v=dd5bf9a';
-import { NEW_DOC_ROUTES } from './sales.js?v=dd5bf9a';
-import { rebillNotice } from './rebill.js?v=dd5bf9a';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=d765e26';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=d765e26';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=d765e26';
+import { parseEuros } from '../../core/money.js?v=d765e26';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { ICONS } from '../icons.js?v=d765e26';
+import { issueLink } from '../render.js?v=d765e26';
+import { eur, pct, today, ui, ws } from '../state.js?v=d765e26';
+import { save } from '../store.js?v=d765e26';
+import { viewHeader } from '../ui/common.js?v=d765e26';
+import { NEW_DOC_ROUTES } from './sales.js?v=d765e26';
+import { rebillNotice } from './rebill.js?v=d765e26';
 
 export function emptyLine() {
   return {
@@ -107,8 +109,29 @@ export function draftInvoiceData() {
     ...(d.quoteRef ? { quoteRef: d.quoteRef } : {}),
     ...(d.deliveryDate ? { deliveryDate: d.deliveryDate } : {}),
     ...(d.deliveryAddress?.trim() ? { deliveryAddress: d.deliveryAddress.trim() } : {}),
+    // Langue du document : choisie sur la pièce, sinon celle de la fiche du client.
+    ...(d.lang || draftClient()?.lang ? { lang: d.lang || draftClient().lang } : {}),
+    ...(d.type === 'order' ? { orderDirection: d.orderDirection || 'received' } : {}),
+    ...(d.clientRef?.trim() ? { clientRef: d.clientRef.trim() } : {}),
   };
 }
+
+/** Titres et libellés du formulaire selon le type de pièce. */
+const FORM = {
+  invoice: { kind: 'facture', title: 'Nouvelle facture', issue: 'Émettre la facture' },
+  quote: { kind: 'devis', title: 'Nouveau devis', issue: 'Émettre le devis' },
+  deposit: { kind: "facture d'acompte", title: "Nouvelle facture d'acompte", issue: "Émettre la facture d'acompte" },
+  credit: { kind: 'avoir', title: 'Nouvel avoir', issue: 'Émettre l’avoir' },
+  order: { kind: 'bon de commande', title: 'Nouveau bon de commande', issue: 'Émettre le bon de commande' },
+  delivery: { kind: 'bon de livraison', title: 'Nouveau bon de livraison', issue: 'Émettre le bon de livraison' },
+};
+const HINTS = {
+  quote: 'Le devis est numéroté à l’envoi (série D). Une fois accepté, il se transforme en facture en un clic.',
+  deposit: 'L’acompte est enregistré en « acomptes reçus » ; il sera déduit de la facture finale.',
+  order: 'Numéroté à l’émission (BC-AAAA-0001), sans écriture comptable. Il se livre ensuite en un ou plusieurs bons de livraison, puis se facture en un clic.',
+  delivery: 'Numéroté à l’émission (BL-AAAA-0001), imprimé sans les prix. Il se transforme en facture en un clic.',
+};
+const DUE_LABEL = { quote: 'Valable jusqu’au', order: 'Livraison prévue le', delivery: 'Date de livraison' };
 
 export function totalsBlock() {
   const d = draftInvoiceData();
@@ -156,14 +179,13 @@ export function viewInvoiceForm(arg) {
   const d = ui.draft;
   const franchise = ws.company.vatRegime === 'franchise';
   const nc = d.newClient || {};
-  const kind = { invoice: 'facture', quote: 'devis', deposit: "facture d'acompte", credit: 'avoir' }[d.type || 'invoice'];
-  const title = d.savedId
-    ? `Modifier le brouillon (${kind})`
-    : { invoice: 'Nouvelle facture', quote: 'Nouveau devis', deposit: "Nouvelle facture d'acompte", credit: 'Nouvel avoir' }[d.type || 'invoice'];
+  const form = FORM[d.type] || FORM.invoice;
+  const title = d.savedId ? `Modifier le brouillon (${form.kind})` : form.title;
   const deposits = draftAvailableDeposits();
+  const commercial = ['quote', 'order', 'delivery'].includes(d.type);
+  const lang = d.lang || draftClient()?.lang || 'fr';
   return html` <button class="btn-link no-print" data-href="#/ventes">← Retour aux factures</button>
-    ${viewHeader(title, d.type === 'quote' ? 'Le devis est numéroté à l’envoi (série D). Une fois accepté, il se transforme en facture en un clic.' : d.type === 'deposit' ? 'L’acompte est enregistré en « acomptes reçus » ; il sera déduit de la facture finale.' : 'Le numéro est attribué à l’émission. Une facture émise ne se modifie plus.')}
-    ${rebillNotice(d)}
+    ${viewHeader(title, HINTS[d.type] || 'Le numéro est attribué à l’émission. Une facture émise ne se modifie plus.')} ${rebillNotice(d)}
     <form class="card" data-form="invoice" novalidate style="display:flex;flex-direction:column;gap:16px">
       ${
         d.issues?.length
@@ -211,10 +233,40 @@ export function viewInvoiceForm(arg) {
         <h3 class="form-subsection-title">Dates</h3>
         <div class="form-grid">
           ${field("Date d'émission", html`<input class="input" type="date" name="issueDate" value="${d.issueDate}" />`)}
-          ${field(d.type === 'quote' ? 'Valable jusqu’au' : "Date d'échéance", html`<input class="input" type="date" name="dueDate" value="${d.dueDate}" />`)}
+          ${field(DUE_LABEL[d.type] || "Date d'échéance", html`<input class="input" type="date" name="dueDate" value="${d.dueDate}" />`)}
           ${field('Date de livraison ou d’exécution', html`<input class="input" type="date" name="deliveryDate" value="${d.deliveryDate || ''}" />`, { hint: 'Si elle diffère de la date d’émission.' })}
           ${field('Adresse de livraison', html`<input class="input" name="deliveryAddress" value="${d.deliveryAddress || ''}" />`, { hint: 'Si elle diffère de l’adresse du client.' })}
         </div>
+      </div>
+      <div class="form-section">
+        <h3 class="form-subsection-title">Document</h3>
+        <div class="form-grid">
+          ${field(
+            'Langue du document',
+            html`<select class="input" name="lang">
+              ${Object.entries(DOC_LANGS).map(([k, l]) => opt(k, l, lang === k))}
+            </select>`,
+            { hint: 'Par défaut, celle de la fiche du client. Libellés et mentions traduits ; la facture reste conforme au droit français.' },
+          )}
+          ${
+            d.type === 'order'
+              ? field(
+                  'Bon de commande',
+                  html`<select class="input" name="orderDirection">
+                    ${Object.entries(ORDER_DIRECTIONS).map(([k, l]) => opt(k, l, (d.orderDirection || 'received') === k))}
+                  </select>`,
+                )
+              : ''
+          }
+          ${
+            ['order', 'delivery', 'invoice'].includes(d.type || 'invoice')
+              ? field('Référence de commande du client', html`<input class="input" name="clientRef" value="${d.clientRef || ''}" maxlength="60" />`, {
+                  hint: 'Son numéro de bon de commande, s’il en a un (facultatif).',
+                })
+              : ''
+          }
+        </div>
+        ${d.orderRef ? html`<p class="form-hint">Selon le bon de commande ${d.orderRef}.</p>` : ''}
       </div>
       ${
         deposits.length
@@ -312,10 +364,8 @@ export function viewInvoiceForm(arg) {
       <div id="totals">${totalsBlock()}</div>
       ${franchise ? html`<p class="form-hint">Mention ajoutée automatiquement : « TVA non applicable, art. 293 B du CGI ».</p>` : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn btn-primary" data-action="invoice-issue">
-          ${d.type === 'quote' ? 'Émettre le devis' : d.type === 'deposit' ? "Émettre la facture d'acompte" : d.type === 'credit' ? 'Émettre l’avoir' : 'Émettre la facture'}
-        </button>
-        ${d.type === 'quote' ? '' : html`<button type="button" class="btn btn-gold" data-action="invoice-issue-send">${d.type === 'credit' ? 'Émettre et envoyer l’avoir' : 'Émettre et envoyer au client'}</button>`}
+        <button type="button" class="btn btn-primary" data-action="invoice-issue">${form.issue}</button>
+        ${commercial ? '' : html`<button type="button" class="btn btn-gold" data-action="invoice-issue-send">${d.type === 'credit' ? 'Émettre et envoyer l’avoir' : 'Émettre et envoyer au client'}</button>`}
         <button type="button" class="btn btn-secondary" data-action="invoice-save">Enregistrer le brouillon</button>
         <button type="button" class="btn-link" data-action="invoice-cancel">Annuler</button>
       </div>

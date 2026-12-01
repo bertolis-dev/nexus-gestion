@@ -2,23 +2,23 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
-import { isMicro } from '../render.js?v=dd5bf9a';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=dd5bf9a';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=dd5bf9a';
-import { catalogCategories } from '../../core/catalog.js?v=dd5bf9a';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=dd5bf9a';
-import { ICONS } from '../icons.js?v=dd5bf9a';
-import { badge, viewHeader } from '../ui/common.js?v=dd5bf9a';
-import * as cloud from '../cloud.js?v=dd5bf9a';
-import { render } from '../render.js?v=dd5bf9a';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=dd5bf9a';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=dd5bf9a';
-import { normalizeIban } from '../../core/epc.js?v=dd5bf9a';
-import { stockPanel } from './pilotage.js?v=dd5bf9a';
-import { caisseSettingsTab } from './caisse-settings.js?v=dd5bf9a';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=dd5bf9a';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=dd5bf9a';
+import { field, html, opt, raw } from '../html.js?v=d765e26';
+import { isMicro } from '../render.js?v=d765e26';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=d765e26';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=d765e26';
+import { catalogCategories } from '../../core/catalog.js?v=d765e26';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=d765e26';
+import { ICONS } from '../icons.js?v=d765e26';
+import { badge, viewHeader } from '../ui/common.js?v=d765e26';
+import * as cloud from '../cloud.js?v=d765e26';
+import { render } from '../render.js?v=d765e26';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=d765e26';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=d765e26';
+import { normalizeIban } from '../../core/epc.js?v=d765e26';
+import { stockPanel } from './pilotage.js?v=d765e26';
+import { caisseSettingsTab } from './caisse-settings.js?v=d765e26';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=d765e26';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=d765e26';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -204,7 +204,10 @@ function catalogTab() {
     ${
       items.length
         ? html`<div class="card table-card" style="min-width:0">
-            <h2 style="padding:16px 16px 0">Mon catalogue (${items.length})</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 16px 0">
+              <h2 style="margin:0">Mon catalogue (${items.length})</h2>
+              <a class="btn btn-secondary btn-sm" href="#/caisse/etiquettes">Imprimer des étiquettes code-barres</a>
+            </div>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Mon catalogue">
               <table class="table">
                 <thead>
