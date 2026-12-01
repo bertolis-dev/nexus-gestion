@@ -4,7 +4,7 @@
  * les 30 plus récentes gardées. Navigateurs Chrome et Edge (accès aux dossiers) ; le dossier est
  * choisi une fois par l'utilisateur, l'autorisation est redemandée si le navigateur l'a oubliée.
  */
-import { today, ui, ws } from './state.js?v=7529c2a';
+import { cloudState, today, ui, ws } from './state.js?v=82337d6';
 
 const DB = 'nexus-gestion-sauvegarde';
 const KEEP = 30;
@@ -39,8 +39,13 @@ export async function backupStatus() {
   const handle = await getVal('dir').catch(() => null);
   if (!handle) return { supported: true, folder: null };
   const perm = await handle.queryPermission({ mode: 'readwrite' }).catch(() => 'denied');
-  return { supported: true, folder: handle.name, last: await getVal('last').catch(() => null), needsPermission: perm !== 'granted' };
+  return { supported: true, folder: handle.name, last: await getVal(lastKey()).catch(() => null), needsPermission: perm !== 'granted' };
 }
+
+// Entreprise ouverte : la dernière copie, l'essai du jour et les fichiers sont propres à chacune.
+const sid = () => cloudState.meta?.structureId || '';
+const lastKey = () => `last:${sid() || 'local'}`;
+const filePrefix = () => `${PREFIX}${slug(ws.company.name)}${sid() ? `-${sid().slice(0, 8)}` : ''}-`;
 
 const slug = (s) =>
   String(s || 'entreprise')
@@ -53,18 +58,20 @@ const slug = (s) =>
 
 async function writeBackup(handle) {
   const day = today();
-  const name = `${PREFIX}${slug(ws.company.name)}-${day}.json`;
+  const name = `${filePrefix()}${day}.json`;
   const file = await handle.getFileHandle(name, { create: true });
   const w = await file.createWritable();
   await w.write(JSON.stringify(ws.toJSON(), null, 2));
   await w.close();
   // On garde les 30 copies les plus récentes de cette entreprise (le nom contient la date : tri alphabétique).
   const mine = [];
-  for await (const [n, h] of handle.entries()) if (h.kind === 'file' && n.startsWith(`${PREFIX}${slug(ws.company.name)}-`) && n.endsWith('.json')) mine.push(n);
+  for await (const [n, h] of handle.entries())
+    if (h.kind === 'file' && n.startsWith(filePrefix()) && /^\d{4}-\d{2}-\d{2}\.json$/.test(n.slice(filePrefix().length))) mine.push(n);
   mine.sort();
   for (const old of mine.slice(0, Math.max(0, mine.length - KEEP))) await handle.removeEntry(old).catch(() => {});
   const last = { day, at: new Date().toISOString(), name };
-  await setVal('last', last);
+  await setVal(lastKey(), last);
+  ui.backupInfo = null;
   return last;
 }
 
@@ -87,31 +94,33 @@ export async function resumeBackup() {
 
 export async function stopBackup() {
   await delVal('dir');
-  await delVal('last');
   ui.backupPaused = false;
 }
 
-let triedDay = null;
+const tried = new Set();
 /**
  * À l'ouverture (une fois par jour et par session) : copie du jour si le dossier est autorisé ;
  * sinon `ui.backupPaused` signale qu'il faut un clic pour réautoriser. Jamais en démonstration.
  */
 export async function autoBackup(onChange) {
-  if (ui.demo || !ws || !backupSupported() || triedDay === today()) return;
-  triedDay = today();
+  const attempt = `${sid()}|${today()}`;
+  if (ui.demo || !ws || !backupSupported() || tried.has(attempt)) return;
+  tried.add(attempt);
   try {
     const handle = await getVal('dir');
     if (!handle) return;
-    const last = await getVal('last');
+    const last = await getVal(lastKey());
     if (last?.day === today()) return;
     if ((await handle.queryPermission({ mode: 'readwrite' })) !== 'granted') {
       ui.backupPaused = true;
+      ui.backupInfo = null;
       return onChange?.();
     }
     await writeBackup(handle);
   } catch {
     // Dossier supprimé ou déplacé : on le signale comme en pause, sans bloquer l'application.
     ui.backupPaused = true;
+    ui.backupInfo = null;
     onChange?.();
   }
 }

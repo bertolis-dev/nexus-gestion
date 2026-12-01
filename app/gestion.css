@@ -2731,3 +2731,25 @@ body.pos-fullscreen #view-root {
   border-color: var(--color-success);
   background: var(--color-success);
 }
+
+/* Ticket (écran et impression) : papier blanc, couleurs du thème clair même dans la caisse sombre. */
+.pos-ticket {
+  --color-text: #111111;
+  --color-text-muted: #444b55;
+  --color-border: #c9ced6;
+  --color-border-soft: #e6e8ec;
+  --color-surface: #ffffff;
+  color-scheme: light;
+}
+@media print {
+  body.pos-fullscreen,
+  body.pos-fullscreen #main-column {
+    background: #ffffff;
+    color: #111111;
+  }
+}
+
+/* La barre du haut est collante : un élément amené à l'écran (focus clavier, lien interne) s'arrête dessous. */
+html {
+  scroll-padding-top: 80px;
+}

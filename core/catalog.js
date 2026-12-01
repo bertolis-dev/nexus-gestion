@@ -3,7 +3,7 @@
  * centimes, taux de TVA et nature, proposés pendant la saisie d'une ligne de facture ou de devis.
  */
 
-import { checkBarcode } from './pos/barcode.js?v=7529c2a';
+import { checkBarcode } from './pos/barcode.js?v=82337d6';
 
 const key = (label) =>
   String(label || '')
@@ -56,7 +56,7 @@ export function saveCatalogItem(
     .replace(/\s+/g, ' ');
   if (cat.length > 40) throw new CatalogError('Catégorie trop longue (40 caractères au plus).');
   // Même catégorie écrite autrement (« epicerie ») : on reprend l'orthographe déjà utilisée.
-  if (cat) item.category = catalogCategories(catalog.filter((c) => c.id !== item.id)).find((c) => catKey(c) === catKey(cat)) || cat;
+  if (cat) item.category = catalogCategories(catalog.filter((c) => c.id !== item.id)).find((c) => categoryKey(c) === categoryKey(cat)) || cat;
   // Article suivi en stock (core/stock.js) : stock de départ et seuil d'alerte facultatif.
   if (tracked) {
     const qty = (v) =>
@@ -84,11 +84,11 @@ export function findCatalogItem(catalog = [], label) {
   return (k && catalog.find((c) => key(c.label) === k)) || null;
 }
 
-const catKey = (s) => s.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu, '');
+export const categoryKey = (s) => s.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu, '');
 
 /** Catégories du catalogue, sans doublon (casse et accents ignorés), dans l'ordre alphabétique. */
 export function catalogCategories(catalog = []) {
   const seen = new Map();
-  for (const i of catalog) if (i.category && !seen.has(catKey(i.category))) seen.set(catKey(i.category), i.category);
+  for (const i of catalog) if (i.category && !seen.has(categoryKey(i.category))) seen.set(categoryKey(i.category), i.category);
   return [...seen.values()].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
 }

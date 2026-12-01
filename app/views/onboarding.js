@@ -2,21 +2,21 @@
  * Écran « onboarding ».
  */
 
-import { firstFiscalYear } from '../../core/dates.js?v=7529c2a';
-import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=7529c2a';
-import { isValidSiren } from '../../core/invoices.js?v=7529c2a';
-import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=7529c2a';
-import { buildChart } from '../../core/pcg.js?v=7529c2a';
-import { Workspace } from '../../core/workspace.js?v=7529c2a';
-import * as cloud from '../cloud.js?v=7529c2a';
-import { lookupSiren } from '../company-lookup.js?v=7529c2a';
-import { companyFromOnboarding } from '../../core/company.js?v=7529c2a';
-import { choiceGroup, field, html, opt, raw } from '../html.js?v=7529c2a';
-import { render } from '../render.js?v=7529c2a';
-import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=7529c2a';
-import { save, toast } from '../store.js?v=7529c2a';
-import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=7529c2a';
-import { badge, brand } from '../ui/common.js?v=7529c2a';
+import { firstFiscalYear } from '../../core/dates.js?v=82337d6';
+import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=82337d6';
+import { isValidSiren } from '../../core/invoices.js?v=82337d6';
+import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=82337d6';
+import { buildChart } from '../../core/pcg.js?v=82337d6';
+import { Workspace } from '../../core/workspace.js?v=82337d6';
+import * as cloud from '../cloud.js?v=82337d6';
+import { lookupSiren } from '../company-lookup.js?v=82337d6';
+import { companyFromOnboarding } from '../../core/company.js?v=82337d6';
+import { choiceGroup, field, html, opt, raw } from '../html.js?v=82337d6';
+import { render } from '../render.js?v=82337d6';
+import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=82337d6';
+import { save, toast } from '../store.js?v=82337d6';
+import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=82337d6';
+import { badge, brand } from '../ui/common.js?v=82337d6';
 
 // ------------------------------------------------------------------ assistant d'installation (§3.1)
 

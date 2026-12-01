@@ -2,14 +2,14 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=7529c2a';
-import { ICONS } from '../icons.js?v=7529c2a';
-import { isMicro } from '../render.js?v=7529c2a';
-import { eur, today, ui, ws } from '../state.js?v=7529c2a';
-import { allocationCard } from './closing.js?v=7529c2a';
-import { franchiseBanner } from './micro.js?v=7529c2a';
-import { forecastCard } from './forecast.js?v=7529c2a';
-import { activityCard } from './stats.js?v=7529c2a';
+import { html, raw } from '../html.js?v=82337d6';
+import { ICONS } from '../icons.js?v=82337d6';
+import { isMicro } from '../render.js?v=82337d6';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=82337d6';
+import { allocationCard } from './closing.js?v=82337d6';
+import { franchiseBanner } from './micro.js?v=82337d6';
+import { forecastCard } from './forecast.js?v=82337d6';
+import { activityCard } from './stats.js?v=82337d6';
 
 // ------------------------------------------------------------------ accueil
 
@@ -73,7 +73,7 @@ export function viewHome() {
     ${activityCard()} ${forecastCard()}`;
 }
 
-const SETUP_KEY = () => `nexus-premiers-pas-masques-${ws.company.id || 'local'}`;
+const SETUP_KEY = () => `nexus-premiers-pas-masques-${cloudState.meta?.structureId || 'local'}`;
 
 /** Premiers pas d'un nouveau dossier : ce qui reste à régler pour facturer et suivre sa trésorerie. */
 export function setupSteps() {

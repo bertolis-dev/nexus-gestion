@@ -2,30 +2,30 @@
  * Événements du document : saisie, changement, clavier, formulaires, clics, navigation.
  */
 
-import { isValidSiren } from '../../core/invoices.js?v=7529c2a';
-import { parseEuros } from '../../core/money.js?v=7529c2a';
-import { knownVatOnDebits } from '../../core/purchases.js?v=7529c2a';
-import { usualVatRate } from '../../core/pcg.js?v=7529c2a';
-import { findCatalogItem } from '../../core/catalog.js?v=7529c2a';
-import * as cloud from '../cloud.js?v=7529c2a';
-import { html, raw } from '../html.js?v=7529c2a';
-import { ICONS } from '../icons.js?v=7529c2a';
-import { $, render, searchResults } from '../render.js?v=7529c2a';
-import { closeLightbox, featureSlug } from '../site/landing.js?v=7529c2a';
-import { cloudState, ui, ws } from '../state.js?v=7529c2a';
-import { save, savePrefs, toast } from '../store.js?v=7529c2a';
-import { afterSignIn } from '../sync-ui.js?v=7529c2a';
-import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=7529c2a';
-import { attachReceipt } from '../views/expenses.js?v=7529c2a';
-import { readNexusRhFile } from '../views/nexusrh-import.js?v=7529c2a';
-import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=7529c2a';
-import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=7529c2a';
-import { runAction } from './index.js?v=7529c2a';
-import { readReceivedInvoices } from '../received-invoices.js?v=7529c2a';
-import { catalogSubmit } from './settings.js?v=7529c2a';
-import { clientSubmit, readClientsFile } from './clients.js?v=7529c2a';
-import { filterClients } from '../views/clients.js?v=7529c2a';
-import { pilotageSubmit } from './pilotage.js?v=7529c2a';
+import { isValidSiren } from '../../core/invoices.js?v=82337d6';
+import { parseEuros } from '../../core/money.js?v=82337d6';
+import { knownVatOnDebits } from '../../core/purchases.js?v=82337d6';
+import { usualVatRate } from '../../core/pcg.js?v=82337d6';
+import { findCatalogItem } from '../../core/catalog.js?v=82337d6';
+import * as cloud from '../cloud.js?v=82337d6';
+import { html, raw } from '../html.js?v=82337d6';
+import { ICONS } from '../icons.js?v=82337d6';
+import { $, render, searchResults } from '../render.js?v=82337d6';
+import { closeLightbox, featureSlug } from '../site/landing.js?v=82337d6';
+import { cloudState, ui, ws } from '../state.js?v=82337d6';
+import { save, savePrefs, toast } from '../store.js?v=82337d6';
+import { afterSignIn } from '../sync-ui.js?v=82337d6';
+import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=82337d6';
+import { attachReceipt } from '../views/expenses.js?v=82337d6';
+import { readNexusRhFile } from '../views/nexusrh-import.js?v=82337d6';
+import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=82337d6';
+import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=82337d6';
+import { runAction } from './index.js?v=82337d6';
+import { readReceivedInvoices } from '../received-invoices.js?v=82337d6';
+import { catalogSubmit } from './settings.js?v=82337d6';
+import { clientSubmit, readClientsFile } from './clients.js?v=82337d6';
+import { filterClients } from '../views/clients.js?v=82337d6';
+import { pilotageSubmit } from './pilotage.js?v=82337d6';
 
 export function setPath(obj, path, value) {
   const keys = path.split('.');

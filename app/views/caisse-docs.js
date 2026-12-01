@@ -3,84 +3,82 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=7529c2a';
-import { returnedByLine } from '../../core/pos/sale.js?v=7529c2a';
-import { field, html, opt, raw } from '../html.js?v=7529c2a';
-import { eur, ui, ws } from '../state.js?v=7529c2a';
-import { badge, icon, viewHeader } from '../ui/common.js?v=7529c2a';
-import { isPosManager, posRegister } from '../caisse-state.js?v=7529c2a';
+import { issuerName } from '../../core/invoices.js?v=82337d6';
+import { returnedByLine } from '../../core/pos/sale.js?v=82337d6';
+import { field, html, opt, raw } from '../html.js?v=82337d6';
+import { eur, ui, ws } from '../state.js?v=82337d6';
+import { badge, icon, viewHeader } from '../ui/common.js?v=82337d6';
+import { isPosManager, posRegister } from '../caisse-state.js?v=82337d6';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
 const time = (iso) => new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' });
-const back = html`<a class="btn-link no-print" href="#/caisse">← Retour à la caisse</a>`;
 
 export function viewTicket(id) {
   const sale = ws.posSale(id);
-  if (!sale) return html`${back}${viewHeader('Ticket introuvable')}`;
+  if (!sale) return html`${viewHeader('Ticket introuvable')}`;
   const c = ws.company;
   const returns = ws.pos.returns.filter((r) => r.saleId === sale.id);
   const cash = sale.payments.find((p) => p.method === 'cash');
   const inv = sale.invoiceId ? ws.book.invoices.find((i) => i.id === sale.invoiceId) : null;
-  return html`${back}
-    <div class="pos-ticket-layout">
-      <article class="pos-ticket print-area" aria-label="Ticket ${sale.number}">
-        ${sale.mode === 'test' ? html`<p class="pos-ticket-test">TICKET DE TEST — SANS VALEUR</p>` : ''}
-        <p class="pos-ticket-head">
-          <strong>${issuerName(c)}</strong><br />${c.address || ''}<br />SIREN ${c.siren}${c.vatNumber ? html`<br />TVA ${c.vatNumber}` : ''}
-        </p>
-        <p>Ticket <strong>${sale.number}</strong><br />${time(sale.at)}</p>
-        <table class="pos-ticket-lines">
-          <tbody>
-            ${sale.lines.map(
-              (l) =>
-                html`<tr>
-                  <td>${l.label}<br /><span>${qtyTxt(l.qty)} × ${eur(l.unitTtc)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}</span></td>
-                  <td class="num">${eur(l.ttc)}</td>
-                </tr>`,
-            )}
-          </tbody>
-        </table>
-        <p class="pos-ticket-total">TOTAL TTC <strong>${eur(sale.totals.totalTtc)}</strong></p>
-        <table class="pos-ticket-vat">
-          <thead>
-            <tr>
-              <th>TVA</th>
-              <th class="num">HT</th>
-              <th class="num">TVA</th>
-              <th class="num">TTC</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sale.totals.byRate.map(
-              (r) =>
-                html`<tr>
-                  <td>${pctTxt(r.rateBp)}</td>
-                  <td class="num">${eur(r.ht)}</td>
-                  <td class="num">${eur(r.vat)}</td>
-                  <td class="num">${eur(r.ttc)}</td>
-                </tr>`,
-            )}
-          </tbody>
-        </table>
-        <p>
-          ${sale.payments.map((p) => html`${p.method === 'cash' ? 'Espèces' : 'Carte bancaire'} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
-          ${cash?.given ? html`Remis : ${eur(cash.given)} · Rendu : ${eur(cash.given - cash.amount)}` : ''}
-        </p>
-        ${returns.length ? html`<p>${returns.map((r) => html`Retour ${r.number} du ${time(r.at)} : −${eur(r.totals.totalTtc)}${r.refund.status !== 'done' ? ` (${r.refund.status === 'pending' ? 'remboursement en attente' : 'remboursement refusé'})` : ''}<br />`)}</p>` : ''}
-        <p class="pos-ticket-foot">Merci de votre visite</p>
-      </article>
-      <div class="no-print" style="display:flex;flex-direction:column;gap:12px;min-width:0">
-        <div class="card">
-          <h2 style="margin-top:0">Actions</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-primary" data-action="print">${icon('printer', 14)} Imprimer le ticket</button>
-            ${inv ? html`<a class="btn btn-secondary" href="#/ventes/${inv.status === 'draft' ? `modifier-${inv.id}` : inv.id}">Voir la facture ${inv.number || '(brouillon)'}</a>` : ''}
-          </div>
+  return html` <div class="pos-ticket-layout">
+    <article class="pos-ticket print-area" aria-label="Ticket ${sale.number}">
+      ${sale.mode === 'test' ? html`<p class="pos-ticket-test">TICKET DE TEST — SANS VALEUR</p>` : ''}
+      <p class="pos-ticket-head">
+        <strong>${issuerName(c)}</strong><br />${c.address || ''}<br />SIREN ${c.siren}${c.vatNumber ? html`<br />TVA ${c.vatNumber}` : ''}
+      </p>
+      <p>Ticket <strong>${sale.number}</strong><br />${time(sale.at)}</p>
+      <table class="pos-ticket-lines">
+        <tbody>
+          ${sale.lines.map(
+            (l) =>
+              html`<tr>
+                <td>${l.label}<br /><span>${qtyTxt(l.qty)} × ${eur(l.unitTtc)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}</span></td>
+                <td class="num">${eur(l.ttc)}</td>
+              </tr>`,
+          )}
+        </tbody>
+      </table>
+      <p class="pos-ticket-total">TOTAL TTC <strong>${eur(sale.totals.totalTtc)}</strong></p>
+      <table class="pos-ticket-vat">
+        <thead>
+          <tr>
+            <th>TVA</th>
+            <th class="num">HT</th>
+            <th class="num">TVA</th>
+            <th class="num">TTC</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sale.totals.byRate.map(
+            (r) =>
+              html`<tr>
+                <td>${pctTxt(r.rateBp)}</td>
+                <td class="num">${eur(r.ht)}</td>
+                <td class="num">${eur(r.vat)}</td>
+                <td class="num">${eur(r.ttc)}</td>
+              </tr>`,
+          )}
+        </tbody>
+      </table>
+      <p>
+        ${sale.payments.map((p) => html`${p.method === 'cash' ? 'Espèces' : 'Carte bancaire'} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
+        ${cash?.given ? html`Remis : ${eur(cash.given)} · Rendu : ${eur(cash.given - cash.amount)}` : ''}
+      </p>
+      ${returns.length ? html`<p>${returns.map((r) => html`Retour ${r.number} du ${time(r.at)} : −${eur(r.totals.totalTtc)}${r.refund.status !== 'done' ? ` (${r.refund.status === 'pending' ? 'remboursement en attente' : 'remboursement refusé'})` : ''}<br />`)}</p>` : ''}
+      <p class="pos-ticket-foot">Merci de votre visite</p>
+    </article>
+    <div class="no-print" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="card">
+        <h2 style="margin-top:0">Actions</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-action="print">${icon('printer', 14)} Imprimer le ticket</button>
+          ${inv ? html`<a class="btn btn-secondary" href="#/ventes/${inv.status === 'draft' ? `modifier-${inv.id}` : inv.id}">Voir la facture ${inv.number || '(brouillon)'}</a>` : ''}
         </div>
-        ${!inv && sale.mode === 'live' ? invoiceCard(sale) : ''} ${isPosManager() ? returnCard(sale, returns) : ''}
       </div>
-    </div>`;
+      ${!inv && sale.mode === 'live' ? invoiceCard(sale) : ''} ${isPosManager() ? returnCard(sale, returns) : ''}
+    </div>
+  </div>`;
 }
 
 function invoiceCard(sale) {
@@ -167,7 +165,7 @@ export function viewHistory() {
         (Number.isFinite(amount) && amount > 0 && s.totals.totalTtc === amount),
     )
     .slice(0, 200);
-  return html`${back}${viewHeader('Historique de caisse', 'Tickets, retours et factures liées.')}
+  return html`${viewHeader('Historique de caisse', 'Tickets, retours et factures liées.')}
     <form class="card pos-history-search" data-form="pos-history" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       ${field('Jour', html`<input class="input" type="date" name="date" value="${q.date || ''}" />`)}
       ${field('N° de ticket, montant ou référence de paiement', html`<input class="input" name="text" value="${q.text || ''}" placeholder="Ex. : T2026-000012, 12,90 ou pi_…" />`)}
@@ -215,7 +213,7 @@ export function viewClosing() {
     .filter((s) => s.closedAt && (!reg || s.registerId === reg.id))
     .slice(-5)
     .reverse();
-  return html`${back}${viewHeader('Clôture de caisse', reg ? reg.name : '')}
+  return html`${viewHeader('Clôture de caisse', reg ? reg.name : '')}
   ${session ? openSummary(session) : html`<div class="card"><p style="margin:0">Aucune caisse ouverte sur ce poste.</p></div>`}
   ${closed.map((s) => closedSummary(s))}`;
 }

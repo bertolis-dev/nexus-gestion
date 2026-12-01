@@ -20,10 +20,10 @@
  *   28 TVA nette due · 32 total à payer.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=7529c2a';
-import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=7529c2a';
-import { depositsByRate, vatSplit } from './invoices.js?v=7529c2a';
-import { tradeZone } from './countries.js?v=7529c2a';
+import { divRound, sum, vatFromHt } from './money.js?v=82337d6';
+import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=82337d6';
+import { depositsByRate, vatSplit } from './invoices.js?v=82337d6';
+import { tradeZone } from './countries.js?v=82337d6';
 
 /**
  * Lignes de la CA3 par taux de TVA, par millésime du formulaire 3310-CA3 — À VALIDER PAR L'EXPERT-
@@ -56,7 +56,7 @@ function exigibleParts(inv, payments, period) {
 
 /**
  * Prépare la CA3 d'une période à partir du Workspace (factures, paiements, dépenses, grand livre).
- * @param {import('./workspace.js?v=7529c2a').Workspace} ws
+ * @param {import('./workspace.js?v=82337d6').Workspace} ws
  * @param {{ from: string, to: string }} period
  * @param {{ previousCredit?: number }} opts crédit de TVA reporté de la déclaration précédente
  */

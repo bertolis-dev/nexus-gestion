@@ -4,14 +4,14 @@
  * caisse-docs.js ; les actions dans actions/caisse.js.
  */
 
-import { cartTotals, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=7529c2a';
-import { catalogCategories } from '../../core/catalog.js?v=7529c2a';
-import { field, html, raw } from '../html.js?v=7529c2a';
-import { cloudState, eur, ui, ws } from '../state.js?v=7529c2a';
-import { badge, icon } from '../ui/common.js?v=7529c2a';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=7529c2a';
-import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=7529c2a';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=7529c2a';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=82337d6';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=82337d6';
+import { field, html, raw } from '../html.js?v=82337d6';
+import { cloudState, eur, ui, ws } from '../state.js?v=82337d6';
+import { badge, icon } from '../ui/common.js?v=82337d6';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=82337d6';
+import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=82337d6';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=82337d6';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -195,7 +195,7 @@ const tint = (label) => [...String(label)].reduce((h, c) => (h * 31 + c.codePoin
 function filters(cat) {
   const cats = catalogCategories(cat);
   const middle = cats.length
-    ? cats.map((c) => [`cat:${c}`, c, (i) => i.category === c])
+    ? cats.map((c) => [`cat:${c}`, c, (i) => Boolean(i.category) && categoryKey(i.category) === categoryKey(c)])
     : [
         ['biens', 'Produits', (i) => i.nature === 'biens'],
         ['services', 'Services', (i) => i.nature !== 'biens'],
@@ -212,7 +212,7 @@ function favorites() {
   const st = posState();
   const tabs = filters(cat).filter(([key, , keep]) => key === 'tous' || cat.some(keep));
   const current = tabs.find(([key]) => key === st.filter) || tabs[0];
-  const list = cat.filter(current[2]).slice(0, 60);
+  const list = cat.filter(current[2]);
   const locked = Boolean(st.card);
   return html`<div class="pos-catalog">
     <div class="pos-tabs" role="group" aria-label="Catégories d’articles">
@@ -371,7 +371,8 @@ function cashDialog() {
   const st = posState();
   const total = cartTotals(st.cart.lines).totalTtc;
   const given = st.cash.given;
-  const ok = Number.isSafeInteger(given) && given >= total;
+  const check = cashStatus(given, total);
+  const ok = check.ok;
   return html`<div class="pos-modal" role="dialog" aria-modal="true" aria-labelledby="pos-cash-title">
     <form class="card pos-modal-card" data-form="pos-cash">
       <h2 id="pos-cash-title">Paiement en espèces : ${eur(total)}</h2>
@@ -397,7 +398,7 @@ function cashDialog() {
         )}
       </div>
       <p class="pos-change" aria-live="polite">
-        ${ok ? html`Monnaie à rendre : <strong>${eur(given - total)}</strong>` : given ? html`<span class="text-danger">Somme insuffisante : il manque ${eur(total - (given || 0))}</span>` : ''}
+        ${ok ? html`Monnaie à rendre : <strong>${eur(check.change)}</strong>` : check.missing ? html`<span class="text-danger">Somme insuffisante : il manque ${eur(check.missing)}</span>` : check.tooHigh ? html`<span class="text-danger">Somme anormalement élevée : vérifiez le montant saisi.</span>` : ''}
       </p>
       <div class="pos-pay">
         <button class="btn btn-primary pos-big" type="submit" ${ok ? '' : raw('disabled')}>Valider le paiement</button>

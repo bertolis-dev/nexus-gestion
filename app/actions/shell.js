@@ -2,14 +2,14 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=7529c2a';
-import { removeDemo } from '../demo-store.js?v=7529c2a';
-import { $, render, renderApp } from '../render.js?v=7529c2a';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=7529c2a';
-import { download, setTheme, toast } from '../store.js?v=7529c2a';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=7529c2a';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=7529c2a';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=7529c2a';
+import * as cloud from '../cloud.js?v=82337d6';
+import { removeDemo } from '../demo-store.js?v=82337d6';
+import { $, render, renderApp } from '../render.js?v=82337d6';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=82337d6';
+import { download, setTheme, toast } from '../store.js?v=82337d6';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=82337d6';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=82337d6';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=82337d6';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {
@@ -103,6 +103,7 @@ export const actionsTable = {
       ui.backupInfo = null;
       toast(`Sauvegarde automatique activée : ${last.name} enregistré.`);
     } catch (err) {
+      ui.backupInfo = null;
       if (err?.name !== 'AbortError') toast(`Dossier inaccessible : ${err?.message || err}`, true);
     }
     return render();
@@ -126,7 +127,7 @@ export const actionsTable = {
   },
   'setup-hide': async () => {
     try {
-      localStorage.setItem(`nexus-premiers-pas-masques-${ws.company.id || 'local'}`, '1');
+      localStorage.setItem(`nexus-premiers-pas-masques-${cloudState.meta?.structureId || 'local'}`, '1');
     } catch {
       // Stockage indisponible : la liste reviendra à la prochaine ouverture.
     }

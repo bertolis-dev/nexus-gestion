@@ -3,16 +3,16 @@
  * démonstration), reprise après coupure, retours, facture sur ticket, ouverture et clôture.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=7529c2a';
-import { addToCart, cartTotals, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=7529c2a';
-import { saveCatalogItem } from '../../core/catalog.js?v=7529c2a';
-import { parseEuros } from '../../core/money.js?v=7529c2a';
-import * as caisse from '../caisse-cloud.js?v=7529c2a';
-import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=7529c2a';
-import { render } from '../render.js?v=7529c2a';
-import { cloudState, ui, ws } from '../state.js?v=7529c2a';
-import { save, toast } from '../store.js?v=7529c2a';
-import { searchCatalog } from '../views/caisse.js?v=7529c2a';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=82337d6';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=82337d6';
+import { saveCatalogItem } from '../../core/catalog.js?v=82337d6';
+import { parseEuros } from '../../core/money.js?v=82337d6';
+import * as caisse from '../caisse-cloud.js?v=82337d6';
+import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=82337d6';
+import { render } from '../render.js?v=82337d6';
+import { cloudState, ui, ws } from '../state.js?v=82337d6';
+import { save, toast } from '../store.js?v=82337d6';
+import { searchCatalog } from '../views/caisse.js?v=82337d6';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();
@@ -355,7 +355,7 @@ export async function caisseSubmit(kind, f, fd, form) {
     const total = cartTotals(st.cart.lines).totalTtc;
     const given = cents(f.given);
     if (!Number.isSafeInteger(given) || given < total) return toast('Somme remise insuffisante.', true) || true;
-    if (given > Math.max(total * 20, total + 50000)) return toast('Somme remise anormalement élevée : vérifiez le montant saisi.', true) || true;
+    if (cashStatus(given, total).tooHigh) return toast('Somme remise anormalement élevée : vérifiez le montant saisi.', true) || true;
     try {
       await finalize([{ method: 'cash', amount: total, given, change: given - total }]);
     } catch (err) {
@@ -478,13 +478,17 @@ export function caisseInput(e) {
     const given = cents(t.value);
     st.cash = { text: t.value, given: Number.isSafeInteger(given) ? given : null };
     const box = document.querySelector('.pos-change');
-    const ok = Number.isSafeInteger(given) && given >= total;
+    const check = cashStatus(given, total);
+    const ok = check.ok;
+    const money = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
     if (box)
       box.innerHTML = ok
-        ? `Monnaie à rendre : <strong>${((given - total) / 100).toFixed(2).replace('.', ',')} €</strong>`
-        : given
-          ? `<span class="text-danger">Somme insuffisante : il manque ${((total - given) / 100).toFixed(2).replace('.', ',')} €</span>`
-          : '';
+        ? `Monnaie à rendre : <strong>${money(check.change)}</strong>`
+        : check.missing
+          ? `<span class="text-danger">Somme insuffisante : il manque ${money(check.missing)}</span>`
+          : check.tooHigh
+            ? '<span class="text-danger">Somme anormalement élevée : vérifiez le montant saisi.</span>'
+            : '';
     const btn = t.form?.querySelector('[type="submit"]');
     if (btn) btn.disabled = !ok;
     return true;

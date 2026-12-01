@@ -1,13 +1,13 @@
-import * as cloud from './cloud.js?v=7529c2a';
-import { seedDemo } from './demo.js?v=7529c2a';
-import { render } from './render.js?v=7529c2a';
-import { featureSlug } from './site/landing.js?v=7529c2a';
-import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=7529c2a';
-import { loadDemo, loadPrefs } from './store.js?v=7529c2a';
-import { afterSignIn } from './sync-ui.js?v=7529c2a';
+import * as cloud from './cloud.js?v=82337d6';
+import { seedDemo } from './demo.js?v=82337d6';
+import { render } from './render.js?v=82337d6';
+import { featureSlug } from './site/landing.js?v=82337d6';
+import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=82337d6';
+import { loadDemo, loadPrefs } from './store.js?v=82337d6';
+import { afterSignIn } from './sync-ui.js?v=82337d6';
 // Modules à effets de bord : écouteurs d'événements du document, installation (PWA).
-import './actions/events.js?v=7529c2a';
-import './pwa.js?v=7529c2a';
+import './actions/events.js?v=82337d6';
+import './pwa.js?v=82337d6';
 
 // ------------------------------------------------------------------ démarrage
 

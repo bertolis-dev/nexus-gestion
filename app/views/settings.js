@@ -2,23 +2,23 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=7529c2a';
-import { isMicro } from '../render.js?v=7529c2a';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=7529c2a';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=7529c2a';
-import { catalogCategories } from '../../core/catalog.js?v=7529c2a';
-import { backupStatus } from '../backup-folder.js?v=7529c2a';
-import { ICONS } from '../icons.js?v=7529c2a';
-import { badge, viewHeader } from '../ui/common.js?v=7529c2a';
-import * as cloud from '../cloud.js?v=7529c2a';
-import { render } from '../render.js?v=7529c2a';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=7529c2a';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=7529c2a';
-import { normalizeIban } from '../../core/epc.js?v=7529c2a';
-import { stockPanel } from './pilotage.js?v=7529c2a';
-import { caisseSettingsTab } from './caisse-settings.js?v=7529c2a';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=7529c2a';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=7529c2a';
+import { field, html, opt, raw } from '../html.js?v=82337d6';
+import { isMicro } from '../render.js?v=82337d6';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=82337d6';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=82337d6';
+import { catalogCategories } from '../../core/catalog.js?v=82337d6';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=82337d6';
+import { ICONS } from '../icons.js?v=82337d6';
+import { badge, viewHeader } from '../ui/common.js?v=82337d6';
+import * as cloud from '../cloud.js?v=82337d6';
+import { render } from '../render.js?v=82337d6';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=82337d6';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=82337d6';
+import { normalizeIban } from '../../core/epc.js?v=82337d6';
+import { stockPanel } from './pilotage.js?v=82337d6';
+import { caisseSettingsTab } from './caisse-settings.js?v=82337d6';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=82337d6';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=82337d6';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -488,7 +488,7 @@ function backupCard() {
       Choisissez un dossier OneDrive, Google Drive ou Dropbox : la copie part aussi en dehors de votre ordinateur.
     </p>
     ${
-      i.supported === false
+      !backupSupported()
         ? html`<p style="margin:0">
             Ce navigateur ne permet pas d’écrire dans un dossier : ouvrez Nexus avec Edge ou Chrome, ou téléchargez une copie ci-dessous.
           </p>`

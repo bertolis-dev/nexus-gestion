@@ -4,7 +4,7 @@
  * magasin) : TVA extraite du TTC par taux, sur le total de chaque taux (pas ligne à ligne).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=7529c2a';
+import { divRound, sum, vatFromHt } from '../money.js?v=82337d6';
 
 export class CartError extends Error {}
 
@@ -83,4 +83,15 @@ export function cartTotals(lines) {
 export function cashChange(total, given) {
   if (!Number.isSafeInteger(given) || given < total) throw new CartError('Somme remise insuffisante.');
   return given - total;
+}
+
+/**
+ * Somme remise en espèces (centimes) face au total : suffisante, monnaie à rendre, ou refus d'une somme
+ * invraisemblable (faute de frappe : plus de 20 fois le total et plus de 500 € au-dessus).
+ */
+export function cashStatus(given, total) {
+  if (!Number.isSafeInteger(given) || given <= 0) return { ok: false, empty: true };
+  if (given < total) return { ok: false, missing: total - given };
+  if (given > Math.max(total * 20, total + 50000)) return { ok: false, tooHigh: true };
+  return { ok: true, change: given - total };
 }
