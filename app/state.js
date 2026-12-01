@@ -2,9 +2,9 @@
  * État partagé de l'interface : entreprise affichée, écran, mode connecté, formats d'affichage.
  */
 
-import { todayParis } from '../core/dates.js?v=82337d6';
-import { formatEuros } from '../core/money.js?v=82337d6';
-import { getDemo, removeDemo, setDemo } from './demo-store.js?v=82337d6';
+import { todayParis } from '../core/dates.js?v=dd5bf9a';
+import { formatEuros } from '../core/money.js?v=dd5bf9a';
+import { getDemo, removeDemo, setDemo } from './demo-store.js?v=dd5bf9a';
 
 /**
  * Nexus Gestion — interface (lot 1).

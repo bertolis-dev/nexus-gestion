@@ -2,30 +2,30 @@
  * Événements du document : saisie, changement, clavier, formulaires, clics, navigation.
  */
 
-import { isValidSiren } from '../../core/invoices.js?v=82337d6';
-import { parseEuros } from '../../core/money.js?v=82337d6';
-import { knownVatOnDebits } from '../../core/purchases.js?v=82337d6';
-import { usualVatRate } from '../../core/pcg.js?v=82337d6';
-import { findCatalogItem } from '../../core/catalog.js?v=82337d6';
-import * as cloud from '../cloud.js?v=82337d6';
-import { html, raw } from '../html.js?v=82337d6';
-import { ICONS } from '../icons.js?v=82337d6';
-import { $, render, searchResults } from '../render.js?v=82337d6';
-import { closeLightbox, featureSlug } from '../site/landing.js?v=82337d6';
-import { cloudState, ui, ws } from '../state.js?v=82337d6';
-import { save, savePrefs, toast } from '../store.js?v=82337d6';
-import { afterSignIn } from '../sync-ui.js?v=82337d6';
-import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=82337d6';
-import { attachReceipt } from '../views/expenses.js?v=82337d6';
-import { readNexusRhFile } from '../views/nexusrh-import.js?v=82337d6';
-import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=82337d6';
-import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=82337d6';
-import { runAction } from './index.js?v=82337d6';
-import { readReceivedInvoices } from '../received-invoices.js?v=82337d6';
-import { catalogSubmit } from './settings.js?v=82337d6';
-import { clientSubmit, readClientsFile } from './clients.js?v=82337d6';
-import { filterClients } from '../views/clients.js?v=82337d6';
-import { pilotageSubmit } from './pilotage.js?v=82337d6';
+import { isValidSiren } from '../../core/invoices.js?v=dd5bf9a';
+import { parseEuros } from '../../core/money.js?v=dd5bf9a';
+import { knownVatOnDebits } from '../../core/purchases.js?v=dd5bf9a';
+import { usualVatRate } from '../../core/pcg.js?v=dd5bf9a';
+import { findCatalogItem } from '../../core/catalog.js?v=dd5bf9a';
+import * as cloud from '../cloud.js?v=dd5bf9a';
+import { html, raw } from '../html.js?v=dd5bf9a';
+import { ICONS } from '../icons.js?v=dd5bf9a';
+import { $, render, searchResults } from '../render.js?v=dd5bf9a';
+import { closeLightbox, featureSlug } from '../site/landing.js?v=dd5bf9a';
+import { cloudState, ui, ws } from '../state.js?v=dd5bf9a';
+import { save, savePrefs, toast } from '../store.js?v=dd5bf9a';
+import { afterSignIn } from '../sync-ui.js?v=dd5bf9a';
+import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=dd5bf9a';
+import { readNexusRhFile } from '../views/nexusrh-import.js?v=dd5bf9a';
+import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=dd5bf9a';
+import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=dd5bf9a';
+import { runAction } from './index.js?v=dd5bf9a';
+import { readReceivedInvoices } from '../received-invoices.js?v=dd5bf9a';
+import { catalogSubmit } from './settings.js?v=dd5bf9a';
+import { clientSubmit, readClientsFile } from './clients.js?v=dd5bf9a';
+import { filterClients } from '../views/clients.js?v=dd5bf9a';
+import { pilotageSubmit } from './pilotage.js?v=dd5bf9a';
+import { purchaseSubmit } from './expenses.js?v=dd5bf9a';
 
 export function setPath(obj, path, value) {
   const keys = path.split('.');
@@ -348,43 +348,7 @@ document.addEventListener('submit', async (e) => {
   const f = Object.fromEntries(fd);
   if (pilotageSubmit(kind, f, fd)) return;
 
-  if (kind === 'purchase') {
-    const file = fd.get('document');
-    ui.pendingPurchase = { form: { ...f, document: undefined }, file: file && file.size ? file : null };
-    try {
-      const data = {
-        supplier: { name: f.supplier.trim() },
-        date: f.date,
-        number: f.number.trim(),
-        categoryId: f.categoryId,
-        ttc: parseEuros(f.ttc),
-        vatRateBp: Number(f.vatRateBp ?? 0),
-        documentName: file && file.size ? file.name : '',
-        type: f.docType === 'credit' ? 'credit' : 'invoice',
-        reverseCharge: fd.has('reverseCharge'),
-      };
-      if (form.querySelector('[name="vatOnDebits"]')) data.supplier.vatOnDebits = fd.has('vatOnDebits');
-      if (!data.supplier.name) throw new Error('Indiquez le fournisseur.');
-      if (data.ttc <= 0) throw new Error('Le montant doit être positif.');
-      ui.pendingPurchase.data = data;
-      const res = ws.addPurchase(data);
-      if (!res.purchase) {
-        ui.pendingPurchase.duplicates = res.duplicates;
-        return render();
-      }
-      if (fd.has('toRebill')) ws.markToRebill(res.purchase.id);
-      const pendingFile = ui.pendingPurchase.file;
-      ui.pendingPurchase = null;
-      save();
-      render();
-      toast('Dépense enregistrée.');
-      attachReceipt(res.purchase, pendingFile);
-    } catch (err) {
-      ui.pendingPurchase.error = err.message.startsWith('Montant invalide') ? 'Le montant saisi n’est pas valide (exemple : 49,90).' : err.message;
-      render();
-    }
-    return;
-  }
+  if (kind === 'purchase') return purchaseSubmit(form, fd, f);
   if (kind === 'recurring') {
     ui.recurringForm = { ...f, autoIssue: fd.has('autoIssue') };
     try {

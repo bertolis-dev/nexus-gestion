@@ -5,8 +5,8 @@
  * commissions contre 5115. Écart de clôture : 658 (manque) ou 758 (excédent).
  */
 
-import { sum } from '../money.js?v=82337d6';
-import { htByNature, parisDate } from './sale.js?v=82337d6';
+import { sum } from '../money.js?v=dd5bf9a';
+import { htByNature, parisDate } from './sale.js?v=dd5bf9a';
 
 export const CASH_ACCOUNT = '530000';
 export const CARD_ACCOUNT = '511500';

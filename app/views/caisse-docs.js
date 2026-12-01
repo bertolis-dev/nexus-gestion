@@ -3,12 +3,12 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=82337d6';
-import { returnedByLine } from '../../core/pos/sale.js?v=82337d6';
-import { field, html, opt, raw } from '../html.js?v=82337d6';
-import { eur, ui, ws } from '../state.js?v=82337d6';
-import { badge, icon, viewHeader } from '../ui/common.js?v=82337d6';
-import { isPosManager, posRegister } from '../caisse-state.js?v=82337d6';
+import { issuerName } from '../../core/invoices.js?v=dd5bf9a';
+import { returnedByLine } from '../../core/pos/sale.js?v=dd5bf9a';
+import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
+import { eur, ui, ws } from '../state.js?v=dd5bf9a';
+import { badge, icon, viewHeader } from '../ui/common.js?v=dd5bf9a';
+import { isPosManager, posRegister } from '../caisse-state.js?v=dd5bf9a';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

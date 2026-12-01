@@ -2,21 +2,22 @@
  * Écran « expenses ».
  */
 
-import { VAT_RATES_BP } from '../../core/invoices.js?v=82337d6';
-import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=82337d6';
-import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=82337d6';
-import * as cloud from '../cloud.js?v=82337d6';
-import { field, html, opt, raw } from '../html.js?v=82337d6';
-import { ICONS } from '../icons.js?v=82337d6';
-import { isMicro, render } from '../render.js?v=82337d6';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=82337d6';
-import { toast } from '../store.js?v=82337d6';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=82337d6';
-import { preparePhoto } from '../ui/photo.js?v=82337d6';
-import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=82337d6';
-import { viewAssets } from './assets.js?v=82337d6';
-import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=82337d6';
-import { viewMileage } from './pilotage.js?v=82337d6';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=dd5bf9a';
+import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=dd5bf9a';
+import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=dd5bf9a';
+import * as cloud from '../cloud.js?v=dd5bf9a';
+import { field, html, opt, raw } from '../html.js?v=dd5bf9a';
+import { ICONS } from '../icons.js?v=dd5bf9a';
+import { isMicro, render } from '../render.js?v=dd5bf9a';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=dd5bf9a';
+import { toast } from '../store.js?v=dd5bf9a';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=dd5bf9a';
+import { preparePhoto } from '../ui/photo.js?v=dd5bf9a';
+import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=dd5bf9a';
+import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=dd5bf9a';
+import { viewAssets } from './assets.js?v=dd5bf9a';
+import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=dd5bf9a';
+import { viewMileage } from './pilotage.js?v=dd5bf9a';
 
 // ------------------------------------------------------------------ dépenses (§3.3)
 
@@ -40,18 +41,25 @@ export function viewExpenses() {
   return html` ${viewHeader('Dépenses', 'Ajoutez vos factures d’achat : la catégorie suffit, Nexus fait le reste.', html`<label class="btn btn-secondary" style="margin:0" tabindex="0" data-file-picker>${icon('upload', 14)} Importer des factures reçues (XML, PDF Factur-X ou ZIP)<input type="file" accept=".xml,.pdf,.zip,application/xml,text/xml,application/pdf,application/zip" multiple data-action="einvoice-in-file" hidden /></label>${nexusRhButton()}${ws.purchases.length ? html`<button class="btn btn-secondary" data-action="export-purchases-csv">Exporter (Excel)</button>` : ''}`)}
     ${tabs} ${ui.nexusRh ? nexusRhPanel() : ''} ${ui.pendingEinvoice ? einvoicePreview(ui.pendingEinvoice) : ''}
     <form class="card" data-form="purchase" style="display:flex;flex-direction:column;gap:14px">
-      <h2>Ajouter une dépense</h2>
+      <div class="ocr-head">
+        <h2>Ajouter une dépense</h2>
+        ${ocrButton()}
+      </div>
+      ${ocrPanel(pending)}
       ${pending?.duplicates?.length ? html`<div class="notice-gold">Cette dépense ressemble à une facture déjà enregistrée (${pending.duplicates.map((p) => `${p.supplier.name} du ${frDate(p.date)}`).join(', ')}). <button type="button" class="btn btn-gold btn-sm" data-action="purchase-force">L'enregistrer quand même</button> <button type="button" class="btn btn-secondary btn-sm" data-action="purchase-cancel">Annuler</button></div>` : ''}
       ${pending?.error ? html`<div class="issues-box">${pending.error}</div>` : ''}
       <div class="form-grid">
-        ${field('Fournisseur', html`<input class="input" name="supplier" required value="${f.supplier || ''}" placeholder="Ex. : Orange" />`)}
-        ${field('Date de la facture', html`<input class="input" type="date" name="date" value="${f.date || today()}" />`)}
-        ${field('N° de facture', html`<input class="input" name="number" value="${f.number || ''}" />`, { hint: 'Sert à détecter les doublons et à rapprocher le paiement.' })}
+        ${field('Fournisseur', html`<input class="input ${ocrClass(pending, 'supplier')}" name="supplier" required value="${f.supplier || ''}" placeholder="Ex. : Orange" />`, { hint: ocrHint(pending, 'supplier') })}
+        ${field('Date de la facture', html`<input class="input ${ocrClass(pending, 'date')}" type="date" name="date" value="${f.date || today()}" />`, { hint: ocrHint(pending, 'date') })}
+        ${field('N° de facture', html`<input class="input ${ocrClass(pending, 'number')}" name="number" value="${f.number || ''}" />`, {
+          hint: ocrHint(pending, 'number', 'Sert à détecter les doublons et à rapprocher le paiement.'),
+        })}
         ${field(
           'Type de pièce',
-          html`<select class="input" name="docType">
+          html`<select class="input ${ocrClass(pending, 'docType')}" name="docType">
             ${opt('invoice', 'Facture', f.docType !== 'credit')}${opt('credit', 'Avoir (remboursement ou remise)', f.docType === 'credit')}
           </select>`,
+          { hint: ocrHint(pending, 'docType') },
         )}
         ${field(
           'Catégorie',
@@ -59,18 +67,29 @@ export function viewExpenses() {
             ${CHOOSABLE_EXPENSE_CATEGORIES.map((c) => opt(c.id, c.label, f.categoryId === c.id))}
           </select>`,
         )}
-        ${field('Montant TTC', html`<input class="input" name="ttc" inputmode="decimal" placeholder="0,00" value="${f.ttc || ''}" required />`)}
+        ${field(
+          'Montant TTC',
+          html`<input class="input ${ocrClass(pending, 'ttc')}" name="ttc" inputmode="decimal" placeholder="0,00" value="${f.ttc || ''}" required />`,
+          {
+            hint: ocrHint(pending, 'ttc'),
+          },
+        )}
         ${
           franchise
             ? ''
             : field(
                 'Taux de TVA',
-                html`<select class="input" name="vatRateBp">
+                html`<select class="input ${ocrClass(pending, 'vatRateBp')}" name="vatRateBp">
                   ${VAT_RATES_BP.map((r) => opt(r, pct(r), Number(f.vatRateBp ?? 2000) === r))}
                 </select>`,
+                { hint: ocrHint(pending, 'vatRateBp') },
               )
         }
-        ${field('Justificatif', html`<input class="input" type="file" name="document" accept="image/*,application/pdf" capture="environment" />`, { hint: 'Photo prise avec le téléphone ou PDF. Une grande photo est allégée avant l’envoi ; un PDF est conservé tel quel.' })}
+        ${field('Justificatif', html`<input class="input" type="file" name="document" accept="image/*,application/pdf" capture="environment" />`, {
+          hint: pending?.ocr
+            ? `« ${pending.ocr.fileName} » (la pièce lue) sera jointe ; choisissez un autre fichier seulement pour la remplacer.`
+            : 'Photo prise avec le téléphone ou PDF. Une grande photo est allégée avant l’envoi ; un PDF est conservé tel quel.',
+        })}
       </div>
       ${
         franchise

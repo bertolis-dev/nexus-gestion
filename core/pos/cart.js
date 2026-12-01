@@ -4,7 +4,7 @@
  * magasin) : TVA extraite du TTC par taux, sur le total de chaque taux (pas ligne à ligne).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=82337d6';
+import { divRound, sum, vatFromHt } from '../money.js?v=dd5bf9a';
 
 export class CartError extends Error {}
 

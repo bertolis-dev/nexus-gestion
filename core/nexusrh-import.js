@@ -7,8 +7,8 @@
  * (nombres décimaux), taux de TVA en pourcentage (20 pour 20 %), catégories en clair.
  */
 
-import { formatEuros } from './money.js?v=82337d6';
-import { parsePayroll } from './payroll.js?v=82337d6';
+import { formatEuros } from './money.js?v=dd5bf9a';
+import { parsePayroll } from './payroll.js?v=dd5bf9a';
 
 export const NEXUS_RH_FORMAT = 'nexus-rh-export';
 export const NEXUS_RH_VERSION = 1;
@@ -73,7 +73,7 @@ export const ticketsRef = (siren, period) => `nexus-rh:tickets:${siren}:${period
 export const payrollRef = (siren, period) => `nexus-rh:paie:${siren}:${period}`;
 
 /**
- * @param {import('./workspace.js?v=82337d6').Workspace} ws
+ * @param {import('./workspace.js?v=dd5bf9a').Workspace} ws
  * @param {string} text contenu du fichier choisi par l'utilisateur
  * @param {{ serverRefs?: string[] }} opts références déjà enregistrées sur le serveur (import fait depuis un
  *   autre appareil, pas encore rechargé ici)

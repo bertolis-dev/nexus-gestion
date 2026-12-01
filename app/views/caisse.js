@@ -4,14 +4,14 @@
  * caisse-docs.js ; les actions dans actions/caisse.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=82337d6';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=82337d6';
-import { field, html, raw } from '../html.js?v=82337d6';
-import { cloudState, eur, ui, ws } from '../state.js?v=82337d6';
-import { badge, icon } from '../ui/common.js?v=82337d6';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=82337d6';
-import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=82337d6';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=82337d6';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=dd5bf9a';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=dd5bf9a';
+import { field, html, raw } from '../html.js?v=dd5bf9a';
+import { cloudState, eur, ui, ws } from '../state.js?v=dd5bf9a';
+import { badge, icon } from '../ui/common.js?v=dd5bf9a';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=dd5bf9a';
+import { isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=dd5bf9a';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=dd5bf9a';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

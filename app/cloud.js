@@ -9,11 +9,11 @@
  * nombre d'écritures validées), l'état est rechargé depuis la base, qui fait foi.
  */
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=82337d6';
-import { stateFromRows, refusedUpdate } from '../core/sync.js?v=82337d6';
-import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=82337d6';
-import { ACCOUNTS } from '../core/pcg.js?v=82337d6';
-import { mfaState, canRemoveFactor } from '../core/mfa.js?v=82337d6';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=dd5bf9a';
+import { stateFromRows, refusedUpdate } from '../core/sync.js?v=dd5bf9a';
+import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=dd5bf9a';
+import { ACCOUNTS } from '../core/pcg.js?v=dd5bf9a';
+import { mfaState, canRemoveFactor } from '../core/mfa.js?v=dd5bf9a';
 
 // supabase-js (copie locale, app/vendor/) n'est chargé qu'en mode connecté : la démonstration et
 // le site public ne téléchargent pas ces 220 Ko.
@@ -21,7 +21,7 @@ let client = null;
 const authListeners = [];
 async function connect() {
   if (!client) {
-    const { createClient } = await import('./vendor/supabase.js?v=82337d6');
+    const { createClient } = await import('./vendor/supabase.js?v=dd5bf9a');
     // Session gardée dans le navigateur et renouvelée automatiquement : on reste connecté d'une visite
     // à l'autre, jusqu'à « Se déconnecter » (comme Nexus RH).
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

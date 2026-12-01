@@ -2,6 +2,10 @@
 //  - Fichiers versionnés (?v=…, ajouté à la mise en ligne par scripts/version-assets.mjs) : servis
 //    depuis le cache, puisqu'une nouvelle version porte une nouvelle adresse (jamais de fichier
 //    périmé). L'ancienne version d'un même fichier est retirée du cache.
+//  - Moteurs de lecture des factures (vendor/ocr-<empreinte>/, vendor/pdfjs-<empreinte>/, scripts/vendor.mjs) :
+//    le nom du dossier porte l'empreinte de son contenu, une adresse ne change donc jamais de contenu.
+//    Servis depuis le cache (le .wasm et les données de langue, ~3,5 Mo, ne sont téléchargés qu'une
+//    fois) ; les fichiers d'une empreinte remplacée sont retirés du cache.
 //  - Tout le reste (page, images, données) : réseau, comme avant ; la page reste en cache pour
 //    s'ouvrir hors connexion.
 //  - Jamais intercepté : requêtes autres que GET ou vers un autre site (Supabase, API publiques) — un
@@ -27,6 +31,24 @@ async function versioned(request) {
   return response;
 }
 
+const IMMUTABLE = /\/vendor\/(ocr|pdfjs)-[0-9a-f]{8}\//;
+
+async function immutable(request) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok) {
+    const lib = IMMUTABLE.exec(new URL(request.url).pathname);
+    for (const old of await cache.keys()) {
+      const o = IMMUTABLE.exec(new URL(old.url).pathname);
+      if (o && o[1] === lib[1] && o[0] !== lib[0]) await cache.delete(old);
+    }
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
 async function page(request) {
   const cache = await caches.open(CACHE);
   try {
@@ -43,6 +65,7 @@ async function page(request) {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (IMMUTABLE.test(url.pathname)) return event.respondWith(immutable(event.request));
   if (url.searchParams.has('v')) return event.respondWith(versioned(event.request));
   if (event.request.mode === 'navigate') return event.respondWith(page(event.request));
   event.respondWith(fetch(event.request));

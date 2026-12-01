@@ -5,12 +5,12 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=82337d6';
-import { addDays } from '../dates.js?v=82337d6';
-import { stockLevels } from '../stock.js?v=82337d6';
-import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=82337d6';
-import { computeTotals } from '../invoices.js?v=82337d6';
-import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=82337d6';
+import { divRound, sum, vatFromHt } from '../money.js?v=dd5bf9a';
+import { addDays } from '../dates.js?v=dd5bf9a';
+import { stockLevels } from '../stock.js?v=dd5bf9a';
+import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=dd5bf9a';
+import { computeTotals } from '../invoices.js?v=dd5bf9a';
+import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=dd5bf9a';
 
 export const emptyPos = () => ({ sessions: [], sales: [], returns: [], payouts: [], counters: {} });
 

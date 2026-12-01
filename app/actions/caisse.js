@@ -3,16 +3,16 @@
  * démonstration), reprise après coupure, retours, facture sur ticket, ouverture et clôture.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=82337d6';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=82337d6';
-import { saveCatalogItem } from '../../core/catalog.js?v=82337d6';
-import { parseEuros } from '../../core/money.js?v=82337d6';
-import * as caisse from '../caisse-cloud.js?v=82337d6';
-import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=82337d6';
-import { render } from '../render.js?v=82337d6';
-import { cloudState, ui, ws } from '../state.js?v=82337d6';
-import { save, toast } from '../store.js?v=82337d6';
-import { searchCatalog } from '../views/caisse.js?v=82337d6';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=dd5bf9a';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=dd5bf9a';
+import { saveCatalogItem } from '../../core/catalog.js?v=dd5bf9a';
+import { parseEuros } from '../../core/money.js?v=dd5bf9a';
+import * as caisse from '../caisse-cloud.js?v=dd5bf9a';
+import { isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=dd5bf9a';
+import { render } from '../render.js?v=dd5bf9a';
+import { cloudState, ui, ws } from '../state.js?v=dd5bf9a';
+import { save, toast } from '../store.js?v=dd5bf9a';
+import { searchCatalog } from '../views/caisse.js?v=dd5bf9a';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();

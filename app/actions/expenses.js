@@ -2,13 +2,67 @@
  * Écran « expenses ».
  */
 
-import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=82337d6';
-import * as cloud from '../cloud.js?v=82337d6';
-import { render } from '../render.js?v=82337d6';
-import { eur, ui, ws } from '../state.js?v=82337d6';
-import { save, toast } from '../store.js?v=82337d6';
-import { attachReceipt } from '../views/expenses.js?v=82337d6';
-import { saveNexusRhImport } from '../views/nexusrh-import.js?v=82337d6';
+import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=dd5bf9a';
+import { parseEuros } from '../../core/money.js?v=dd5bf9a';
+import * as cloud from '../cloud.js?v=dd5bf9a';
+import { render } from '../render.js?v=dd5bf9a';
+import { eur, ui, ws } from '../state.js?v=dd5bf9a';
+import { save, toast } from '../store.js?v=dd5bf9a';
+import { attachReceipt } from '../views/expenses.js?v=dd5bf9a';
+import { saveNexusRhImport } from '../views/nexusrh-import.js?v=dd5bf9a';
+
+/**
+ * Dépense enregistrée depuis le formulaire. Ventilation lue sur la pièce (plusieurs taux de TVA) :
+ * une ligne par taux, avec la TVA exacte du ticket ; sinon une seule ligne saisie TTC.
+ */
+function addPurchaseFrom(data, split, opts) {
+  if (!split) return ws.addPurchase(data, opts);
+  const { categoryId, ttc: _ttc, vatRateBp: _rate, ...rest } = data;
+  return ws.addPurchaseLines({ ...rest, lines: split.map((l) => ({ categoryId, ht: l.base, vat: l.vat, vatRateBp: l.rateBp })) }, opts);
+}
+
+/** Formulaire « Ajouter une dépense » (saisi à la main ou pré-rempli par la lecture d'une photo). */
+export function purchaseSubmit(form, fd, f) {
+  const chosen = fd.get('document');
+  const ocr = ui.pendingPurchase?.ocr;
+  // Justificatif : le fichier choisi dans le champ, sinon la photo ou le PDF lu par l'OCR.
+  const file = chosen && chosen.size ? chosen : ocr?.file || null;
+  ui.pendingPurchase = { form: { ...f, document: undefined, ocrSplit: undefined }, file, ocr };
+  try {
+    const data = {
+      supplier: { name: f.supplier.trim() },
+      date: f.date,
+      number: f.number.trim(),
+      categoryId: f.categoryId,
+      ttc: parseEuros(f.ttc),
+      vatRateBp: Number(f.vatRateBp ?? 0),
+      documentName: file ? file.name : '',
+      type: f.docType === 'credit' ? 'credit' : 'invoice',
+      reverseCharge: fd.has('reverseCharge'),
+    };
+    if (form.querySelector('[name="vatOnDebits"]')) data.supplier.vatOnDebits = fd.has('vatOnDebits');
+    if (!data.supplier.name) throw new Error('Indiquez le fournisseur.');
+    if (data.ttc <= 0) throw new Error('Le montant doit être positif.');
+    const split = fd.has('ocrSplit') && ocr?.vatLines.length > 1 && !data.reverseCharge ? ocr.vatLines : null;
+    if (split && split.reduce((s, l) => s + l.base + l.vat, 0) !== data.ttc)
+      throw new Error('Le montant TTC ne correspond plus à la ventilation par taux lue sur la pièce : corrigez le montant ou décochez la ventilation.');
+    Object.assign(ui.pendingPurchase, { data, split });
+    const res = addPurchaseFrom(data, split);
+    if (!res.purchase) {
+      ui.pendingPurchase.duplicates = res.duplicates;
+      return render();
+    }
+    if (fd.has('toRebill')) ws.markToRebill(res.purchase.id);
+    ui.pendingPurchase = null;
+    save();
+    render();
+    toast('Dépense enregistrée.');
+    attachReceipt(res.purchase, file);
+  } catch (err) {
+    ui.pendingPurchase.error = err.message.startsWith('Montant invalide') ? 'Le montant saisi n’est pas valide (exemple : 49,90).' : err.message;
+    render();
+  }
+}
 
 /** Actions « expenses » : data-action → fonction. */
 /** Lignes de la facture d'acompte importée du même fournisseur dont le TTC égale l'acompte déduit (sinon null). */
@@ -25,7 +79,7 @@ export const actionsTable = {
     return render();
   },
   'purchase-force': async () => {
-    const res = ws.addPurchase(ui.pendingPurchase.data, { force: true });
+    const res = addPurchaseFrom(ui.pendingPurchase.data, ui.pendingPurchase.split, { force: true });
     const pendingFile = ui.pendingPurchase.file;
     if (res.purchase && ui.pendingPurchase.form?.toRebill) ws.markToRebill(res.purchase.id);
     ui.pendingPurchase = null;

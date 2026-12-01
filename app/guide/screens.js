@@ -130,7 +130,7 @@ export const ECRANS = {
   },
   depenses: {
     resume:
-      'Vos factures d’achat : saisie en quelques secondes, photo du justificatif, factures électroniques reçues et import des notes de frais de Nexus RH.',
+      'Vos factures d’achat : saisie en quelques secondes ou remplie depuis la photo de la facture, justificatif joint, factures électroniques reçues et import des notes de frais de Nexus RH.',
     intro:
       capture('depenses', 'Écran Dépenses : formulaire d’ajout et liste des dépenses avec leur justificatif') +
       p(
@@ -140,6 +140,13 @@ export const ECRANS = {
         'Un équipement de plus de 500 € HT est automatiquement enregistré comme <strong>immobilisation</strong> et amorti : retrouvez-le dans l’onglet Équipements.',
       ),
     faq: [
+      {
+        q: 'Nexus peut-il lire la facture à ma place ?',
+        r: p(
+          'Oui : <strong>Remplir depuis une photo ou un PDF</strong> lit la facture ou le ticket (fournisseur, date, numéro, montants et TVA) et pré-remplit le formulaire. Les champs dont la lecture est douteuse sont marqués « À vérifier » ; contrôlez-les avant d’enregistrer. La lecture se fait dans votre navigateur, gratuitement : la photo ne part nulle part pour être lue, elle est seulement jointe comme justificatif à l’enregistrement.',
+        ),
+        mots: 'ocr lecture automatique photo scanner reconnaissance texte',
+      },
       {
         q: 'Comment enregistrer mes trajets en voiture personnelle ?',
         r: p(

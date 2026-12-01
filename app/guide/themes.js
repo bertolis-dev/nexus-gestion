@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=82337d6';
+import { capture, etapes, p } from './screens.js?v=dd5bf9a';
 
 export const THEMES = [
   {
@@ -269,6 +269,21 @@ export const THEMES = [
             'Dans <strong>Justificatif</strong>, prenez la photo (sur téléphone, l’appareil photo s’ouvre) ou choisissez un PDF.',
             'Cliquez sur <strong>Enregistrer la dépense</strong>.',
           ) + p('Une grande photo est allégée avant l’envoi ; un PDF est conservé tel quel.'),
+      },
+      {
+        id: 'd-lecture',
+        q: 'Comment remplir une dépense à partir de la photo de la facture ?',
+        vue: 'depenses',
+        mots: 'photo lecture automatique ocr scanner scan remplir ticket facture pdf reconnaissance',
+        r:
+          etapes(
+            'Dans <strong>Dépenses</strong>, cliquez sur <strong>Remplir depuis une photo ou un PDF</strong> et prenez la facture ou le ticket en photo (bien à plat, net, éclairé), ou choisissez un PDF scanné.',
+            'Nexus lit la pièce sur votre appareil (une barre montre l’avancement) et remplit fournisseur, date, numéro, montant TTC et taux de TVA ; la catégorie est proposée d’après vos dépenses précédentes chez ce fournisseur.',
+            'Vérifiez les champs marqués <strong>À vérifier</strong>, corrigez si besoin, puis cliquez sur <strong>Enregistrer la dépense</strong> : rien n’est enregistré avant. La photo est jointe comme justificatif.',
+          ) +
+          p(
+            'Un ticket à plusieurs taux de TVA (alimentation à 5,5 %, restaurant à 10 %…) peut être ventilé taux par taux, comme sur la pièce. Un PDF qui contient une facture électronique (Factur-X) est lu directement, sans photo. La première lecture télécharge le moteur (environ 4 Mo, une seule fois) ; la photo n’est envoyée nulle part pour être lue.',
+          ),
       },
       {
         id: 'd-electronique',
