@@ -5,9 +5,9 @@
  * exercice standard, à confirmer chaque année (calendrier publié sur impots.gouv.fr).
  */
 
-import { sum } from './money.js?v=d765e26';
-import { corporateTaxSchedule } from './istax.js?v=d765e26';
-import { categoryById } from './pcg.js?v=d765e26';
+import { sum } from './money.js?v=497e671';
+import { corporateTaxSchedule } from './istax.js?v=497e671';
+import { categoryById } from './pcg.js?v=497e671';
 
 /** Seuil de déclaration des honoraires, commissions et droits d'auteur versés (DAS2) : 1 200 € TTC par an et par bénéficiaire. */
 export const DAS2_THRESHOLD = 120000;

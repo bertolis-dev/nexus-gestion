@@ -2,11 +2,11 @@
  * Écran « vat ».
  */
 
-import { toCsv } from '../../core/exports.js?v=d765e26';
-import { justificationRows } from '../../core/vatreturn.js?v=d765e26';
-import { render } from '../render.js?v=d765e26';
-import { eur, frDate, today, ui, ws } from '../state.js?v=d765e26';
-import { download, save, toast } from '../store.js?v=d765e26';
+import { toCsv } from '../../core/exports.js?v=497e671';
+import { justificationRows } from '../../core/vatreturn.js?v=497e671';
+import { render } from '../render.js?v=497e671';
+import { eur, frDate, today, ui, ws } from '../state.js?v=497e671';
+import { download, save, toast } from '../store.js?v=497e671';
 
 /** Actions « vat » : data-action → fonction. */
 export const actionsTable = {

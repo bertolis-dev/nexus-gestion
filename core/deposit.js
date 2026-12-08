@@ -4,7 +4,7 @@
  * factures déposées sont marquées « Déposée » (cycle de vie, voir lifecycle.js).
  */
 
-import { isCommercial } from './invoices.js?v=d765e26';
+import { isCommercial } from './invoices.js?v=497e671';
 
 export const PLATFORMS = {
   qonto: 'Qonto',

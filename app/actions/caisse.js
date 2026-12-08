@@ -4,17 +4,17 @@
  * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=d765e26';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=d765e26';
-import { saveCatalogItem } from '../../core/catalog.js?v=d765e26';
-import { parseEuros } from '../../core/money.js?v=d765e26';
-import * as caisse from '../caisse-cloud.js?v=d765e26';
-import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=d765e26';
-import { render } from '../render.js?v=d765e26';
-import { cloudState, ui, ws } from '../state.js?v=d765e26';
-import { save, toast } from '../store.js?v=d765e26';
-import { searchCatalog } from '../views/caisse.js?v=d765e26';
-import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=d765e26';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=497e671';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=497e671';
+import { saveCatalogItem } from '../../core/catalog.js?v=497e671';
+import { parseEuros } from '../../core/money.js?v=497e671';
+import * as caisse from '../caisse-cloud.js?v=497e671';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=497e671';
+import { render } from '../render.js?v=497e671';
+import { cloudState, ui, ws } from '../state.js?v=497e671';
+import { save, toast } from '../store.js?v=497e671';
+import { searchCatalog } from '../views/caisse.js?v=497e671';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=497e671';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();

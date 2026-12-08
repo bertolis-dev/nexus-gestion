@@ -5,7 +5,7 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { computeTotals, isCommercial, isVatExempt } from '../invoices.js?v=d765e26';
+import { computeTotals, isCommercial, isVatExempt } from '../invoices.js?v=497e671';
 
 const pct = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const euros = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;

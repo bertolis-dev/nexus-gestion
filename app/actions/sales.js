@@ -2,21 +2,21 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=d765e26';
-import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=d765e26';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=d765e26';
-import { lookupSiren } from '../company-lookup.js?v=d765e26';
-import { render } from '../render.js?v=d765e26';
-import * as cloud from '../cloud.js?v=d765e26';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=d765e26';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=d765e26';
-import { explainEmailError } from '../email-errors.js?v=d765e26';
-import { download, save, toast, whenSaved } from '../store.js?v=d765e26';
-import { isUnconfirmed } from '../sync-ui.js?v=d765e26';
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=d765e26';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=d765e26';
-import { depositCandidates } from '../../core/deposit.js?v=d765e26';
-import { createZip } from '../../core/zip.js?v=d765e26';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=497e671';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=497e671';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=497e671';
+import { lookupSiren } from '../company-lookup.js?v=497e671';
+import { render } from '../render.js?v=497e671';
+import * as cloud from '../cloud.js?v=497e671';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=497e671';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=497e671';
+import { explainEmailError } from '../email-errors.js?v=497e671';
+import { download, save, toast, whenSaved } from '../store.js?v=497e671';
+import { isUnconfirmed } from '../sync-ui.js?v=497e671';
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=497e671';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=497e671';
+import { depositCandidates } from '../../core/deposit.js?v=497e671';
+import { createZip } from '../../core/zip.js?v=497e671';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la

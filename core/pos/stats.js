@@ -5,7 +5,7 @@
  * part). Jours au format AAAA-MM-JJ, à l'heure de Paris (parisDate).
  */
 
-import { divRound, sum } from '../money.js?v=d765e26';
+import { divRound, sum } from '../money.js?v=497e671';
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;

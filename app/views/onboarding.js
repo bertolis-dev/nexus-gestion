@@ -2,21 +2,21 @@
  * Écran « onboarding ».
  */
 
-import { firstFiscalYear } from '../../core/dates.js?v=d765e26';
-import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=d765e26';
-import { isValidSiren } from '../../core/invoices.js?v=d765e26';
-import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=d765e26';
-import { buildChart } from '../../core/pcg.js?v=d765e26';
-import { Workspace } from '../../core/workspace.js?v=d765e26';
-import * as cloud from '../cloud.js?v=d765e26';
-import { lookupSiren } from '../company-lookup.js?v=d765e26';
-import { companyFromOnboarding } from '../../core/company.js?v=d765e26';
-import { choiceGroup, field, html, opt, raw } from '../html.js?v=d765e26';
-import { render } from '../render.js?v=d765e26';
-import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=d765e26';
-import { save, toast } from '../store.js?v=d765e26';
-import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=d765e26';
-import { badge, brand } from '../ui/common.js?v=d765e26';
+import { firstFiscalYear } from '../../core/dates.js?v=497e671';
+import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=497e671';
+import { isValidSiren } from '../../core/invoices.js?v=497e671';
+import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=497e671';
+import { buildChart } from '../../core/pcg.js?v=497e671';
+import { Workspace } from '../../core/workspace.js?v=497e671';
+import * as cloud from '../cloud.js?v=497e671';
+import { lookupSiren } from '../company-lookup.js?v=497e671';
+import { companyFromOnboarding, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=497e671';
+import { choiceGroup, field, html, opt, raw } from '../html.js?v=497e671';
+import { render } from '../render.js?v=497e671';
+import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=497e671';
+import { save, toast } from '../store.js?v=497e671';
+import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=497e671';
+import { badge, brand } from '../ui/common.js?v=497e671';
 
 // ------------------------------------------------------------------ assistant d'installation (§3.1)
 
@@ -50,8 +50,11 @@ export function viewOnboarding() {
       ${field("Nom de l'entreprise", html`<input class="input" id="ob-name" data-ob="name" value="${data.name || ''}" />`, { id: 'ob-name' })}
       ${field(
         'Forme juridique',
+        // Pas de choix par défaut : une liste qui affiche « EI » sans que la valeur soit enregistrée faisait
+        // échouer la dernière étape (« forme juridique manquante ») alors que l'utilisateur croyait l'avoir choisie.
         html`<select class="input" id="ob-form" data-ob="legalForm">
-          ${['EI', 'EURL', 'SARL', 'SAS', 'SASU'].map((f) => opt(f, f === 'EI' ? 'Entreprise individuelle (EI, micro)' : f, data.legalForm === f))}
+          <option value="" disabled ${SUPPORTED_LEGAL_FORMS.includes(data.legalForm) ? '' : raw('selected')}>Choisissez la forme juridique…</option>
+          ${SUPPORTED_LEGAL_FORMS.map((f) => opt(f, f === 'EI' ? 'Entreprise individuelle (EI, micro)' : f, data.legalForm === f))}
         </select>`,
         { id: 'ob-form' },
       )}
@@ -356,10 +359,16 @@ export async function onboardingAction(action) {
   }
   if (action === 'ob-next') {
     ob.error = '';
+    // Valeurs affichées reprises telles quelles (remplissage automatique du navigateur sans événement de saisie).
+    for (const el of document.querySelectorAll('#login-root [data-ob]')) {
+      if (el.type === 'radio' ? el.checked : el.value !== '') ob.data[el.dataset.ob] = el.value;
+    }
     if (ob.step === 1) {
       const siren = (ob.data.siren || '').replace(/\s/g, '');
       if (!isValidSiren(siren)) ob.error = 'Le SIREN est obligatoire (9 chiffres) : il figure sur toutes vos factures.';
       else if (!ob.data.name?.trim() || !ob.data.address?.trim()) ob.error = "Le nom et l'adresse de l'entreprise sont obligatoires.";
+      else if (!SUPPORTED_LEGAL_FORMS.includes(ob.data.legalForm))
+        ob.error = 'Choisissez la forme juridique de l’entreprise dans la liste (EI, EURL, SARL, SAS ou SASU).';
       if (ob.error) return render();
     }
     if (ob.step === 2) {

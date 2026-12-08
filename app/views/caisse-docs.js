@@ -3,13 +3,13 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=d765e26';
-import { returnedByLine } from '../../core/pos/sale.js?v=d765e26';
-import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=d765e26';
-import { field, html, opt, raw } from '../html.js?v=d765e26';
-import { eur, ui, ws } from '../state.js?v=d765e26';
-import { badge, icon, viewHeader } from '../ui/common.js?v=d765e26';
-import { isPosManager, posRegister } from '../caisse-state.js?v=d765e26';
+import { issuerName } from '../../core/invoices.js?v=497e671';
+import { returnedByLine } from '../../core/pos/sale.js?v=497e671';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=497e671';
+import { field, html, opt, raw } from '../html.js?v=497e671';
+import { eur, ui, ws } from '../state.js?v=497e671';
+import { badge, icon, viewHeader } from '../ui/common.js?v=497e671';
+import { isPosManager, posRegister } from '../caisse-state.js?v=497e671';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

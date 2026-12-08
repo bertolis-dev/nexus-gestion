@@ -2,19 +2,19 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=d765e26';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=d765e26';
-import { Workspace } from '../core/workspace.js?v=d765e26';
-import * as cloud from './cloud.js?v=d765e26';
-import { html } from './html.js?v=d765e26';
-import { render } from './render.js?v=d765e26';
-import { cloudState, newId, setWs, ui, ws } from './state.js?v=d765e26';
-import { save, toast } from './store.js?v=d765e26';
-import { loadPos, refundStart } from './caisse-cloud.js?v=d765e26';
-import { posState } from './caisse-state.js?v=d765e26';
-import { resumeCardAttempt } from './actions/caisse.js?v=d765e26';
-import { loadVentesCapabilities } from './ventes-server.js?v=d765e26';
-import { startTour } from './ui/tour.js?v=d765e26';
+import { pickStructure } from '../core/company.js?v=497e671';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=497e671';
+import { Workspace } from '../core/workspace.js?v=497e671';
+import * as cloud from './cloud.js?v=497e671';
+import { html } from './html.js?v=497e671';
+import { render } from './render.js?v=497e671';
+import { cloudState, newId, setWs, ui, ws } from './state.js?v=497e671';
+import { save, toast } from './store.js?v=497e671';
+import { loadPos, refundStart } from './caisse-cloud.js?v=497e671';
+import { posState } from './caisse-state.js?v=497e671';
+import { resumeCardAttempt } from './actions/caisse.js?v=497e671';
+import { loadVentesCapabilities } from './ventes-server.js?v=497e671';
+import { startTour } from './ui/tour.js?v=497e671';
 
 // ------------------------------------------------------------------ synchronisation
 

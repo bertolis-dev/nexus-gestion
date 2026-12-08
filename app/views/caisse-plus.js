@@ -4,13 +4,13 @@
  * dialogue d'association d'un client. Actions dans actions/caisse-plus.js.
  */
 
-import { cartTotals } from '../../core/pos/cart.js?v=d765e26';
-import { PAY_LABELS, PAY_METHODS, amountDue, paidAmount } from '../../core/pos/payments.js?v=d765e26';
-import { loyaltyRule, maxRewards } from '../../core/pos/loyalty.js?v=d765e26';
-import { field, html, raw } from '../html.js?v=d765e26';
-import { eur, ws } from '../state.js?v=d765e26';
-import { posRegister, posState } from '../caisse-state.js?v=d765e26';
-import { grossTotal } from '../actions/caisse-plus.js?v=d765e26';
+import { cartTotals } from '../../core/pos/cart.js?v=497e671';
+import { PAY_LABELS, PAY_METHODS, amountDue, paidAmount } from '../../core/pos/payments.js?v=497e671';
+import { loyaltyRule, maxRewards } from '../../core/pos/loyalty.js?v=497e671';
+import { field, html, raw } from '../html.js?v=497e671';
+import { eur, ws } from '../state.js?v=497e671';
+import { posRegister, posState } from '../caisse-state.js?v=497e671';
+import { grossTotal } from '../actions/caisse-plus.js?v=497e671';
 
 const fmtInput = (c) => (c / 100).toFixed(2).replace('.', ',');
 const HINTS = {

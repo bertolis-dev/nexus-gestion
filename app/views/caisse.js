@@ -5,16 +5,16 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=d765e26';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=d765e26';
-import { field, html, raw } from '../html.js?v=d765e26';
-import { cloudState, eur, ui, ws } from '../state.js?v=d765e26';
-import { badge, icon } from '../ui/common.js?v=d765e26';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=d765e26';
-import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=d765e26';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=d765e26';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=d765e26';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=d765e26';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=497e671';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=497e671';
+import { field, html, raw } from '../html.js?v=497e671';
+import { cloudState, eur, ui, ws } from '../state.js?v=497e671';
+import { badge, icon } from '../ui/common.js?v=497e671';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=497e671';
+import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=497e671';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=497e671';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=497e671';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=497e671';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

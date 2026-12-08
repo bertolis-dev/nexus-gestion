@@ -3,19 +3,19 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=d765e26';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=d765e26';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=d765e26';
-import { field, html, opt, raw } from '../html.js?v=d765e26';
-import { ICONS } from '../icons.js?v=d765e26';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=d765e26';
-import { save, toast } from '../store.js?v=d765e26';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=d765e26';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=d765e26';
-import { viewInvoiceForm } from './invoice-form.js?v=d765e26';
-import { viewInvoice } from './sales-doc.js?v=d765e26';
-import { depositCard } from './deposit.js?v=d765e26';
-import { viewTime } from './pilotage.js?v=d765e26';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=497e671';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=497e671';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=497e671';
+import { field, html, opt, raw } from '../html.js?v=497e671';
+import { ICONS } from '../icons.js?v=497e671';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=497e671';
+import { save, toast } from '../store.js?v=497e671';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=497e671';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=497e671';
+import { viewInvoiceForm } from './invoice-form.js?v=497e671';
+import { viewInvoice } from './sales-doc.js?v=497e671';
+import { depositCard } from './deposit.js?v=497e671';
+import { viewTime } from './pilotage.js?v=497e671';
 
 export { viewInvoice };
 

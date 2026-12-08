@@ -5,16 +5,16 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=d765e26';
-import { addDays } from '../dates.js?v=d765e26';
-import { stockLevels } from '../stock.js?v=d765e26';
-import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=d765e26';
-import { computeTotals } from '../invoices.js?v=d765e26';
-import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=d765e26';
-import { cartTotals } from '../pos/cart.js?v=d765e26';
-import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=d765e26';
-import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=d765e26';
-import { posStats } from '../pos/stats.js?v=d765e26';
+import { divRound, sum, vatFromHt } from '../money.js?v=497e671';
+import { addDays } from '../dates.js?v=497e671';
+import { stockLevels } from '../stock.js?v=497e671';
+import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=497e671';
+import { computeTotals } from '../invoices.js?v=497e671';
+import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=497e671';
+import { cartTotals } from '../pos/cart.js?v=497e671';
+import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=497e671';
+import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=497e671';
+import { posStats } from '../pos/stats.js?v=497e671';
 
 export const emptyPos = () => ({ sessions: [], sales: [], returns: [], payouts: [], counters: {} });
 
