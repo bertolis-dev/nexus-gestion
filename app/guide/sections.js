@@ -4,8 +4,8 @@
  * (micro-entrepreneur ou société, TVA ou franchise, mode avancé).
  */
 
-import { ECRANS, p, liste } from './screens.js?v=9e679df';
-import { THEMES } from './themes.js?v=9e679df';
+import { ECRANS, p, liste } from './screens.js?v=f4cf54a';
+import { THEMES } from './themes.js?v=f4cf54a';
 
 const dl = (paires) => `<dl class="guide-defs">${paires.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
 
@@ -28,7 +28,7 @@ const PREMIERS_PAS = [
     intro:
       `<p class="guide-resume">Quelques éléments toujours présents. Une fois repérés, vous savez utiliser tout le reste.</p>` +
       dl([
-        ['Le menu à gauche', 'Il liste vos écrans. Sur téléphone, il s’ouvre avec le bouton ☰ en haut à gauche.'],
+        ['Le menu à gauche', 'Il liste vos écrans. Sur téléphone, les écrans courants sont dans la barre du bas, et le bouton « Menu » ouvre tous les autres.'],
         ['La barre de recherche (Ctrl+K)', 'Tapez un numéro de facture, un client ou un fournisseur pour l’ouvrir directement.'],
         ['Le bouton « ? »', 'Il ouvre ce guide à la page de l’écran que vous regardez.'],
         ['Les deux flèches', 'Le bouton Mettre à jour recharge vos données et la dernière version de l’application.'],

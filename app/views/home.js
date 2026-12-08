@@ -2,14 +2,14 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=9e679df';
-import { ICONS } from '../icons.js?v=9e679df';
-import { isMicro } from '../render.js?v=9e679df';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=9e679df';
-import { allocationCard } from './closing.js?v=9e679df';
-import { franchiseBanner } from './micro.js?v=9e679df';
-import { forecastCard } from './forecast.js?v=9e679df';
-import { activityCard } from './stats.js?v=9e679df';
+import { html, raw } from '../html.js?v=f4cf54a';
+import { ICONS } from '../icons.js?v=f4cf54a';
+import { isMicro } from '../render.js?v=f4cf54a';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=f4cf54a';
+import { allocationCard } from './closing.js?v=f4cf54a';
+import { franchiseBanner } from './micro.js?v=f4cf54a';
+import { forecastCard } from './forecast.js?v=f4cf54a';
+import { activityCard } from './stats.js?v=f4cf54a';
 
 // ------------------------------------------------------------------ accueil
 
@@ -31,6 +31,7 @@ export function viewHome() {
       </div>
       <div class="dashboard-hero-actions">
         <a class="btn btn-gold btn-sm" href="#/ventes/nouvelle">Créer une facture</a
+        ><a class="btn btn-ghost-light btn-sm" href="#/ventes/nouveau-devis">Créer un devis</a
         ><a class="btn btn-ghost-light btn-sm" href="#/depenses">Ajouter une dépense</a>
       </div>
     </div>

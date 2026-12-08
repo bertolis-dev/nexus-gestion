@@ -2,9 +2,9 @@
  * Écran « auth ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=9e679df';
-import { ui } from '../state.js?v=9e679df';
-import { brand, icon } from '../ui/common.js?v=9e679df';
+import { field, html, opt, raw } from '../html.js?v=f4cf54a';
+import { ui } from '../state.js?v=f4cf54a';
+import { brand, icon } from '../ui/common.js?v=f4cf54a';
 
 // ------------------------------------------------------------------ connexion (même carte que Nexus RH)
 

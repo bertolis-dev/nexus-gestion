@@ -6,8 +6,8 @@
  * réactiver dans Paramètres › Alertes par e-mail.
  */
 
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=9e679df';
-import { html } from './html.js?v=9e679df';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=f4cf54a';
+import { html } from './html.js?v=f4cf54a';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);

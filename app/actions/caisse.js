@@ -4,19 +4,19 @@
  * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=9e679df';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=9e679df';
-import { saveCatalogItem } from '../../core/catalog.js?v=9e679df';
-import { parseEuros } from '../../core/money.js?v=9e679df';
-import * as caisse from '../caisse-cloud.js?v=9e679df';
-import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=9e679df';
-import { render } from '../render.js?v=9e679df';
-import { cloudState, ui, ws } from '../state.js?v=9e679df';
-import { save, toast } from '../store.js?v=9e679df';
-import { searchCatalog } from '../views/caisse.js?v=9e679df';
-import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=9e679df';
-import { keepSnapshot } from '../caisse-snapshot.js?v=9e679df';
-import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=9e679df';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=f4cf54a';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=f4cf54a';
+import { saveCatalogItem } from '../../core/catalog.js?v=f4cf54a';
+import { parseEuros } from '../../core/money.js?v=f4cf54a';
+import * as caisse from '../caisse-cloud.js?v=f4cf54a';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=f4cf54a';
+import { render } from '../render.js?v=f4cf54a';
+import { cloudState, ui, ws } from '../state.js?v=f4cf54a';
+import { save, toast } from '../store.js?v=f4cf54a';
+import { searchCatalog } from '../views/caisse.js?v=f4cf54a';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=f4cf54a';
+import { keepSnapshot } from '../caisse-snapshot.js?v=f4cf54a';
+import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=f4cf54a';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();

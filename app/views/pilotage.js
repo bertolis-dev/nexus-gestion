@@ -3,16 +3,16 @@
  * écrans : temps passé (Factures), trajets (Dépenses), stock (Paramètres › Catalogue), espace client (fiche client).
  */
 
-import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=9e679df';
-import { BUDGET_LINES, budgetReport } from '../../core/budget.js?v=9e679df';
-import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=9e679df';
-import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=9e679df';
-import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=9e679df';
-import { field, html, opt, raw } from '../html.js?v=9e679df';
-import { isMicro } from '../render.js?v=9e679df';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=9e679df';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=9e679df';
-import { isOwner, prefs } from '../actions/pilotage.js?v=9e679df';
+import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=f4cf54a';
+import { BUDGET_LINES, budgetReport } from '../../core/budget.js?v=f4cf54a';
+import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=f4cf54a';
+import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=f4cf54a';
+import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=f4cf54a';
+import { field, html, opt, raw } from '../html.js?v=f4cf54a';
+import { isMicro } from '../render.js?v=f4cf54a';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=f4cf54a';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=f4cf54a';
+import { isOwner, prefs } from '../actions/pilotage.js?v=f4cf54a';
 
 /** Préférence de saisie : réglage de l'entreprise, sinon celle gardée sur cet appareil (collaborateur). */
 const pref = (k) => ws.company[k] ?? prefs()[k];

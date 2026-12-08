@@ -3,14 +3,14 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=9e679df';
-import { returnedByLine } from '../../core/pos/sale.js?v=9e679df';
-import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=9e679df';
-import { field, html, opt, raw } from '../html.js?v=9e679df';
-import { eur, ui, ws } from '../state.js?v=9e679df';
-import { badge, icon, viewHeader } from '../ui/common.js?v=9e679df';
-import { isPosManager, posRegister } from '../caisse-state.js?v=9e679df';
-import { waitingSales } from '../caisse-offline.js?v=9e679df';
+import { issuerName } from '../../core/invoices.js?v=f4cf54a';
+import { returnedByLine } from '../../core/pos/sale.js?v=f4cf54a';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=f4cf54a';
+import { field, html, opt, raw } from '../html.js?v=f4cf54a';
+import { eur, ui, ws } from '../state.js?v=f4cf54a';
+import { badge, icon, viewHeader } from '../ui/common.js?v=f4cf54a';
+import { isPosManager, posRegister } from '../caisse-state.js?v=f4cf54a';
+import { waitingSales } from '../caisse-offline.js?v=f4cf54a';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

@@ -2,13 +2,13 @@
  * Actions de l'écran « Clients ».
  */
 
-import { importClientsCsv } from '../../core/clients.js?v=9e679df';
-import { decodeStatement } from '../../core/bank-import.js?v=9e679df';
-import { isValidSiren } from '../../core/invoices.js?v=9e679df';
-import { lookupSiren } from '../company-lookup.js?v=9e679df';
-import { render } from '../render.js?v=9e679df';
-import { ui, ws } from '../state.js?v=9e679df';
-import { save, toast } from '../store.js?v=9e679df';
+import { importClientsCsv } from '../../core/clients.js?v=f4cf54a';
+import { decodeStatement } from '../../core/bank-import.js?v=f4cf54a';
+import { isValidSiren } from '../../core/invoices.js?v=f4cf54a';
+import { lookupSiren } from '../company-lookup.js?v=f4cf54a';
+import { render } from '../render.js?v=f4cf54a';
+import { ui, ws } from '../state.js?v=f4cf54a';
+import { save, toast } from '../store.js?v=f4cf54a';
 
 /** Enregistrement de la fiche (création ou modification). */
 export function clientSubmit(f) {

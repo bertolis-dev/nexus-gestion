@@ -4,8 +4,8 @@
  * Méthode installée sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { noteRef, payrollRef, ticketsRef } from '../nexusrh-import.js?v=9e679df';
-import { payrollEntry } from '../payroll.js?v=9e679df';
+import { noteRef, payrollRef, ticketsRef } from '../nexusrh-import.js?v=f4cf54a';
+import { payrollEntry } from '../payroll.js?v=f4cf54a';
 
 export const nexusRhMethods = {
   /**

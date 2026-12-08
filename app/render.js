@@ -2,29 +2,29 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { autoBackup } from './backup-folder.js?v=9e679df';
-import { html, raw } from './html.js?v=9e679df';
-import { ICONS } from './icons.js?v=9e679df';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=9e679df';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=9e679df';
-import { getTheme } from './store.js?v=9e679df';
-import { syncStatusHtml } from './sync-ui.js?v=9e679df';
-import { LOGO, badge, brand } from './ui/common.js?v=9e679df';
-import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=9e679df';
-import { viewBank } from './views/bank.js?v=9e679df';
-import { viewClosing } from './views/closing.js?v=9e679df';
-import { viewCompta } from './views/compta.js?v=9e679df';
-import { viewExpenses } from './views/expenses.js?v=9e679df';
-import { viewHome } from './views/home.js?v=9e679df';
-import { viewUrssaf } from './views/micro.js?v=9e679df';
-import { viewOnboarding } from './views/onboarding.js?v=9e679df';
-import { runRecurring, viewSales } from './views/sales.js?v=9e679df';
-import { viewSettings } from './views/settings.js?v=9e679df';
-import { viewClients } from './views/clients.js?v=9e679df';
-import { viewPilotage } from './views/pilotage.js?v=9e679df';
-import { viewCaisse } from './views/caisse.js?v=9e679df';
-import { focusScan } from './actions/caisse.js?v=9e679df';
-import { viewVat } from './views/vat.js?v=9e679df';
+import { autoBackup } from './backup-folder.js?v=f4cf54a';
+import { html, raw } from './html.js?v=f4cf54a';
+import { ICONS } from './icons.js?v=f4cf54a';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=f4cf54a';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=f4cf54a';
+import { getTheme } from './store.js?v=f4cf54a';
+import { syncStatusHtml } from './sync-ui.js?v=f4cf54a';
+import { LOGO, badge, brand } from './ui/common.js?v=f4cf54a';
+import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=f4cf54a';
+import { viewBank } from './views/bank.js?v=f4cf54a';
+import { viewClosing } from './views/closing.js?v=f4cf54a';
+import { viewCompta } from './views/compta.js?v=f4cf54a';
+import { viewExpenses } from './views/expenses.js?v=f4cf54a';
+import { viewHome } from './views/home.js?v=f4cf54a';
+import { viewUrssaf } from './views/micro.js?v=f4cf54a';
+import { viewOnboarding } from './views/onboarding.js?v=f4cf54a';
+import { runRecurring, viewSales } from './views/sales.js?v=f4cf54a';
+import { viewSettings } from './views/settings.js?v=f4cf54a';
+import { viewClients } from './views/clients.js?v=f4cf54a';
+import { viewPilotage } from './views/pilotage.js?v=f4cf54a';
+import { viewCaisse } from './views/caisse.js?v=f4cf54a';
+import { focusScan } from './actions/caisse.js?v=f4cf54a';
+import { viewVat } from './views/vat.js?v=f4cf54a';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -109,6 +109,8 @@ export function navItems() {
   const items = [
     { key: 'accueil', label: 'Accueil', icon: 'home' },
     { key: 'ventes', label: 'Factures', icon: 'receipt' },
+    // Devis : entrée à part dans le menu (même écran que les factures, onglet « Devis »).
+    { key: 'devis', label: 'Devis', icon: 'document', href: '#/ventes/devis' },
     // Module Caisse (ventes au comptoir), activé dans Paramètres › Caisse.
     ...(ws.company.posEnabled ? [{ key: 'caisse', label: 'Caisse', icon: 'coin' }] : []),
     { key: 'clients', label: 'Clients', icon: 'people' },
@@ -124,6 +126,39 @@ export function navItems() {
   // Mode standard : la clôture reste accessible, en langage courant.
   else if (!isMicro()) items.push({ key: 'cloture', label: 'Préparer ma clôture', icon: 'lock' });
   return items;
+}
+
+/**
+ * Téléphone : barre du bas avec les écrans de tous les jours (accueil, factures, caisse ou clients, dépenses)
+ * et « Menu », qui ouvre le menu complet en feuille. Les raccourcis suivent le menu (module Caisse activé ou non).
+ */
+function mobileTabbar(name, arg) {
+  const items = navItems().filter((i) => i.key);
+  const pick = ['accueil', 'ventes', ws.company.posEnabled ? 'caisse' : 'clients', 'depenses'].map((k) => items.find((i) => i.key === k)).filter(Boolean);
+  const short = { accueil: 'Accueil', ventes: 'Factures', caisse: 'Caisse', clients: 'Clients', depenses: 'Dépenses' };
+  return html`${pick.map(
+      (i) =>
+        html`<button
+          type="button"
+          class="mobile-tab ${navActive(i, name, arg) ? 'active' : ''}"
+          data-href="${i.href || `#/${i.key}`}"
+          aria-label="${i.label}"
+          ${navActive(i, name, arg) ? raw('aria-current="page"') : ''}
+        >
+          <span class="mobile-tab-icone">${raw(ICONS[i.icon])}</span><span class="mobile-tab-libelle">${short[i.key]}</span>
+        </button>`,
+    )}<button type="button" class="mobile-tab" data-action="toggle-nav" aria-label="Menu complet" aria-expanded="false">
+      <span class="mobile-tab-icone">${raw(ICONS.menu)}</span><span class="mobile-tab-libelle">Menu</span>
+    </button>`;
+}
+
+/** Entrée du menu en cours : « Devis » et « Factures » partagent l'écran des ventes (onglet Devis ou non). */
+function navActive(item, name, arg) {
+  if (name !== 'ventes') return name === item.key;
+  // Le menu est dessiné avant l'écran : l'onglet demandé dans l'adresse (#/ventes/devis) prime.
+  const tab = ['factures', 'devis', 'commandes'].includes(arg) ? arg : ui.salesTab;
+  if (item.key === 'devis') return tab === 'devis';
+  return item.key === 'ventes' && tab !== 'devis';
 }
 
 export function initials(name) {
@@ -152,6 +187,7 @@ export function renderApp() {
       </aside>
       <div id="main-column">
         <header id="topbar">
+          <button type="button" class="topbar-brand" data-href="#/accueil" aria-label="Accueil Nexus Gestion">${LOGO}</button>
           <button type="button" id="btn-mobile-nav-toggle" class="mobile-nav-toggle" data-action="toggle-nav" aria-label="Menu" aria-expanded="false">
             ${raw(ICONS.menu)}
           </button>
@@ -197,17 +233,24 @@ export function renderApp() {
           </div>
         </header>
         <main id="view-root"></main>
-      </div>`.s;
+      </div>
+      <!-- Téléphone uniquement (gestion.css, 860 px) : barre de navigation du bas, comme Nexus RH. -->
+      <nav id="mobile-tabbar" class="mobile-tabbar" aria-label="Navigation principale"></nav>`.s;
     shell.dataset.ready = '1';
   }
   $('sidebar-nav').innerHTML = html`${navItems().map((item) =>
     item.section
       ? html`<div class="nav-section-label">${item.section}</div>`
-      : html`<button class="nav-item ${name === item.key ? 'active' : ''}" data-href="#/${item.key}" ${name === item.key ? raw('aria-current="page"') : ''}>
+      : html`<button
+          class="nav-item ${navActive(item, name, arg) ? 'active' : ''}"
+          data-href="${item.href || `#/${item.key}`}"
+          ${navActive(item, name, arg) ? raw('aria-current="page"') : ''}
+        >
           <span class="nav-icon">${raw(ICONS[item.icon])}</span><span class="nav-label">${item.label}</span>
         </button>`,
   )}`.s;
   $('sidebar-nav').classList.remove('open');
+  $('mobile-tabbar').innerHTML = mobileTabbar(name, arg).s;
   $('sidebar-nav-pinned').innerHTML = syncStatusHtml().s;
   $('btn-user-menu').textContent = initials(ws.company.name);
   $('user-menu-panel').innerHTML = html` <div class="user-menu-header">

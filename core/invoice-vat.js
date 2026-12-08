@@ -3,8 +3,8 @@
  * exigible à la facturation et à l'encaissement. Réexporté par core/invoices.js.
  */
 
-import { divRound, sum } from './money.js?v=9e679df';
-import { lineHt } from './invoices.js?v=9e679df';
+import { divRound, sum } from './money.js?v=f4cf54a';
+import { lineHt } from './invoices.js?v=f4cf54a';
 
 /**
  * TVA d'une facture répartie par nature d'opération et par taux : { biens: [...], services: [...] },

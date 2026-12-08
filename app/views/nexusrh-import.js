@@ -3,14 +3,14 @@
  * n'est enregistré avant le clic sur « Importer ». Contrôles et règles : core/nexusrh-import.js.
  */
 
-import { previewNexusRhImport } from '../../core/nexusrh-import.js?v=9e679df';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=9e679df';
-import * as cloud from '../cloud.js?v=9e679df';
-import { html } from '../html.js?v=9e679df';
-import { render } from '../render.js?v=9e679df';
-import { cloudState, eur, frDate, ui, ws } from '../state.js?v=9e679df';
-import { save, toast, whenSaved } from '../store.js?v=9e679df';
-import { badge, icon } from '../ui/common.js?v=9e679df';
+import { previewNexusRhImport } from '../../core/nexusrh-import.js?v=f4cf54a';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=f4cf54a';
+import * as cloud from '../cloud.js?v=f4cf54a';
+import { html } from '../html.js?v=f4cf54a';
+import { render } from '../render.js?v=f4cf54a';
+import { cloudState, eur, frDate, ui, ws } from '../state.js?v=f4cf54a';
+import { save, toast, whenSaved } from '../store.js?v=f4cf54a';
+import { badge, icon } from '../ui/common.js?v=f4cf54a';
 
 const STATUS = { new: ['À importer', 'info'], already: ['Déjà importée', 'muted'], error: ['À corriger', 'warning'], skip: ['Non importée', 'warning'] };
 const TICKETS_STATUS = { ...STATUS, already: ['Déjà importés', 'muted'], skip: ['Non importés', 'warning'] };

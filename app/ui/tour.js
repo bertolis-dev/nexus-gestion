@@ -4,7 +4,7 @@
  * Lancée seule à la première ouverture d'un compte sur cet appareil, relancée depuis le guide.
  */
 
-import { html } from '../html.js?v=9e679df';
+import { html } from '../html.js?v=f4cf54a';
 
 const VUE_PREFIX = 'nexus_gestion_visite_vue_';
 
@@ -15,9 +15,10 @@ const ETAPES = [
     texte: 'Une visite de moins d’une minute pour repérer l’essentiel. Vous pouvez la quitter à tout moment, et la relancer depuis le guide.',
   },
   {
-    cibles: ['#sidebar-nav', '#btn-mobile-nav-toggle'],
+    cibles: ['#sidebar-nav', '#mobile-tabbar'],
     titre: 'Le menu',
-    texte: 'Vos écrans sont ici : factures, clients, dépenses, banque, déclarations et clôture. Sur téléphone, ouvrez-le avec le bouton ☰.',
+    texte:
+      'Vos écrans sont ici : factures, clients, dépenses, banque, déclarations et clôture. Sur téléphone, les écrans courants sont dans la barre du bas, et tous les autres derrière son bouton « Menu ».',
     placement: 'right',
   },
   {

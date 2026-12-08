@@ -3,19 +3,19 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=9e679df';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=9e679df';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=9e679df';
-import { field, html, opt, raw } from '../html.js?v=9e679df';
-import { ICONS } from '../icons.js?v=9e679df';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=9e679df';
-import { save, toast } from '../store.js?v=9e679df';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=9e679df';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=9e679df';
-import { viewInvoiceForm } from './invoice-form.js?v=9e679df';
-import { viewInvoice } from './sales-doc.js?v=9e679df';
-import { depositCard } from './deposit.js?v=9e679df';
-import { viewTime } from './pilotage.js?v=9e679df';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=f4cf54a';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=f4cf54a';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=f4cf54a';
+import { field, html, opt, raw } from '../html.js?v=f4cf54a';
+import { ICONS } from '../icons.js?v=f4cf54a';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=f4cf54a';
+import { save, toast } from '../store.js?v=f4cf54a';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=f4cf54a';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=f4cf54a';
+import { viewInvoiceForm } from './invoice-form.js?v=f4cf54a';
+import { viewInvoice } from './sales-doc.js?v=f4cf54a';
+import { depositCard } from './deposit.js?v=f4cf54a';
+import { viewTime } from './pilotage.js?v=f4cf54a';
 
 export { viewInvoice };
 
@@ -89,6 +89,11 @@ export function viewSales(arg) {
   if (['order', 'delivery'].includes(NEW_DOC_ROUTES[arg]) && !serverReady('orders'))
     return html`<button class="btn-link" data-href="#/ventes">← Retour aux factures</button>${viewHeader('Bons de commande et de livraison')}
       <div class="notice-gold server-update" role="status">${SERVER_UPDATE.orders}</div>`;
+  // #/ventes/devis (menu « Devis »), #/ventes/factures, #/ventes/commandes : onglet ouvert directement.
+  if (['factures', 'devis', 'commandes'].includes(arg)) {
+    ui.salesTab = arg;
+    arg = null;
+  }
   if (NEW_DOC_ROUTES[arg] || (arg && arg.startsWith('modifier-'))) return viewInvoiceForm(arg);
   if (arg) return viewInvoice(arg);
   if (ui.salesTab === 'recurrentes') return viewRecurring();
@@ -108,8 +113,14 @@ export function viewSales(arg) {
       .filter(Boolean),
   );
   const ordersOk = serverReady('orders');
-  const actions = html`<a class="btn btn-primary" href="#/ventes/nouvelle">Créer une facture</a
-    ><a class="btn btn-secondary" href="#/ventes/nouveau-devis">Créer un devis</a
+  // Bouton principal selon l'onglet : sur « Devis », créer un devis passe en premier.
+  const actions = html`${
+      quotesTab
+        ? html`<a class="btn btn-primary" href="#/ventes/nouveau-devis">Créer un devis</a
+          ><a class="btn btn-secondary" href="#/ventes/nouvelle">Créer une facture</a`
+        : html`<a class="btn btn-primary" href="#/ventes/nouvelle">Créer une facture</a
+          ><a class="btn btn-secondary" href="#/ventes/nouveau-devis">Créer un devis</a`
+    }
     ><a class="btn btn-secondary" href="#/ventes/nouvel-acompte">Facture d'acompte</a
     >${ws.book.invoices.some((i) => i.status === 'issued') ? html`<button class="btn btn-secondary" data-action="export-invoices-csv">Exporter (Excel)</button>` : ''}`;
   const statusOf = (i) => {

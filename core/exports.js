@@ -5,10 +5,10 @@
  * du navigateur (feuille de style d'impression de l'application).
  */
 
-import { trialBalance, generalLedger, journalReport } from './reports.js?v=9e679df';
-import { JOURNALS } from './ledger.js?v=9e679df';
-import { formatDecimalComma } from './money.js?v=9e679df';
-import { isCommercial } from './invoices.js?v=9e679df';
+import { trialBalance, generalLedger, journalReport } from './reports.js?v=f4cf54a';
+import { JOURNALS } from './ledger.js?v=f4cf54a';
+import { formatDecimalComma } from './money.js?v=f4cf54a';
+import { isCommercial } from './invoices.js?v=f4cf54a';
 
 /**
  * Cellule CSV. Un texte commençant par =, +, -, @, une tabulation ou un retour chariot serait
