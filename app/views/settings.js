@@ -2,23 +2,24 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=497e671';
-import { isMicro } from '../render.js?v=497e671';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=497e671';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=497e671';
-import { catalogCategories } from '../../core/catalog.js?v=497e671';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=497e671';
-import { ICONS } from '../icons.js?v=497e671';
-import { badge, viewHeader } from '../ui/common.js?v=497e671';
-import * as cloud from '../cloud.js?v=497e671';
-import { render } from '../render.js?v=497e671';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=497e671';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=497e671';
-import { normalizeIban } from '../../core/epc.js?v=497e671';
-import { stockPanel } from './pilotage.js?v=497e671';
-import { caisseSettingsTab } from './caisse-settings.js?v=497e671';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=497e671';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=497e671';
+import { field, html, opt, raw } from '../html.js?v=9e679df';
+import { isMicro } from '../render.js?v=9e679df';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=9e679df';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=9e679df';
+import { catalogCategories } from '../../core/catalog.js?v=9e679df';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=9e679df';
+import { ICONS } from '../icons.js?v=9e679df';
+import { badge, viewHeader } from '../ui/common.js?v=9e679df';
+import * as cloud from '../cloud.js?v=9e679df';
+import { render } from '../render.js?v=9e679df';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=9e679df';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=9e679df';
+import { normalizeIban } from '../../core/epc.js?v=9e679df';
+import { stockPanel } from './pilotage.js?v=9e679df';
+import { caisseSettingsTab } from './caisse-settings.js?v=9e679df';
+import { alertsSettingsTab } from './alerts-settings.js?v=9e679df';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=9e679df';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=9e679df';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -323,6 +324,7 @@ const SETTINGS_TABS = [
     visible: () => true,
     render: () => html`${emailCard()}${reminderTemplatesCard()}`,
   },
+  { key: 'alertes', label: 'Alertes par e-mail', group: 'facturation', icon: 'warningTriangle', visible: () => true, render: alertsSettingsTab },
   { key: 'catalogue', label: 'Prestations et articles', group: 'facturation', icon: 'package', visible: () => true, render: catalogTab },
   { key: 'caisse', label: 'Caisse', group: 'facturation', icon: 'coin', visible: () => true, render: caisseSettingsTab },
   { key: 'banque', label: 'Catégories bancaires', group: 'facturation', icon: 'card', visible: () => true, render: bankTab },

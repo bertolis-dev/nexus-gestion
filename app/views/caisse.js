@@ -5,16 +5,18 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=497e671';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=497e671';
-import { field, html, raw } from '../html.js?v=497e671';
-import { cloudState, eur, ui, ws } from '../state.js?v=497e671';
-import { badge, icon } from '../ui/common.js?v=497e671';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=497e671';
-import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=497e671';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=497e671';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=497e671';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=497e671';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=9e679df';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=9e679df';
+import { field, html, raw } from '../html.js?v=9e679df';
+import { cloudState, eur, ui, ws } from '../state.js?v=9e679df';
+import { badge, icon } from '../ui/common.js?v=9e679df';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=9e679df';
+import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=9e679df';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=9e679df';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=9e679df';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=9e679df';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=9e679df';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=9e679df';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -32,6 +34,8 @@ function caisseBody(arg) {
   if (arg === 'stats') return viewStats();
   if (arg === 'inventaire') return viewInventory();
   if (arg === 'etiquettes') return viewLabels();
+  if (arg === 'attente') return viewPending();
+  if (arg?.startsWith('attente-')) return viewPendingTicket(arg.slice(8));
   if (arg?.startsWith('ticket-')) return viewTicket(arg.slice(7));
   const st = posState();
   const reg = posRegister();
@@ -86,6 +90,7 @@ function posBar(reg, sub) {
       }
       <a class="pos-bar-btn pos-bar-quit" href="#/accueil">${icon('exitDoor', 14)} Quitter la caisse</a>
     </nav>
+    ${offlineBar()}
   </header>`;
 }
 
@@ -262,6 +267,9 @@ function cartPanel(reg) {
   const manager = isPosManager();
   const parked = parkedCarts();
   const count = lines.reduce((n, l) => n + l.qty, 0);
+  // Hors connexion : pas de carte (le terminal exige le réseau) ; sans la migration 0040, aucun encaissement.
+  const off = isOffline();
+  const blocked = off && !offlineReady();
   return html`<div class="pos-cart">
     <div class="pos-paper">
       <div class="pos-cart-head">
@@ -357,18 +365,29 @@ function cartPanel(reg) {
           type="button"
           class="btn btn-primary pos-big pos-pay-card"
           data-action="pos-card"
-          ${!lines.length || locked || !reg.readerId ? raw('disabled') : ''}
+          ${!lines.length || locked || !reg.readerId || off ? raw('disabled') : ''}
         >
           ${icon('card', 20)} Carte
         </button>
-        <button type="button" class="btn pos-big pos-pay-cash" data-action="pos-cash" ${!lines.length || locked ? raw('disabled') : ''}>
+        <button type="button" class="btn pos-big pos-pay-cash" data-action="pos-cash" ${!lines.length || locked || blocked ? raw('disabled') : ''}>
           ${icon('coin', 20)} Espèces
         </button>
       </div>
-      <button type="button" class="btn btn-secondary pos-pay-other" data-action="pos-split" ${!lines.length || st.card ? raw('disabled') : ''}>
+      <button type="button" class="btn btn-secondary pos-pay-other" data-action="pos-split" ${!lines.length || st.card || blocked ? raw('disabled') : ''}>
         ${st.cart.payments?.length ? 'Continuer le paiement' : 'Autre paiement (chèque, titre-restaurant, plusieurs moyens)'}
       </button>
-      ${!reg.readerId ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>` : ''}
+      ${
+        blocked
+          ? html`<p class="form-hint pos-offline-hint">${OFFLINE_SERVER_UPDATE}</p>`
+          : off
+            ? html`<p class="form-hint pos-offline-hint">
+                Hors connexion : paiement par carte indisponible (le terminal exige internet). Espèces, chèque et titre-restaurant restent possibles ; le ticket
+                est provisoire jusqu’à l’envoi.
+              </p>`
+            : !reg.readerId
+              ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>`
+              : ''
+      }
       <div class="pos-park">
         <button type="button" class="pos-park-btn" data-action="pos-park" ${!lines.length || locked ? raw('disabled') : ''}>
           ${icon('pause', 14)} Mettre en attente

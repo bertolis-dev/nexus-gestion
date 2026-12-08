@@ -2087,6 +2087,88 @@ body.pos-fullscreen #view-root {
   border-color: #5a3a3a;
 }
 
+/* Paramètres › Alertes par e-mail : aperçu du récapitulatif, texte brut sans défilement horizontal. */
+.alerts-preview-body {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2, rgba(127, 127, 127, 0.08));
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Caisse sans internet : bandeau sur toute la largeur du bandeau de caisse, liste des ventes en attente. */
+.pos-offline {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #1f3a2a;
+  color: #e9f7ee;
+  font-size: 14px;
+  min-width: 0;
+}
+.pos-offline.is-off {
+  background: #f6c343;
+  color: #1a1400;
+}
+.pos-offline span {
+  overflow-wrap: anywhere;
+}
+.pos-offline-refused {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.pos-offline-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.pos-offline-hint {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.pos-pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pos-pending-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.pos-pending-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff1cc;
+  color: #5c3b00;
+}
+.pos-pending-status.is-refused {
+  background: #fde2e1;
+  color: #7f1d1d;
+}
+.pos-pending-status.is-sent {
+  background: #dcf3e3;
+  color: #14532d;
+}
+.pos-pending-history {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
 /* Zone de vente : articles à gauche, ticket à droite, sur toute la hauteur. */
 .pos-layout {
   flex: 1;

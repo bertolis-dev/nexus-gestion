@@ -2,14 +2,14 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=497e671';
-import { ICONS } from '../icons.js?v=497e671';
-import { isMicro } from '../render.js?v=497e671';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=497e671';
-import { allocationCard } from './closing.js?v=497e671';
-import { franchiseBanner } from './micro.js?v=497e671';
-import { forecastCard } from './forecast.js?v=497e671';
-import { activityCard } from './stats.js?v=497e671';
+import { html, raw } from '../html.js?v=9e679df';
+import { ICONS } from '../icons.js?v=9e679df';
+import { isMicro } from '../render.js?v=9e679df';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=9e679df';
+import { allocationCard } from './closing.js?v=9e679df';
+import { franchiseBanner } from './micro.js?v=9e679df';
+import { forecastCard } from './forecast.js?v=9e679df';
+import { activityCard } from './stats.js?v=9e679df';
 
 // ------------------------------------------------------------------ accueil
 

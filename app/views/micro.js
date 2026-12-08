@@ -2,12 +2,12 @@
  * Écran « micro ».
  */
 
-import { ESTIMATE_MISSING_LABELS, incomeDeclaration, receiptsBook } from '../../core/micro.js?v=497e671';
-import { formatDecimalComma } from '../../core/money.js?v=497e671';
-import { field, html, opt } from '../html.js?v=497e671';
-import { isMicro } from '../render.js?v=497e671';
-import { eur, frDate, today, ui, ws } from '../state.js?v=497e671';
-import { badge, icon, viewHeader } from '../ui/common.js?v=497e671';
+import { ESTIMATE_MISSING_LABELS, incomeDeclaration, receiptsBook } from '../../core/micro.js?v=9e679df';
+import { formatDecimalComma } from '../../core/money.js?v=9e679df';
+import { field, html, opt } from '../html.js?v=9e679df';
+import { isMicro } from '../render.js?v=9e679df';
+import { eur, frDate, today, ui, ws } from '../state.js?v=9e679df';
+import { badge, icon, viewHeader } from '../ui/common.js?v=9e679df';
 
 // ------------------------------------------------------------------ micro-entrepreneur
 

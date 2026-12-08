@@ -4,13 +4,13 @@
  * le brut et les commissions sont lus chez Stripe ; sans lui, Nexus propose commissions = attendu − reçu.
  */
 
-import { field, html } from '../html.js?v=497e671';
-import { eur, frDate, ui, ws, cloudState } from '../state.js?v=497e671';
-import { isPosManager } from '../caisse-state.js?v=497e671';
-import * as caisse from '../caisse-cloud.js?v=497e671';
-import { render } from '../render.js?v=497e671';
-import { save, toast } from '../store.js?v=497e671';
-import { parseEuros } from '../../core/money.js?v=497e671';
+import { field, html } from '../html.js?v=9e679df';
+import { eur, frDate, ui, ws, cloudState } from '../state.js?v=9e679df';
+import { isPosManager } from '../caisse-state.js?v=9e679df';
+import * as caisse from '../caisse-cloud.js?v=9e679df';
+import { render } from '../render.js?v=9e679df';
+import { save, toast } from '../store.js?v=9e679df';
+import { parseEuros } from '../../core/money.js?v=9e679df';
 
 export function payoutNotice() {
   const balance = ws.cardBalance();

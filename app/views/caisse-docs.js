@@ -3,13 +3,14 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=497e671';
-import { returnedByLine } from '../../core/pos/sale.js?v=497e671';
-import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=497e671';
-import { field, html, opt, raw } from '../html.js?v=497e671';
-import { eur, ui, ws } from '../state.js?v=497e671';
-import { badge, icon, viewHeader } from '../ui/common.js?v=497e671';
-import { isPosManager, posRegister } from '../caisse-state.js?v=497e671';
+import { issuerName } from '../../core/invoices.js?v=9e679df';
+import { returnedByLine } from '../../core/pos/sale.js?v=9e679df';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=9e679df';
+import { field, html, opt, raw } from '../html.js?v=9e679df';
+import { eur, ui, ws } from '../state.js?v=9e679df';
+import { badge, icon, viewHeader } from '../ui/common.js?v=9e679df';
+import { isPosManager, posRegister } from '../caisse-state.js?v=9e679df';
+import { waitingSales } from '../caisse-offline.js?v=9e679df';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -29,7 +30,10 @@ export function viewTicket(id) {
       <p class="pos-ticket-head">
         <strong>${issuerName(c)}</strong><br />${c.address || ''}<br />SIREN ${c.siren}${c.vatNumber ? html`<br />TVA ${c.vatNumber}` : ''}
       </p>
-      <p>Ticket <strong>${sale.number}</strong><br />${time(sale.at)}</p>
+      <p>
+        Ticket <strong>${sale.number}</strong
+        ><br />${time(sale.localAt || sale.at)}${sale.localAt ? html`<br />Vente hors connexion (réf. ${sale.id.slice(0, 8)}), enregistrée le ${time(sale.at)}` : ''}
+      </p>
       <table class="pos-ticket-lines">
         <tbody>
           ${sale.lines.map(
@@ -176,11 +180,22 @@ export function viewHistory() {
       (s) =>
         !text ||
         s.number.toLowerCase().includes(text) ||
+        s.id.toLowerCase().startsWith(text) ||
         s.payments.some((p) => (p.paymentIntentId || '').toLowerCase().includes(text)) ||
         (Number.isFinite(amount) && amount > 0 && s.totals.totalTtc === amount),
     )
     .slice(0, 200);
+  const pending = waitingSales();
   return html`${viewHeader('Historique de caisse', 'Tickets, retours et factures liées.')}
+    ${
+      pending.length
+        ? html`<div class="notice-gold" role="status" style="margin-bottom:12px">
+            ${pending.length} vente${pending.length > 1 ? 's' : ''} encaissée${pending.length > 1 ? 's' : ''} hors connexion, en attente d’envoi (numéro de
+            ticket attribué à l’envoi).
+            <a href="#/caisse/attente">Voir les ventes en attente</a>
+          </div>`
+        : ''
+    }
     <form class="card pos-history-search" data-form="pos-history" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       ${field('Jour', html`<input class="input" type="date" name="date" value="${q.date || ''}" />`)}
       ${field('N° de ticket, montant ou référence de paiement', html`<input class="input" name="text" value="${q.text || ''}" placeholder="Ex. : T2026-000012, 12,90 ou pi_…" />`)}
@@ -205,7 +220,7 @@ export function viewHistory() {
                     const rets = ws.pos.returns.filter((r) => r.saleId === s.id);
                     return html`<tr class="clickable-row" data-href="#/caisse/ticket-${s.id}">
                       <td data-label="Ticket"><a class="doc-link mono" href="#/caisse/ticket-${s.id}">${s.number}</a></td>
-                      <td data-label="Date">${time(s.at)}</td>
+                      <td data-label="Date">${time(s.localAt || s.at)}</td>
                       <td data-label="Règlement">${s.payments.map((p) => PAY_SHORT[p.method] || p.method).join(' + ')}</td>
                       <td class="num" data-label="Total TTC">${eur(s.totals.totalTtc)}</td>
                       <td data-label="Suivi">
@@ -237,7 +252,7 @@ function summaryTable(sum, extra = '') {
   return html`<table class="table" style="max-width:560px">
     <tbody>
       <tr>
-        <td>Tickets</td>
+        <td>Tickets${sum.pending ? ` (dont ${sum.pending} hors connexion, en attente d’envoi)` : ''}</td>
         <td class="num">${sum.tickets}</td>
       </tr>
       <tr>
@@ -275,6 +290,7 @@ function summaryTable(sum, extra = '') {
 
 function openSummary(session) {
   const sum = ws.sessionSummary(session.id);
+  const waiting = waitingSales().length;
   return html`<div class="card">
       <h2 style="margin-top:0">Caisse ouverte le ${time(session.openedAt)}</h2>
       ${summaryTable(
@@ -294,8 +310,16 @@ function openSummary(session) {
         ? html`<form class="card" data-form="pos-close" data-id="${session.id}" style="display:flex;flex-direction:column;gap:10px;max-width:560px">
             <h2 style="margin:0">Clôturer</h2>
             <p class="text-muted" style="margin:0">Comptez les espèces du tiroir. L’écart avec l’attendu est enregistré ; la clôture est définitive.</p>
+            ${
+              waiting
+                ? html`<div class="issues-box" role="alert">
+                    Clôture impossible : ${waiting} vente${waiting > 1 ? 's' : ''} hors connexion en attente d’envoi. Elles partent au retour du réseau ;
+                    <a href="#/caisse/attente">voir les ventes en attente</a>.
+                  </div>`
+                : ''
+            }
             ${field('Espèces comptées (€)', html`<input class="input" name="counted" inputmode="decimal" required placeholder="0,00" />`)}
-            <div><button class="btn btn-primary" type="submit">Clôturer la caisse</button></div>
+            <div><button class="btn btn-primary" type="submit" ${waiting ? raw('disabled') : ''}>Clôturer la caisse</button></div>
           </form>`
         : html`<p class="form-hint">La clôture est faite par le responsable (dirigeant ou expert-comptable).</p>`
     }`;

@@ -1,13 +1,14 @@
-import * as cloud from './cloud.js?v=497e671';
-import { seedDemo } from './demo.js?v=497e671';
-import { render } from './render.js?v=497e671';
-import { featureSlug } from './site/landing.js?v=497e671';
-import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=497e671';
-import { loadDemo, loadPrefs } from './store.js?v=497e671';
-import { afterSignIn } from './sync-ui.js?v=497e671';
+import * as cloud from './cloud.js?v=9e679df';
+import { seedDemo } from './demo.js?v=9e679df';
+import { render } from './render.js?v=9e679df';
+import { featureSlug } from './site/landing.js?v=9e679df';
+import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=9e679df';
+import { loadDemo, loadPrefs } from './store.js?v=9e679df';
+import { afterSignIn } from './sync-ui.js?v=9e679df';
+import { bootOfflineCaisse } from './caisse-snapshot.js?v=9e679df';
 // Modules à effets de bord : écouteurs d'événements du document, installation (PWA).
-import './actions/events.js?v=497e671';
-import './pwa.js?v=497e671';
+import './actions/events.js?v=9e679df';
+import './pwa.js?v=9e679df';
 
 // ------------------------------------------------------------------ démarrage
 
@@ -22,6 +23,8 @@ async function resume(step) {
       return await step();
     } catch (e) {
       if (!cloud.hasStoredSession() || !cloud.isTransient(e)) throw e;
+      // Écran Caisse rechargé pendant une coupure : la caisse s'ouvre sur la copie gardée sur l'appareil.
+      if (await bootOfflineCaisse()) throw Object.assign(new Error('Caisse hors connexion'), { abandoned: true });
       ui.booting = true;
       ui.bootMessage = `${cloud.UNREACHABLE_MESSAGE} Vous restez connecté : nouvel essai automatique dans quelques secondes.`;
       render();

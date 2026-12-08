@@ -4,9 +4,9 @@
  * correction est un retour (opération en moins) rattaché à la vente.
  */
 
-import { divRound, sum } from '../money.js?v=497e671';
-import { cartTotals, lineTtc } from './cart.js?v=497e671';
-import { PaymentError, checkPayments, methodTotals } from './payments.js?v=497e671';
+import { divRound, sum } from '../money.js?v=9e679df';
+import { cartTotals, lineTtc } from './cart.js?v=9e679df';
+import { PaymentError, checkPayments, methodTotals } from './payments.js?v=9e679df';
 
 export class SaleError extends Error {}
 
@@ -19,9 +19,11 @@ export const ticketNumber = (prefix, year, n, mode = 'live') => `${mode === 'tes
 
 /**
  * Vente prête à enregistrer, à partir des lignes du panier et des règlements confirmés.
+ * Vente faite hors connexion (core/pos/offline.js) : `localAt` (date et heure sur le poste) fixe le jour
+ * de la vente ; `at` reste l'heure d'enregistrement par la base.
  * @param {{ lines, payments: { method: 'cash'|'card'|'cheque'|'voucher', amount, given?, change?, attemptId?, paymentIntentId? }[], loyalty? }} p
  */
-export function buildSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments, loyalty = null }) {
+export function buildSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments, loyalty = null, localAt = null, offline = null }) {
   if (!lines.length) throw new SaleError('Le panier est vide.');
   const totals = cartTotals(lines);
   if (!totals.totalTtc) throw new SaleError('Le total du ticket est nul.');
@@ -40,7 +42,9 @@ export function buildSale({ id, number, registerId, sessionId, cashier, at, mode
     sessionId,
     cashier,
     at,
-    date: parisDate(at),
+    date: parisDate(localAt || at),
+    ...(localAt ? { localAt } : {}),
+    ...(offline ? { offline: structuredClone(offline) } : {}),
     mode,
     lines: lines.map((l) => ({ ...l, ttc: lineTtc(l) })),
     totals,

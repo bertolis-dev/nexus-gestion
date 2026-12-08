@@ -4,18 +4,18 @@
  * (client associé au ticket, points, remise) et afficheur client (seconde fenêtre).
  */
 
-import { cartTotals, lineTtc } from '../../core/pos/cart.js?v=497e671';
-import { amountDue, paidAmount, partialPayment } from '../../core/pos/payments.js?v=497e671';
-import { applyLoyaltyDiscount, clientByCard, isLoyaltyCard, loyaltyRule, maxRewards, newCardCode } from '../../core/pos/loyalty.js?v=497e671';
-import { parseEuros } from '../../core/money.js?v=497e671';
-import { normalizeBarcode } from '../../core/pos/barcode.js?v=497e671';
-import * as caisse from '../caisse-cloud.js?v=497e671';
-import { cartLocked, posRegister, posState } from '../caisse-state.js?v=497e671';
-import { openDisplayWindow, publish, setDisplayProvider } from '../caisse-display.js?v=497e671';
-import { render } from '../render.js?v=497e671';
-import { cloudState, ui, ws } from '../state.js?v=497e671';
-import { save, toast } from '../store.js?v=497e671';
-import { finalize, show, startCard } from './caisse.js?v=497e671';
+import { cartTotals, lineTtc } from '../../core/pos/cart.js?v=9e679df';
+import { amountDue, paidAmount, partialPayment } from '../../core/pos/payments.js?v=9e679df';
+import { applyLoyaltyDiscount, clientByCard, isLoyaltyCard, loyaltyRule, maxRewards, newCardCode } from '../../core/pos/loyalty.js?v=9e679df';
+import { parseEuros } from '../../core/money.js?v=9e679df';
+import { normalizeBarcode } from '../../core/pos/barcode.js?v=9e679df';
+import * as caisse from '../caisse-cloud.js?v=9e679df';
+import { cartLocked, posRegister, posState } from '../caisse-state.js?v=9e679df';
+import { openDisplayWindow, publish, setDisplayProvider } from '../caisse-display.js?v=9e679df';
+import { render } from '../render.js?v=9e679df';
+import { cloudState, ui, ws } from '../state.js?v=9e679df';
+import { save, toast } from '../store.js?v=9e679df';
+import { finalize, show, startCard } from './caisse.js?v=9e679df';
 
 const money = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 const rule = () => loyaltyRule(ws.company.posLoyalty);

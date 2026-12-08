@@ -5,16 +5,16 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=497e671';
-import { addDays } from '../dates.js?v=497e671';
-import { stockLevels } from '../stock.js?v=497e671';
-import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=497e671';
-import { computeTotals } from '../invoices.js?v=497e671';
-import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=497e671';
-import { cartTotals } from '../pos/cart.js?v=497e671';
-import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=497e671';
-import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=497e671';
-import { posStats } from '../pos/stats.js?v=497e671';
+import { divRound, sum, vatFromHt } from '../money.js?v=9e679df';
+import { addDays } from '../dates.js?v=9e679df';
+import { stockLevels } from '../stock.js?v=9e679df';
+import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=9e679df';
+import { computeTotals } from '../invoices.js?v=9e679df';
+import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=9e679df';
+import { cartTotals } from '../pos/cart.js?v=9e679df';
+import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=9e679df';
+import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=9e679df';
+import { posStats } from '../pos/stats.js?v=9e679df';
 
 export const emptyPos = () => ({ sessions: [], sales: [], returns: [], payouts: [], counters: {} });
 
@@ -53,15 +53,27 @@ export const posMethods = {
     return this._pos().sessions.find((s) => s.registerId === registerId && !s.closedAt) || null;
   },
 
+  /**
+   * Ventes encaissées hors connexion, pas encore enregistrées par la base (core/pos/offline.js,
+   * provisionalSales) : fournies par l'application, jamais enregistrées dans l'état (toJSON). Elles
+   * comptent dans le stock, les totaux de la session et du jour, pas en comptabilité.
+   */
+  _posPending() {
+    return this.posPending || [];
+  },
+
   sessionSummary(sessionId) {
     const s = this._pos().sessions.find((x) => x.id === sessionId);
-    return sessionSummary(s, this._pos().sales, this._pos().returns);
+    const pending = this._posPending().filter((p) => p.sessionId === sessionId);
+    return { ...sessionSummary(s, [...this._pos().sales, ...pending], this._pos().returns), pending: pending.length };
   },
 
   /** Clôture de caisse (responsable) : écart entre espèces comptées et attendues passé en 658 / 758. */
   closeRegister(sessionId, { countedCash, at, user, mode = 'live' }) {
     const idx = this._pos().sessions.findIndex((x) => x.id === sessionId);
-    const closed = closeSession(this._pos().sessions[idx], this.sessionSummary(sessionId), { countedCash, at, user });
+    const { pending, ...summary } = this.sessionSummary(sessionId);
+    if (pending) throw new Error(`${pending} vente${pending > 1 ? 's' : ''} hors connexion en attente d’envoi : la clôture attend leur enregistrement.`);
+    const closed = closeSession(this._pos().sessions[idx], summary, { countedCash, at, user });
     this._pos().sessions[idx] = closed;
     const entry = mode === 'live' ? closingGapEntry(closed) : null;
     if (entry) closed.entryId = this.ledger.addDraft(entry).id;
@@ -84,7 +96,21 @@ export const posMethods = {
    * fournis par la base en mode connecté ; sinon attribués ici. Fidélité : `loyalty` déjà calculée par
    * la base (mode connecté), ou `loyaltyRequest` { card, clientId, rewards } contrôlée ici.
    */
-  recordSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments, loyalty = null, loyaltyRequest = null }) {
+  recordSale({
+    id,
+    number,
+    registerId,
+    sessionId,
+    cashier,
+    at,
+    mode = 'live',
+    lines,
+    payments,
+    loyalty = null,
+    loyaltyRequest = null,
+    localAt = null,
+    offline = null,
+  }) {
     return this._atomic(() => {
       const fid =
         loyalty ||
@@ -107,6 +133,8 @@ export const posMethods = {
         mode,
         lines,
         payments,
+        localAt,
+        offline,
       });
       if (this._pos().sales.some((s) => s.id === sale.id)) return this._pos().sales.find((s) => s.id === sale.id);
       for (const p of sale.payments.filter((x) => x.attemptId))
@@ -240,7 +268,8 @@ export const posMethods = {
 
   /** Stock avec les ventes et retours de caisse. */
   stockLevels() {
-    return stockLevels(this.company.catalog, this.stockMoves, this.book.invoices, this._pos());
+    const pos = this._pos();
+    return stockLevels(this.company.catalog, this.stockMoves, this.book.invoices, { ...pos, sales: [...pos.sales, ...this._posPending()] });
   },
 
   /** Ventes et retours réels de l'exercice sans écriture (enregistrement interrompu) : écritures passées. */
@@ -305,10 +334,6 @@ export const posMethods = {
 
   /** Total des ventes réelles d'un jour (récapitulatif de l'écran Caisse). */
   posDayTotal(date) {
-    return sum(
-      this._pos()
-        .sales.filter((s) => s.mode === 'live' && s.date === date)
-        .map((s) => s.totals.totalTtc),
-    );
+    return sum([...this._pos().sales, ...this._posPending()].filter((s) => s.mode === 'live' && s.date === date).map((s) => s.totals.totalTtc));
   },
 };

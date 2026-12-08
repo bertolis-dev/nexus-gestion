@@ -2,9 +2,9 @@
  * Préférences, thème, enregistrement (démonstration ou base), notifications, erreurs inattendues.
  */
 
-import { Workspace } from '../core/workspace.js?v=497e671';
-import { getDemo, setDemo } from './demo-store.js?v=497e671';
-import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=497e671';
+import { Workspace } from '../core/workspace.js?v=9e679df';
+import { getDemo, setDemo } from './demo-store.js?v=9e679df';
+import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=9e679df';
 
 // ------------------------------------------------------------------ préférences, thème, stockage
 
@@ -56,6 +56,8 @@ export let dataVersion = 0;
 export function save() {
   dataVersion++;
   savePrefs();
+  // Caisse ouverte hors connexion sur la copie de l'appareil (caisse-snapshot.js) : rien n'est envoyé.
+  if (ui.posOfflineBoot) return;
   if (ui.demo) {
     setDemo(ws.toJSON()).catch(() => toast('Enregistrement local impossible (stockage plein ou bloqué).', true));
     return;

@@ -348,7 +348,7 @@ export const ECRANS = {
     intro:
       capture('parametres', 'Écran Paramètres : rubriques de l’entreprise, de la facturation et de la sécurité') +
       p(
-        'Les rubriques sont rangées à gauche : <strong>Mon entreprise</strong> (coordonnées, TVA, logo, qui saisit les salaires), <strong>Relances clients</strong>, <strong>Prestations et articles</strong> (votre catalogue), <strong>Catégories bancaires</strong>, <strong>Connexion et sécurité</strong>, <strong>Mes données</strong> et <strong>Affichage</strong>.',
+        'Les rubriques sont rangées à gauche : <strong>Mon entreprise</strong> (coordonnées, TVA, logo, qui saisit les salaires), <strong>Relances clients</strong>, <strong>Alertes par e-mail</strong> (un récapitulatif chaque matin), <strong>Prestations et articles</strong> (votre catalogue), <strong>Catégories bancaires</strong>, <strong>Connexion et sécurité</strong>, <strong>Mes données</strong> et <strong>Affichage</strong>.',
       ),
     faq: [
       {
@@ -357,6 +357,13 @@ export const ECRANS = {
           'Paramètres → <strong>Prestations et articles</strong> : en ajoutant un article, dépliez « Suivre le stock » et indiquez le stock de départ et le seuil d’alerte. Les ventes sont déduites à l’émission des factures (les avoirs les remettent) ; notez les livraisons dans « Entrée ou correction de stock ». Un stock bas apparaît dans « À faire ».',
         ),
         mots: 'stock inventaire article quantite alerte',
+      },
+      {
+        q: 'Comment recevoir des alertes par e-mail ?',
+        r: p(
+          'Paramètres → <strong>Alertes par e-mail</strong> : un seul récapitulatif chaque matin, seulement s’il y a du nouveau — solde bancaire sous votre seuil, échéance fiscale dans les 7 jours, facture en retard au-dessus d’un montant, stock bas. L’aperçu montre l’e-mail tel qu’il partirait ; un lien de désinscription figure dans chaque e-mail.',
+        ),
+        mots: 'alerte email recapitulatif solde echeance retard stock',
       },
       {
         q: 'Comment inviter mon expert-comptable ?',
@@ -444,6 +451,13 @@ export const ECRANS = {
           'Rien n’est perdu : au retour de la connexion, Nexus vérifie le résultat auprès de Stripe. Si la carte a été débitée mais la vente pas encore enregistrée, un bandeau propose <strong>Finaliser la vente</strong>, sans débiter le client une seconde fois. Ne relancez jamais un paiement tant que le résultat est « à vérifier ».',
         ),
         mots: 'coupure reseau paiement double debit verifier',
+      },
+      {
+        q: 'Et si internet coupe pendant la journée ?',
+        r: p(
+          'La caisse continue : espèces, chèque et titre-restaurant sont encaissés et gardés sur l’appareil (« Hors connexion : N ventes en attente d’envoi » dans le bandeau), avec un ticket provisoire imprimable. La carte est indisponible. Au retour du réseau, les ventes partent toutes seules et reçoivent leur numéro définitif ; la clôture attend qu’elles soient toutes envoyées. L’écran Caisse s’ouvre même si la page est rechargée pendant la coupure.',
+        ),
+        mots: 'hors connexion hors ligne coupure internet reseau ticket provisoire attente',
       },
       {
         q: 'Comment rembourser un client ?',

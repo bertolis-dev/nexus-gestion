@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=497e671';
+import { capture, etapes, p } from './screens.js?v=9e679df';
 
 export const THEMES = [
   {
@@ -146,6 +146,15 @@ export const THEMES = [
         ),
       },
       {
+        id: 'p-alertes',
+        q: 'Comment être prévenu par e-mail (trésorerie, échéances, impayés, stock) ?',
+        vue: 'parametres',
+        mots: 'alerte email mail recapitulatif solde seuil tresorerie echeance impaye retard stock desinscription',
+        r: p(
+          'Paramètres → <strong>Alertes par e-mail</strong> : cochez « Recevoir le récapitulatif quotidien » et choisissez ce qui vous intéresse — solde bancaire sous un seuil, échéance fiscale ou sociale dans les 7 jours, facture client en retard de plus de N jours au-dessus d’un montant, article sous son seuil de stock. Chaque matin, un seul e-mail part s’il y a du nouveau (un point déjà signalé n’est pas répété), à l’adresse de votre compte ou celle que vous indiquez. <strong>Aperçu du récapitulatif</strong> montre l’e-mail tel qu’il partirait ; chaque e-mail contient un lien de désinscription.',
+        ),
+      },
+      {
         id: 'p-budget',
         q: 'Comment fixer et suivre mon budget ?',
         vue: 'pilotage',
@@ -265,6 +274,19 @@ export const THEMES = [
         r: p(
           'Une caisse en mode test utilise l’environnement de test de Stripe : aucun vrai débit, et les ventes (numérotées TEST-…) ne touchent ni le stock, ni les recettes, ni la comptabilité. Le ticket porte « TICKET DE TEST — SANS VALEUR ».',
         ),
+      },
+      {
+        id: 'c-hors-ligne',
+        q: 'Puis-je encaisser si internet coupe ?',
+        vue: 'caisse',
+        mots: 'hors connexion hors ligne coupure internet reseau wifi panne ticket provisoire attente envoi',
+        r:
+          p(
+            'Oui, en <strong>espèces, chèque ou titre-restaurant</strong> : le bandeau de la caisse affiche « Hors connexion : N ventes en attente d’envoi » et le bouton Carte se désactive (le terminal exige internet). Chaque vente est gardée sur l’appareil avec sa référence ; imprimez le <strong>ticket provisoire</strong> si le client le demande : le numéro de ticket définitif est attribué à l’envoi, automatique au retour du réseau, dans l’ordre et sans doublon.',
+          ) +
+          p(
+            'Une vente en attente ne se modifie ni ne se supprime. Si le serveur en refuse une (prix changé entre-temps, caisse clôturée sur un autre poste), elle est signalée dans <strong>Ventes en attente</strong> avec son motif : corrigez la cause puis <strong>Renvoyer</strong>, ou <strong>Rattacher à la caisse ouverte</strong>. La clôture attend que toutes les ventes soient envoyées. Ne videz pas les données du navigateur pendant une coupure.',
+          ),
       },
       {
         id: 'c-cloture',

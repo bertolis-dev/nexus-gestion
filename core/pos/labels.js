@@ -5,8 +5,8 @@
  * circulation restreinte, jamais attribuée à un fabricant ; 29 est gardé pour les cartes de fidélité).
  */
 
-import { gtinCheckOk, normalizeBarcode } from './barcode.js?v=497e671';
-import { ean13CheckDigit } from './loyalty.js?v=497e671';
+import { gtinCheckOk, normalizeBarcode } from './barcode.js?v=9e679df';
+import { ean13CheckDigit } from './loyalty.js?v=9e679df';
 
 export class LabelError extends Error {}
 

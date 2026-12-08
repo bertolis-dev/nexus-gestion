@@ -6,8 +6,9 @@
 //    le nom du dossier porte l'empreinte de son contenu, une adresse ne change donc jamais de contenu.
 //    Servis depuis le cache (le .wasm et les données de langue, ~3,5 Mo, ne sont téléchargés qu'une
 //    fois) ; les fichiers d'une empreinte remplacée sont retirés du cache.
-//  - Tout le reste (page, images, données) : réseau, comme avant ; la page reste en cache pour
-//    s'ouvrir hors connexion.
+//  - Tout le reste (page, scripts et styles non versionnés, images) : réseau d'abord ; la dernière
+//    réponse reçue est gardée en cache et servie si le réseau manque, pour que l'application (et l'écran
+//    Caisse, qui encaisse sans internet) s'ouvre hors connexion.
 //  - Jamais intercepté : requêtes autres que GET ou vers un autre site (Supabase, API publiques) — un
 //    POST rejoué par le service worker peut arriver corrompu (observé sur Chrome Android).
 const CACHE = 'nexus-gestion';
@@ -49,14 +50,14 @@ async function immutable(request) {
   return response;
 }
 
-async function page(request) {
+async function networkFirst(request, { ignoreSearch = false } = {}) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
+    if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
     return response;
   } catch (err) {
-    const hit = await cache.match(request, { ignoreSearch: true });
+    const hit = await cache.match(request, { ignoreSearch });
     if (hit) return hit;
     throw err;
   }
@@ -67,6 +68,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (IMMUTABLE.test(url.pathname)) return event.respondWith(immutable(event.request));
   if (url.searchParams.has('v')) return event.respondWith(versioned(event.request));
-  if (event.request.mode === 'navigate') return event.respondWith(page(event.request));
-  event.respondWith(fetch(event.request));
+  if (event.request.mode === 'navigate') return event.respondWith(networkFirst(event.request, { ignoreSearch: true }));
+  event.respondWith(networkFirst(event.request));
 });

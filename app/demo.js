@@ -2,18 +2,20 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=497e671';
-import { Workspace } from '../core/workspace.js?v=497e671';
-import { createDeliveryFromOrder } from '../core/orders.js?v=497e671';
-import { vatNumberFromSiren } from '../core/company.js?v=497e671';
-import { render } from './render.js?v=497e671';
-import { frDate, setWs, today, ui, ws } from './state.js?v=497e671';
-import { save, toast } from './store.js?v=497e671';
+import { parseBankCsv } from '../core/bank.js?v=9e679df';
+import { Workspace } from '../core/workspace.js?v=9e679df';
+import { createDeliveryFromOrder } from '../core/orders.js?v=9e679df';
+import { vatNumberFromSiren } from '../core/company.js?v=9e679df';
+import { render } from './render.js?v=9e679df';
+import { frDate, setWs, today, ui, ws } from './state.js?v=9e679df';
+import { save, toast } from './store.js?v=9e679df';
+import { resetDemoQueue } from './caisse-offline.js?v=9e679df';
 
 // ------------------------------------------------------------------ démonstration
 
 export function seedDemo() {
   ui.demo = true;
+  resetDemoQueue();
   const year = Number(today().slice(0, 4));
   const d = (m, day) => `${year}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const cm = Number(today().slice(5, 7));

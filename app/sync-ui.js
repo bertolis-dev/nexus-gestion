@@ -2,19 +2,23 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=497e671';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=497e671';
-import { Workspace } from '../core/workspace.js?v=497e671';
-import * as cloud from './cloud.js?v=497e671';
-import { html } from './html.js?v=497e671';
-import { render } from './render.js?v=497e671';
-import { cloudState, newId, setWs, ui, ws } from './state.js?v=497e671';
-import { save, toast } from './store.js?v=497e671';
-import { loadPos, refundStart } from './caisse-cloud.js?v=497e671';
-import { posState } from './caisse-state.js?v=497e671';
-import { resumeCardAttempt } from './actions/caisse.js?v=497e671';
-import { loadVentesCapabilities } from './ventes-server.js?v=497e671';
-import { startTour } from './ui/tour.js?v=497e671';
+import { pickStructure } from '../core/company.js?v=9e679df';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=9e679df';
+import { Workspace } from '../core/workspace.js?v=9e679df';
+import * as cloud from './cloud.js?v=9e679df';
+import { html } from './html.js?v=9e679df';
+import { render } from './render.js?v=9e679df';
+import { cloudState, newId, setWs, ui, ws } from './state.js?v=9e679df';
+import { save, toast } from './store.js?v=9e679df';
+import { loadPos, refundStart } from './caisse-cloud.js?v=9e679df';
+import { posState } from './caisse-state.js?v=9e679df';
+import { resumeCardAttempt } from './actions/caisse.js?v=9e679df';
+import { loadVentesCapabilities } from './ventes-server.js?v=9e679df';
+import { loadCapabilities } from './capabilities.js?v=9e679df';
+import { refreshPending } from './caisse-offline.js?v=9e679df';
+import { keepSnapshot } from './caisse-snapshot.js?v=9e679df';
+import { refreshAlertDeadlines } from './actions/alerts.js?v=9e679df';
+import { startTour } from './ui/tour.js?v=9e679df';
 
 // ------------------------------------------------------------------ synchronisation
 
@@ -86,6 +90,8 @@ export async function openStructure(structureId) {
   ui.quoteAcceptances = await cloud.quoteAcceptances(structureId).catch(() => ({}));
   // Bons de commande et signature en ligne : seulement si la base a la migration 0039.
   await loadVentesCapabilities();
+  // Caisse sans internet et alertes par e-mail : seulement si la base a la migration 0040.
+  await loadCapabilities(structureId);
   cloudState.outbox = new cloud.Outbox({ key: `${cloud.OUTBOX_PREFIX}${structureId}`, onStatus: onSyncStatus, onResult: onSyncResult });
   setWs(new Workspace({ company: state.company, state, newId }));
   ws.archives = await lastClosedYear(structureId, state.company);
@@ -95,6 +101,7 @@ export async function openStructure(structureId) {
     if (!cloudState.outbox.error) return openStructure(structureId);
   }
   await openPos(structureId);
+  refreshAlertDeadlines();
 }
 
 /** Caisse : ventes, retours, sessions et terminaux lus en base ; écritures manquantes repassées. */
@@ -111,6 +118,9 @@ async function openPos(structureId) {
       if (row && row.refund_status !== 'pending') ws.completeRefund(r.id, { status: row.refund_status, refundId: row.refund_id });
     }
   if (ws.ensurePosEntries() || ws.pos.returns.some((r) => r.refund.status === 'done' && r.totals.totalTtc && r.mode === 'live' && !r.entryId)) save();
+  // Ventes encaissées hors connexion sur ce poste : comptées localement, puis envoyées (caisse-offline.js).
+  refreshPending();
+  keepSnapshot({ now: true });
 }
 
 /** Après connexion : double authentification, puis entreprise (ou assistant d'installation). */

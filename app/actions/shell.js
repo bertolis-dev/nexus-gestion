@@ -2,14 +2,15 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=497e671';
-import { removeDemo } from '../demo-store.js?v=497e671';
-import { $, render, renderApp } from '../render.js?v=497e671';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=497e671';
-import { download, setTheme, toast } from '../store.js?v=497e671';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=497e671';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=497e671';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=497e671';
+import * as cloud from '../cloud.js?v=9e679df';
+import { removeDemo } from '../demo-store.js?v=9e679df';
+import { $, render, renderApp } from '../render.js?v=9e679df';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=9e679df';
+import { download, setTheme, toast } from '../store.js?v=9e679df';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=9e679df';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=9e679df';
+import { dropSnapshots } from '../caisse-snapshot.js?v=9e679df';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=9e679df';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {
@@ -173,6 +174,8 @@ export const actionsTable = {
     )
       return;
     await cloud.signOut();
+    // Copie de la caisse hors connexion effacée (la file des ventes en attente, elle, est gardée).
+    await dropSnapshots([cloudState.meta?.structureId, ...(ui.structures || []).map((s) => s.id)].filter(Boolean));
     Object.assign(cloudState, { session: null, meta: null, outbox: null, synced: null, status: { pending: 0, error: null } });
     setWs(null);
     ui.mfa = null;

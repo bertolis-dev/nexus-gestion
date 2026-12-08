@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Désinscription des alertes par e-mail (page publique) : scripts du site uniquement, connexion limitée à la base (fonction alerts_unsubscribe). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://socvvthikxaubehihewl.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Désinscription des alertes · Nexus Gestion</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
+    <meta name="theme-color" content="#1c2b4a" />
+    <link rel="stylesheet" href="nexus-rh.css?v=9e679df" />
+    <link rel="stylesheet" href="gestion.css?v=9e679df" />
+  </head>
+  <body class="portal-body">
+    <main id="portal-root" class="portal" aria-live="polite">
+      <p class="text-muted">Chargement…</p>
+    </main>
+    <div id="toast-root" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="desinscription-alertes.js?v=9e679df"></script>
+  </body>
+</html>

@@ -4,8 +4,8 @@
  * contrôlés), pas par la file d'envoi ; leurs écritures comptables, elles, suivent la file habituelle.
  */
 
-import * as cloud from './cloud.js?v=497e671';
-import { parisDate } from '../core/pos/sale.js?v=497e671';
+import * as cloud from './cloud.js?v=9e679df';
+import { parisDate } from '../core/pos/sale.js?v=9e679df';
 
 const missing = (err) => ['42P01', 'PGRST205', 'PGRST202', '42883'].includes(err?.code);
 
@@ -16,7 +16,9 @@ export const saleFromRow = (r) => ({
   sessionId: r.session_id,
   cashier: r.cashier,
   at: r.at,
-  date: parisDate(r.at),
+  // Vente faite hors connexion (migration 0040) : jour et heure de la vente sur le poste.
+  date: parisDate(r.local_at || r.at),
+  ...(r.local_at ? { localAt: r.local_at, offline: r.offline } : {}),
   mode: r.mode,
   lines: r.lines,
   totals: r.totals,
@@ -103,8 +105,18 @@ export const checkReader = (registerId) => cloud.rpc('pos_reader_check', { p_reg
 export const configureStripe = (structureId, key) => cloud.rpc('pos_stripe_configure', { p_structure: structureId, p_key: key });
 export const openSession = async (registerId, float) => sessionFromRow(await cloud.rpc('pos_session_open', { p_register: registerId, p_float: float }));
 export const closeSession = async (sessionId, counted) => sessionFromRow(await cloud.rpc('pos_session_close', { p_session: sessionId, p_counted: counted }));
-export const finalizeSale = async ({ id, sessionId, lines, payments, loyalty = null }) =>
-  saleFromRow(await cloud.rpc('pos_finalize_sale', { p_id: id, p_session: sessionId, p_lines: lines, p_payments: payments, p_loyalty: loyalty }));
+/** Vente ; hors connexion (`localAt`, `offline` : migration 0040), date et heure locales et trace envoyées. */
+export const finalizeSale = async ({ id, sessionId, lines, payments, loyalty = null, localAt = null, offline = null }) =>
+  saleFromRow(
+    await cloud.rpc('pos_finalize_sale', {
+      p_id: id,
+      p_session: sessionId,
+      p_lines: lines,
+      p_payments: payments,
+      p_loyalty: loyalty,
+      ...(localAt ? { p_local_at: localAt, p_offline: offline } : {}),
+    }),
+  );
 /** Paiement par carte du ticket, ou d'une partie (`amount`, paiement en plusieurs fois). */
 export const cardStart = async (registerId, saleRef, lines, amount = null) =>
   attemptFromRow(await cloud.rpc('pos_card_start', { p_register: registerId, p_sale_ref: saleRef, p_cart: lines, p_amount: amount }));

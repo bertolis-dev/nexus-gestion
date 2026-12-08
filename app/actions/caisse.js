@@ -4,17 +4,19 @@
  * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=497e671';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=497e671';
-import { saveCatalogItem } from '../../core/catalog.js?v=497e671';
-import { parseEuros } from '../../core/money.js?v=497e671';
-import * as caisse from '../caisse-cloud.js?v=497e671';
-import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=497e671';
-import { render } from '../render.js?v=497e671';
-import { cloudState, ui, ws } from '../state.js?v=497e671';
-import { save, toast } from '../store.js?v=497e671';
-import { searchCatalog } from '../views/caisse.js?v=497e671';
-import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=497e671';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=9e679df';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=9e679df';
+import { saveCatalogItem } from '../../core/catalog.js?v=9e679df';
+import { parseEuros } from '../../core/money.js?v=9e679df';
+import * as caisse from '../caisse-cloud.js?v=9e679df';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=9e679df';
+import { render } from '../render.js?v=9e679df';
+import { cloudState, ui, ws } from '../state.js?v=9e679df';
+import { save, toast } from '../store.js?v=9e679df';
+import { searchCatalog } from '../views/caisse.js?v=9e679df';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=9e679df';
+import { keepSnapshot } from '../caisse-snapshot.js?v=9e679df';
+import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=9e679df';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();
@@ -50,6 +52,7 @@ export const show = () => {
   keepCart();
   render();
   focusScan();
+  keepSnapshot();
 };
 
 function addItem(item, qty = 1) {
@@ -80,6 +83,8 @@ export async function finalize(payments, { lines, saleRef } = {}) {
   const theLines = lines || st.cart.lines;
   const id = saleRef || st.cart.id;
   const fid = loyaltyRequest(id);
+  // Hors connexion (ou coupure pendant l'envoi) : vente en file, ticket provisoire (caisse-offline.js).
+  if (shouldQueue(payments)) return afterQueued(await queueSale(payments, { lines: theLines, saleRef: id, loyalty: fid }));
   let sale;
   if (ui.demo) {
     sale = ws.recordSale({
@@ -94,7 +99,13 @@ export async function finalize(payments, { lines, saleRef } = {}) {
       loyaltyRequest: fid,
     });
   } else {
-    const row = await caisse.finalizeSale({ id, sessionId: session.id, lines: theLines, payments, loyalty: fid });
+    let row;
+    try {
+      row = await caisse.finalizeSale({ id, sessionId: session.id, lines: theLines, payments, loyalty: fid });
+    } catch (err) {
+      if (queueAfterError(err, payments)) return afterQueued(await queueSale(payments, { lines: theLines, saleRef: id, loyalty: fid }));
+      throw err;
+    }
     sale = ws.recordSale({ ...row, lines: row.lines, payments: row.payments });
   }
   save();
@@ -105,6 +116,17 @@ export async function finalize(payments, { lines, saleRef } = {}) {
   afterSale(sale);
   show();
   return sale;
+}
+
+/** Vente mise en file hors connexion : panier vidé, ticket provisoire proposé. */
+function afterQueued(entry) {
+  const st = posState();
+  st.lastPending = entry.id;
+  resetCart();
+  toast(`Hors connexion : vente de ${(entry.totals.totalTtc / 100).toFixed(2).replace('.', ',')} € enregistrée sur ce poste, envoyée au retour du réseau.`);
+  afterSale({ ...entry, loyalty: null });
+  show();
+  return entry;
 }
 
 // ------------------------------------------------------------------ carte
@@ -163,6 +185,7 @@ export async function startCard(ctx, partialAmount = posState().card?.partialAmo
   const st = posState();
   const reg = posRegister();
   if (st.card && !['failed', 'canceled'].includes(st.card.status)) return; // double clic : tentative déjà en cours
+  if (isOffline()) return toast('Hors connexion : le paiement par carte exige le réseau. Encaissez en espèces, chèque ou titre-restaurant.', true);
   const amount = partialAmount ?? cartTotals(st.cart.lines).totalTtc;
   const extra = { partialAmount };
   st.card = { status: 'starting', amount, ...extra };
@@ -412,6 +435,7 @@ export async function caisseSubmit(kind, f, fd, form) {
     const counted = cents(f.counted);
     if (!isPosManager()) return toast('La clôture est faite par le responsable.', true) || true;
     if (!Number.isSafeInteger(counted) || counted < 0) return toast('Montant compté illisible.', true) || true;
+    if (waitingSales().length) return toast('Ventes hors connexion en attente d’envoi : la clôture attend leur enregistrement par le serveur.', true) || true;
     const waiting = parkedCarts().length + (posState().cart.lines.length ? 1 : 0);
     if (
       !confirm(
