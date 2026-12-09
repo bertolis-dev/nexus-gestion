@@ -2,16 +2,16 @@
  * Site public : page d’accueil, pages Fonctionnalités, agrandissement des captures.
  */
 
-import { html, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { $ } from '../render.js?v=1641791';
-import { CONTACT_EMAIL, ui } from '../state.js?v=1641791';
-import { brand, icon } from '../ui/common.js?v=1641791';
+import { html, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { $ } from '../render.js?v=bf23008';
+import { CONTACT_EMAIL, ui } from '../state.js?v=bf23008';
+import { brand, icon } from '../ui/common.js?v=bf23008';
 
 // Pages « Fonctionnalités » du site public (50 Ko) : chargées seulement quand le site public s'affiche.
 export let features = null;
 
-export const loadFeatures = async () => (features ??= await import('../features.js?v=1641791'));
+export const loadFeatures = async () => (features ??= await import('../features.js?v=bf23008'));
 
 export const featureBySlug = (slug) => features?.featureBySlug(slug);
 
@@ -371,17 +371,18 @@ export function featureSlug() {
 export function viewFeature(slug) {
   const f = featureBySlug(slug);
   const [hero] = f.images;
+  // Capture agrandissable : un vrai bouton, atteignable et activable au clavier.
   const shot = (img, cls = 'feature-shot') =>
-    html`<img
-      class="${cls} landing-hero-screenshot-zoomable"
-      src="${img.src}"
-      alt="${img.alt}"
-      width="1440"
-      height="900"
-      loading="lazy"
+    html`<button
+      type="button"
+      class="shot-zoom-btn"
       data-action="lightbox"
       data-src="${img.src}"
-    />`;
+      data-alt="${img.alt}"
+      aria-label="Agrandir la capture : ${img.alt}"
+    >
+      <img class="${cls} landing-hero-screenshot-zoomable" src="${img.src}" alt="${img.alt}" width="1440" height="900" loading="lazy" />
+    </button>`;
   return html` <div class="landing-page feature-detail-page">
     <header class="landing-topbar">
       <div class="landing-topbar-left">
@@ -537,7 +538,10 @@ export function viewFeature(slug) {
 }
 
 /** Agrandissement d'une capture au clic (même comportement que Nexus RH). */
-export function openLightbox(src, alt) {
+let lightboxOpener = null;
+
+export function openLightbox(src, alt, opener = document.activeElement) {
+  lightboxOpener = opener;
   let root = $('modal-root');
   if (!root) {
     root = Object.assign(document.createElement('div'), { id: 'modal-root' });
@@ -552,5 +556,10 @@ export function openLightbox(src, alt) {
 }
 
 export function closeLightbox() {
-  $('modal-root')?.classList.remove('open');
+  const root = $('modal-root');
+  if (!root?.classList.contains('open')) return;
+  root.classList.remove('open');
+  // Focus rendu à la capture agrandie (et non au corps de la page).
+  if (lightboxOpener?.isConnected) lightboxOpener.focus();
+  lightboxOpener = null;
 }

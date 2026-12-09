@@ -16,10 +16,10 @@
  * cahier des charges pour limiter la responsabilité de BERTOLIS) : ce contrôle est fait en base.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=1641791';
-import { fixedAssets, assetsCrossCheck } from './assets.js?v=1641791';
-import { balancesOf } from './statements.js?v=1641791';
-import { isCommercial } from './invoices.js?v=1641791';
+import { divRound, sum, vatFromHt } from './money.js?v=bf23008';
+import { fixedAssets, assetsCrossCheck } from './assets.js?v=bf23008';
+import { balancesOf } from './statements.js?v=bf23008';
+import { isCommercial } from './invoices.js?v=bf23008';
 
 /** Nom d'un exercice : « 2026 », ou « 2025-2026 » s'il est à cheval sur deux années civiles. */
 export function fiscalYearLabel(fy) {
@@ -33,7 +33,22 @@ export function fiscalYearLabel(fy) {
 /**
  * @returns {{ id, label, ok: boolean, detail: string, view?: string }[]}
  */
-export function closingChecklist(ws, { today }) {
+/**
+ * Dépense pour laquelle aucun justificatif n'est à fournir ou n'est déjà là : indemnité kilométrique
+ * (calculée par Nexus), note de frais de Nexus RH (pièce conservée par Nexus RH), facture électronique
+ * reçue, fichier joint à la saisie ou ajouté ensuite (`attached` : identifiants des dépenses et des
+ * mouvements bancaires ayant une pièce dans le stockage).
+ */
+export function purchaseHasReceipt(p, attached = null) {
+  if (p.lines?.[0]?.mileage || p.externalRef?.startsWith('nexus-rh:') || p.receiptUrl || p.einvoice || p.documentName) return true;
+  return Boolean(attached && (attached.has(p.id) || (p.payments || []).some((x) => attached.has(x.ref))));
+}
+
+/**
+ * @param {{ today: string, attached?: Set<string> }} options attached : identifiants des dépenses et
+ *   mouvements bancaires dont la pièce est dans le stockage (mode connecté).
+ */
+export function closingChecklist(ws, { today, attached = null }) {
   const fy = ws.company.fiscalYear;
   const inYear = (d) => d >= fy.start && d <= fy.end;
   const items = [];
@@ -50,7 +65,7 @@ export function closingChecklist(ws, { today }) {
     null,
   );
 
-  const openTx = ws.transactions.filter((t) => t.status === 'open' && inYear(t.date));
+  const openTx = ws.transactions.filter((t) => t.status === 'open' && t.amount && inYear(t.date));
   add(
     'bank',
     'Toutes les opérations bancaires de l’exercice sont justifiées',
@@ -59,7 +74,11 @@ export function closingChecklist(ws, { today }) {
     'banque',
   );
 
-  const noReceipt = ws.transactions.filter((t) => t.missingReceipt && inYear(t.date)).length;
+  // Mouvements classés sans pièce, et dépenses saisies sans justificatif (celles créées depuis la banque
+  // portent missingReceipt et sont déjà comptées par leur mouvement).
+  const noReceipt =
+    ws.transactions.filter((t) => t.missingReceipt && inYear(t.date)).length +
+    ws.purchases.filter((p) => p.missingReceipt === undefined && inYear(p.date) && !purchaseHasReceipt(p, attached)).length;
   add(
     'receipts',
     'Chaque dépense a son justificatif',
@@ -205,7 +224,7 @@ export function depreciationEntry(ws) {
 }
 
 // États financiers (compte de résultat, bilan) : core/statements.js, réexportés ici.
-export { incomeStatement, balanceSheet, pnlRubric } from './statements.js?v=1641791';
+export { incomeStatement, balanceSheet, pnlRubric } from './statements.js?v=bf23008';
 
 // ------------------------------------------------------------------ impôt sur les sociétés
 
@@ -230,6 +249,14 @@ export function fiscalYearMonths({ start, end }) {
 }
 
 export function corporateTax({ resultBeforeTax, addBacks = 0, deductions = 0, previousLosses = 0, reducedRateEligible = true, days = 365, months = null }) {
+  // Réintégrations, déductions et déficits sont des montants positifs : un déficit négatif augmenterait
+  // le bénéfice imposable. Refusés plutôt que lus de travers.
+  for (const [v, label] of [
+    [addBacks, 'Charges à réintégrer'],
+    [deductions, 'Déductions'],
+    [previousLosses, 'Déficits des années précédentes'],
+  ])
+    if (!Number.isSafeInteger(v) || v < 0) throw new Error(`${label} : indiquez un montant positif en euros (exemple : 1 200,50).`);
   const taxableBeforeLosses = resultBeforeTax + addBacks - deductions;
   // Report en avant des déficits : imputation dans la limite de 1 M€ + 50 % au-delà (CGI art. 209-I).
   const cap = taxableBeforeLosses > 100000000 ? 100000000 + divRound((taxableBeforeLosses - 100000000) * 50, 100) : taxableBeforeLosses;

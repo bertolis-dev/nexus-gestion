@@ -53,6 +53,8 @@ export function nextFiscalYear(fy) {
  * (premier exercice long possible, 24 mois au plus — à valider par l'expert-comptable).
  */
 export function firstFiscalYear({ end, activityStart = null }) {
+  if (!end) throw new Error('Indiquez la date de fin de votre exercice comptable.');
+  if (!ISO_DATE.test(end)) throw new Error('Date de fin d’exercice invalide : choisissez-la dans le calendrier (par exemple le 31/12).');
   const [y, m, d] = end.split('-').map(Number);
   const twelve = addDays(iso(y - 1, m, d === lastDayOf(y, m) ? lastDayOf(y - 1, m) : Math.min(d, lastDayOf(y - 1, m))), 1);
   if (!activityStart) return { start: twelve, end };

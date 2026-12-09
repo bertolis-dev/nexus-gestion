@@ -2,23 +2,23 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=1641791';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=1641791';
-import { Workspace } from '../core/workspace.js?v=1641791';
-import * as cloud from './cloud.js?v=1641791';
-import { html } from './html.js?v=1641791';
-import { render } from './render.js?v=1641791';
-import { cloudState, newId, setWs, ui, ws } from './state.js?v=1641791';
-import { save, toast } from './store.js?v=1641791';
-import { loadPos, refundStart } from './caisse-cloud.js?v=1641791';
-import { posState } from './caisse-state.js?v=1641791';
-import { resumeCardAttempt } from './actions/caisse.js?v=1641791';
-import { loadVentesCapabilities } from './ventes-server.js?v=1641791';
-import { loadCapabilities } from './capabilities.js?v=1641791';
-import { refreshPending } from './caisse-offline.js?v=1641791';
-import { keepSnapshot } from './caisse-snapshot.js?v=1641791';
-import { refreshAlertDeadlines } from './actions/alerts.js?v=1641791';
-import { startTour } from './ui/tour.js?v=1641791';
+import { pickStructure } from '../core/company.js?v=bf23008';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=bf23008';
+import { Workspace } from '../core/workspace.js?v=bf23008';
+import * as cloud from './cloud.js?v=bf23008';
+import { html } from './html.js?v=bf23008';
+import { render } from './render.js?v=bf23008';
+import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=bf23008';
+import { save, toast } from './store.js?v=bf23008';
+import { loadPos, refundStart } from './caisse-cloud.js?v=bf23008';
+import { posState } from './caisse-state.js?v=bf23008';
+import { resumeCardAttempt } from './actions/caisse.js?v=bf23008';
+import { loadVentesCapabilities } from './ventes-server.js?v=bf23008';
+import { loadCapabilities } from './capabilities.js?v=bf23008';
+import { refreshPending } from './caisse-offline.js?v=bf23008';
+import { keepSnapshot } from './caisse-snapshot.js?v=bf23008';
+import { refreshAlertDeadlines } from './actions/alerts.js?v=bf23008';
+import { startTour } from './ui/tour.js?v=bf23008';
 
 // ------------------------------------------------------------------ synchronisation
 
@@ -78,6 +78,9 @@ async function lastClosedYear(structureId, company) {
 }
 
 export async function openStructure(structureId) {
+  // Autre entreprise que celle affichée : brouillons et saisies de la précédente oubliés. La même
+  // (mise à jour, reconnexion après expiration de la session) garde la saisie en cours.
+  if (cloudState.meta?.structureId !== structureId) resetCompanyUi();
   ui.emails = null;
   ui.members = null;
   const { meta, state, documents } = await cloud.loadStructure(structureId);
@@ -189,5 +192,69 @@ export async function afterSignIn() {
     setWs(null);
     ui.screen = 'login'; // l'assistant s'affiche dans le même cadre que la connexion
   }
+  render();
+}
+
+// ------------------------------------------------------------------ session (erreur, expiration)
+
+export const SESSION_EXPIRED_MESSAGE = 'Votre session a expiré, reconnectez-vous : vos modifications en attente seront envoyées.';
+
+/**
+ * Session valide mais compte impossible à ouvrir (lecture des entreprises refusée, chargement en échec) :
+ * écran d'erreur avec « Réessayer » et « Se déconnecter », jamais l'assistant de création d'entreprise
+ * (il créerait un doublon de l'entreprise existante).
+ */
+export function showSessionError(error) {
+  ui.booting = false;
+  ui.mfa = null;
+  ui.picking = false;
+  ui.screen = 'login';
+  ui.sessionError = `Impossible d’ouvrir votre comptabilité : ${cloud.friendly(error)}`;
+  render();
+}
+
+/**
+ * Reconnexion après une session expirée : la file d'envoi gardée dans le navigateur n'est rejouée que
+ * pour le même compte ; un autre compte ne reprend ni la file ni la saisie du précédent.
+ */
+function forgetExpiredSession() {
+  const expired = ui.sessionExpired;
+  ui.sessionExpired = null;
+  if (!expired || expired.userId === cloudState.session?.user?.id) return;
+  cloud.dropPendingChanges();
+  cloudState.meta = null;
+  setWs(null);
+  resetCompanyUi();
+}
+
+/** Connexion réussie : ouvre le compte ; un échec affiche une erreur lisible (jamais « Connexion… » sans fin). */
+export async function enterAccount() {
+  ui.sessionError = null;
+  forgetExpiredSession();
+  try {
+    await afterSignIn();
+  } catch (e) {
+    showSessionError(e);
+  }
+}
+
+/**
+ * Changement d'état de la session (supabase-js). Une déconnexion que l'utilisateur n'a pas demandée
+ * (session expirée ou révoquée) ramène à l'écran de connexion avec une explication ; la file d'envoi
+ * reste enregistrée dans le navigateur et repart après reconnexion du même compte.
+ */
+export function handleAuthEvent(event, session) {
+  const previous = cloudState.session;
+  cloudState.session = session;
+  if (event === 'PASSWORD_RECOVERY') {
+    ui.auth = { view: 'new-password', error: '', info: '', busy: false };
+    return render();
+  }
+  if (event !== 'SIGNED_OUT' || !previous || ui.signingOut || ui.demo) return;
+  ui.sessionExpired = { userId: previous.user?.id || null };
+  // L'envoi s'arrête (il serait refusé sans session) ; la file, elle, reste dans le stockage du navigateur.
+  cloudState.outbox = null;
+  Object.assign(ui, { mfa: null, picking: false, sessionError: null, booting: false, screen: 'login' });
+  ui.auth = { view: 'login', error: '', info: SESSION_EXPIRED_MESSAGE, busy: false, email: previous.user?.email || ui.auth.email };
   render();
 }

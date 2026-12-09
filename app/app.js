@@ -1,14 +1,14 @@
-import * as cloud from './cloud.js?v=1641791';
-import { seedDemo } from './demo.js?v=1641791';
-import { render } from './render.js?v=1641791';
-import { featureSlug } from './site/landing.js?v=1641791';
-import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=1641791';
-import { loadDemo, loadPrefs } from './store.js?v=1641791';
-import { afterSignIn } from './sync-ui.js?v=1641791';
-import { bootOfflineCaisse } from './caisse-snapshot.js?v=1641791';
+import * as cloud from './cloud.js?v=bf23008';
+import { seedDemo } from './demo.js?v=bf23008';
+import { render } from './render.js?v=bf23008';
+import { featureSlug } from './site/landing.js?v=bf23008';
+import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=bf23008';
+import { loadDemo, loadPrefs } from './store.js?v=bf23008';
+import { afterSignIn, handleAuthEvent, showSessionError } from './sync-ui.js?v=bf23008';
+import { bootOfflineCaisse } from './caisse-snapshot.js?v=bf23008';
 // Modules à effets de bord : écouteurs d'événements du document, installation (PWA).
-import './actions/events.js?v=1641791';
-import './pwa.js?v=1641791';
+import './actions/events.js?v=bf23008';
+import './pwa.js?v=bf23008';
 
 // ------------------------------------------------------------------ démarrage
 
@@ -46,13 +46,7 @@ async function resume(step) {
 async function boot() {
   loadPrefs();
   // Branché avant toute reprise de session (même abandonnée pour la démonstration).
-  cloud.onAuthChange((event, session) => {
-    cloudState.session = session;
-    if (event === 'PASSWORD_RECOVERY') {
-      ui.auth = { view: 'new-password', error: '', info: '', busy: false };
-      render();
-    }
-  });
+  cloud.onAuthChange(handleAuthEvent);
   const params = new URLSearchParams(location.search);
   try {
     cloudState.session = await resume(() => cloud.currentSession());
@@ -76,6 +70,8 @@ async function boot() {
     }
   } catch (e) {
     if (e.abandoned) return;
+    // Session valide mais compte impossible à ouvrir : erreur et « Réessayer », jamais l'assistant de création.
+    if (cloudState.session) return showSessionError(e);
     ui.screen = 'login';
     ui.auth.error = cloud.friendly(e);
   }

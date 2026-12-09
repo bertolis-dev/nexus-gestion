@@ -2,21 +2,21 @@
  * Écran « onboarding ».
  */
 
-import { firstFiscalYear } from '../../core/dates.js?v=1641791';
-import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=1641791';
-import { isValidSiren } from '../../core/invoices.js?v=1641791';
-import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=1641791';
-import { buildChart } from '../../core/pcg.js?v=1641791';
-import { Workspace } from '../../core/workspace.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { lookupSiren } from '../company-lookup.js?v=1641791';
-import { companyFromOnboarding, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=1641791';
-import { choiceGroup, field, html, opt, raw } from '../html.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { cloudState, eur, newId, setWs, ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
-import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=1641791';
-import { badge, brand } from '../ui/common.js?v=1641791';
+import { firstFiscalYear } from '../../core/dates.js?v=bf23008';
+import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=bf23008';
+import { isValidSiren } from '../../core/invoices.js?v=bf23008';
+import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=bf23008';
+import { buildChart } from '../../core/pcg.js?v=bf23008';
+import { Workspace } from '../../core/workspace.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { lookupSiren } from '../company-lookup.js?v=bf23008';
+import { companyFromOnboarding, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=bf23008';
+import { choiceGroup, field, html, opt, raw } from '../html.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { cloudState, eur, newId, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
+import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=bf23008';
+import { badge, brand } from '../ui/common.js?v=bf23008';
 
 // ------------------------------------------------------------------ assistant d'installation (§3.1)
 
@@ -314,7 +314,10 @@ export async function finishOnboarding() {
   render();
   try {
     const created = await cloud.createStructure(company);
+    // Nouvelle entreprise : rien de la précédente (brouillons, saisies) ; son créateur en est le dirigeant.
+    resetCompanyUi();
     cloudState.meta = { structureId: created.structure_id, fiscalYearId: created.fiscal_year_id, bankAccountId: created.bank_account_id };
+    cloudState.role = 'dirigeant';
     cloudState.outbox = new cloud.Outbox({ key: `${cloud.OUTBOX_PREFIX}${created.structure_id}`, onStatus: onSyncStatus, onResult: onSyncResult });
     cloudState.synced = null;
   } catch (e) {
@@ -329,6 +332,17 @@ export async function finishOnboarding() {
   location.hash = '#/accueil';
   render();
   toast('Votre espace est prêt.');
+}
+
+/** Avertissement si le premier exercice ne contient pas la date du jour (terminé ou pas commencé), sinon null. */
+export function fiscalYearWarning(fy, day) {
+  const fr = (iso) => iso.split('-').reverse().join('/');
+  const period = `du ${fr(fy.start)} au ${fr(fy.end)}`;
+  if (fy.end < day)
+    return `Votre premier exercice (${period}) est déjà terminé. Vos factures d’aujourd’hui ne pourront pas y être enregistrées. Vérifiez l’année de la date de fin. Continuer quand même ?`;
+  if (fy.start > day)
+    return `Votre premier exercice (${period}) n’a pas encore commencé. Vous ne pourrez rien enregistrer avant le ${fr(fy.start)}. Vérifiez les dates. Continuer quand même ?`;
+  return null;
 }
 
 export async function onboardingAction(action) {
@@ -372,10 +386,18 @@ export async function onboardingAction(action) {
       if (ob.error) return render();
     }
     if (ob.step === 2) {
+      let fy;
       try {
-        firstFiscalYear({ end: ob.data.fyEnd, activityStart: ob.data.activityStart || null });
+        fy = firstFiscalYear({ end: ob.data.fyEnd, activityStart: ob.data.activityStart || null });
       } catch (err) {
         ob.error = err.message;
+        return render();
+      }
+      // Premier exercice déjà terminé ou pas encore commencé : souvent une erreur d'année. Pas un refus
+      // (reprise d'une comptabilité, création prochaine), mais une confirmation explicite.
+      const warning = fiscalYearWarning(fy, today());
+      if (warning && !confirm(warning)) {
+        ui.focusTarget = '#ob-fy';
         return render();
       }
     }

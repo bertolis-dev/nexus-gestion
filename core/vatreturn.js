@@ -20,10 +20,10 @@
  *   28 TVA nette due · 32 total à payer.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=1641791';
-import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=1641791';
-import { depositsByRate, isCommercial, vatSplit } from './invoices.js?v=1641791';
-import { tradeZone } from './countries.js?v=1641791';
+import { divRound, sum, vatFromHt } from './money.js?v=bf23008';
+import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=bf23008';
+import { depositsByRate, isCommercial, vatSplit } from './invoices.js?v=bf23008';
+import { tradeZone } from './countries.js?v=bf23008';
 
 /**
  * Lignes de la CA3 par taux de TVA, par millésime du formulaire 3310-CA3 — À VALIDER PAR L'EXPERT-
@@ -56,7 +56,7 @@ function exigibleParts(inv, payments, period) {
 
 /**
  * Prépare la CA3 d'une période à partir du Workspace (factures, paiements, dépenses, grand livre).
- * @param {import('./workspace.js?v=1641791').Workspace} ws
+ * @param {import('./workspace.js?v=bf23008').Workspace} ws
  * @param {{ from: string, to: string }} period
  * @param {{ previousCredit?: number }} opts crédit de TVA reporté de la déclaration précédente
  */
@@ -235,7 +235,7 @@ export function prepareCa3(ws, period, { previousCredit = 0 } = {}) {
   }
   const drafts = ws.book.invoices.filter((i) => i.status === 'draft' && !isCommercial(i) && inPeriod(i.issueDate || '', period));
   if (drafts.length) warnings.push(`${drafts.length} facture(s) en brouillon datée(s) de la période ne sont pas prises en compte.`);
-  const openTx = ws.transactions.filter((t) => t.status === 'open' && inPeriod(t.date, period));
+  const openTx = ws.transactions.filter((t) => t.status === 'open' && t.amount && inPeriod(t.date, period));
   if (openTx.length)
     warnings.push(`${openTx.length} mouvement(s) bancaire(s) de la période restent à justifier : des encaissements ou des dépenses peuvent manquer.`);
 

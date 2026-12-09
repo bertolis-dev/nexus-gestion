@@ -2,13 +2,13 @@
  * Écran « compta ».
  */
 
-import { generalLedgerCsv, journalsCsv, trialBalanceCsv } from '../../core/exports.js?v=1641791';
-import { checkFEC, encodeLatin9, exportFEC } from '../../core/reports.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { canValidate, frDate, today, ui, ws } from '../state.js?v=1641791';
-import { download, save, toast } from '../store.js?v=1641791';
-import { openArchive } from '../views/archives.js?v=1641791';
+import { generalLedgerCsv, journalsCsv, trialBalanceCsv } from '../../core/exports.js?v=bf23008';
+import { checkFEC, encodeLatin9, exportFEC } from '../../core/reports.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { canValidate, frDate, today, ui, ws } from '../state.js?v=bf23008';
+import { download, save, toast } from '../store.js?v=bf23008';
+import { openArchive } from '../views/archives.js?v=bf23008';
 
 /** Actions « compta » : data-action → fonction. */
 export const actionsTable = {

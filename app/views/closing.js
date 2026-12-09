@@ -2,18 +2,18 @@
  * Écran « closing ».
  */
 
-import { INVENTORY_TYPES, allocationProposal, balanceSheet, closingChecklist, fiscalYearLabel, incomeStatement } from '../../core/closing.js?v=1641791';
-import { addDays } from '../../core/dates.js?v=1641791';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=1641791';
-import { parseEuros } from '../../core/money.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { cloudState, eur, frDate, pct, setWs, today, ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
-import { openStructure } from '../sync-ui.js?v=1641791';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=1641791';
+import { INVENTORY_TYPES, allocationProposal, balanceSheet, closingChecklist, fiscalYearLabel, incomeStatement } from '../../core/closing.js?v=bf23008';
+import { addDays } from '../../core/dates.js?v=bf23008';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=bf23008';
+import { parseEuros } from '../../core/money.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { cloudState, eur, frDate, pct, setWs, today, ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
+import { openStructure } from '../sync-ui.js?v=bf23008';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=bf23008';
 
 // ------------------------------------------------------------------ clôture de l'exercice (lot 3)
 
@@ -57,24 +57,42 @@ export function statementTable(title, rows, total, totalLabel) {
   </div>`;
 }
 
+/** Dépenses et mouvements bancaires dont le justificatif est dans le stockage (mode connecté). */
+export const attachedIds = () =>
+  new Set(cloudState.documents.filter((d) => d.linked_entity === 'purchase' || d.linked_entity === 'transaction').map((d) => d.linked_id));
+
 export function viewClosing() {
   const fy = ws.company.fiscalYear;
-  const checklist = closingChecklist(ws, { today: today() });
+  const checklist = closingChecklist(ws, { today: today(), attached: attachedIds() });
   const inventory = ws.ledger.entries.filter((e) => e.source?.kind === 'inventory');
   const pnl = incomeStatement(ws.ledger);
   const bs = balanceSheet(ws.ledger);
   const isCompanyTax = ws.company.taxRegime === 'is-reel';
   const opts = ui.isOptions || { addBacks: '', previousLosses: '', reducedRateEligible: true };
-  const toCents = (s) => {
+  // Saisie illisible (« abc ») ou négative : message, et ni calcul ni comptabilisation de l'impôt.
+  const toCents = (s, label) => {
+    if (!String(s ?? '').trim()) return 0;
+    let v;
     try {
-      return s ? parseEuros(s) : 0;
+      v = parseEuros(s);
     } catch {
-      return 0;
+      throw new Error(`${label} : montant illisible (exemple : 1 200,50).`);
     }
+    if (v < 0) throw new Error(`${label} : le montant ne peut pas être négatif.`);
+    return v;
   };
-  const is = isCompanyTax
-    ? ws.computeCorporateTax({ addBacks: toCents(opts.addBacks), previousLosses: toCents(opts.previousLosses), reducedRateEligible: opts.reducedRateEligible })
-    : null;
+  let is = null;
+  let isError = '';
+  if (isCompanyTax)
+    try {
+      is = ws.computeCorporateTax({
+        addBacks: toCents(opts.addBacks, 'Charges non déductibles à réintégrer'),
+        previousLosses: toCents(opts.previousLosses, 'Déficits des années précédentes'),
+        reducedRateEligible: opts.reducedRateEligible,
+      });
+    } catch (err) {
+      isError = err.message;
+    }
   const isPaid = ws.ledger
     .lines()
     .filter((l) => l.account === '444000' && l.entry.source?.type !== 'corporate-tax')
@@ -183,39 +201,44 @@ export function viewClosing() {
               ><input type="checkbox" data-is="reducedRateEligible" ${opts.reducedRateEligible ? raw('checked') : ''} />Taux réduit de 15 % applicable (chiffre
               d'affaires &lt; 10 M€, capital entièrement libéré et détenu à 75 % au moins par des personnes physiques)</label
             >
-            <table class="table">
-              <tbody>
-                <tr>
-                  <td>Résultat avant impôt</td>
-                  <td class="num">${eur(pnl.resultBeforeTax)}</td>
-                </tr>
-                <tr>
-                  <td>Bénéfice imposable</td>
-                  <td class="num">${eur(is.taxable)}</td>
-                </tr>
-                <tr>
-                  <td>dont à 15 %</td>
-                  <td class="num">${eur(is.atReduced)}</td>
-                </tr>
-                <tr>
-                  <td>dont à 25 %</td>
-                  <td class="num">${eur(is.atNormal)}</td>
-                </tr>
-                <tr>
-                  <td><strong>Impôt de l'exercice</strong></td>
-                  <td class="num"><strong>${eur(is.tax)}</strong></td>
-                </tr>
-                <tr>
-                  <td>Acomptes déjà versés</td>
-                  <td class="num">${eur(isPaid)}</td>
-                </tr>
-                <tr>
-                  <td><strong>${is.tax - isPaid >= 0 ? 'Solde à payer' : 'Excédent à récupérer'}</strong></td>
-                  <td class="num"><strong>${eur(Math.abs(is.tax - isPaid))}</strong></td>
-                </tr>
-              </tbody>
-            </table>
-            <div><button class="btn btn-primary" data-action="is-book" data-tax="${is.tax}">Comptabiliser l'impôt (${eur(is.tax)})</button></div>
+            ${isError ? html`<div class="issues-box" role="alert">${isError}</div>` : ''}
+            ${
+              is
+                ? html`<table class="table">
+                      <tbody>
+                        <tr>
+                          <td>Résultat avant impôt</td>
+                          <td class="num">${eur(pnl.resultBeforeTax)}</td>
+                        </tr>
+                        <tr>
+                          <td>Bénéfice imposable</td>
+                          <td class="num">${eur(is.taxable)}</td>
+                        </tr>
+                        <tr>
+                          <td>dont à 15 %</td>
+                          <td class="num">${eur(is.atReduced)}</td>
+                        </tr>
+                        <tr>
+                          <td>dont à 25 %</td>
+                          <td class="num">${eur(is.atNormal)}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>Impôt de l'exercice</strong></td>
+                          <td class="num"><strong>${eur(is.tax)}</strong></td>
+                        </tr>
+                        <tr>
+                          <td>Acomptes déjà versés</td>
+                          <td class="num">${eur(isPaid)}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>${is.tax - isPaid >= 0 ? 'Solde à payer' : 'Excédent à récupérer'}</strong></td>
+                          <td class="num"><strong>${eur(Math.abs(is.tax - isPaid))}</strong></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div><button class="btn btn-primary" data-action="is-book" data-tax="${is.tax}">Comptabiliser l'impôt (${eur(is.tax)})</button></div>`
+                : ''
+            }
             <p class="form-hint">
               Solde à payer au plus tard le 15 du 4e mois suivant la clôture (15 mai pour un exercice clos le 31 décembre). Calcul à faire valider par votre
               expert-comptable.
@@ -312,7 +335,7 @@ export function allocationCard() {
 /** Passe à l'exercice suivant après la clôture (et l'enregistre en base en mode connecté). */
 export async function closeYearFlow() {
   const fy = ws.company.fiscalYear;
-  const pending = closingChecklist(ws, { today: today() }).filter((i) => !i.ok);
+  const pending = closingChecklist(ws, { today: today(), attached: attachedIds() }).filter((i) => !i.ok);
   const warning = pending.length
     ? ` Attention, ${pending.length} point(s) de la check-list ne sont pas réglés : ${pending.map((i) => i.detail).join(' ; ')}.`
     : '';

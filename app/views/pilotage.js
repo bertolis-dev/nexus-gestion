@@ -3,16 +3,16 @@
  * écrans : temps passé (Factures), trajets (Dépenses), stock (Paramètres › Catalogue), espace client (fiche client).
  */
 
-import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=1641791';
-import { BUDGET_LINES, budgetReport } from '../../core/budget.js?v=1641791';
-import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=1641791';
-import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=1641791';
-import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=1641791';
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { isMicro } from '../render.js?v=1641791';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=1641791';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=1641791';
-import { isOwner, prefs } from '../actions/pilotage.js?v=1641791';
+import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=bf23008';
+import { BUDGET_LINES, budgetReport, cleanBudget } from '../../core/budget.js?v=bf23008';
+import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=bf23008';
+import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=bf23008';
+import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=bf23008';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { isMicro } from '../render.js?v=bf23008';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=bf23008';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=bf23008';
+import { isOwner, prefs } from '../actions/pilotage.js?v=bf23008';
 
 /** Préférence de saisie : réglage de l'entreprise, sinon celle gardée sur cet appareil (collaborateur). */
 const pref = (k) => ws.company[k] ?? prefs()[k];
@@ -84,8 +84,9 @@ function deadlinesTab() {
 }
 
 function budgetTab() {
-  const budget = ws.currentBudget();
-  const r = budgetReport(ws.ledger, ws.company.fiscalYear, budget, today());
+  // Un budget enregistré invalide (montant hors limites) est ignoré et signalé, sans bloquer l'onglet.
+  const r = budgetReport(ws.ledger, ws.company.fiscalYear, ws.currentBudget(), today());
+  const budget = cleanBudget(ws.currentBudget()).valid;
   const hasBudget = Object.keys(budget).length > 0;
   const f = ui.budgetForm || {};
   const bar = (row) => {
@@ -150,6 +151,7 @@ function budgetTab() {
         Montants HT sur l’année entière ; laissez vide ce qui ne vous concerne pas. Nexus compare ensuite au réalisé, mois après mois.
       </p>
       ${errorBox(f.error)}
+      ${r.invalid.length ? errorBox(`Montant enregistré invalide, ignoré : ${r.invalid.join(', ')}. Saisissez-le à nouveau puis enregistrez le budget.`) : ''}
       <div class="form-grid">
         ${BUDGET_LINES.map((b) => field(b.label, html`<input class="input" name="${b.key}" inputmode="decimal" value="${f[b.key] ?? euros(budget[b.key])}" placeholder="0" />`))}
       </div>

@@ -5,18 +5,36 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=1641791';
-import { addDays } from '../dates.js?v=1641791';
-import { stockLevels } from '../stock.js?v=1641791';
-import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=1641791';
-import { computeTotals } from '../invoices.js?v=1641791';
-import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=1641791';
-import { cartTotals } from '../pos/cart.js?v=1641791';
-import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=1641791';
-import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=1641791';
-import { posStats } from '../pos/stats.js?v=1641791';
+import { divRound, sum, vatFromHt } from '../money.js?v=bf23008';
+import { addDays } from '../dates.js?v=bf23008';
+import { stockLevels } from '../stock.js?v=bf23008';
+import { buildReturn, buildSale, closeSession, returnedByLine, sessionSummary, ticketNumber } from '../pos/sale.js?v=bf23008';
+import { computeTotals } from '../invoices.js?v=bf23008';
+import { CARD_ACCOUNT, closingGapEntry, payoutEntry, posReturnEntry, posSaleEntry } from '../pos/entries.js?v=bf23008';
+import { cartTotals } from '../pos/cart.js?v=bf23008';
+import { loyaltyBalance, loyaltyRule, saleLoyalty } from '../pos/loyalty.js?v=bf23008';
+import { inventoryMoves, inventoryRows } from '../pos/inventory.js?v=bf23008';
+import { posStats } from '../pos/stats.js?v=bf23008';
 
 export const emptyPos = () => ({ sessions: [], sales: [], returns: [], payouts: [], counters: {} });
+
+/**
+ * Clôture bloquée par des ventes hors connexion pas encore enregistrées : celles en attente partent au
+ * retour du réseau ; celles refusées par le serveur attendent une action (cause corrigée puis renvoi,
+ * ou rattachement à la caisse ouverte), elles ne partiront pas seules.
+ */
+export function pendingCloseMessage(waiting) {
+  const refused = waiting.filter((p) => p.status === 'refused').length;
+  const queued = waiting.length - refused;
+  const s = (n) => (n > 1 ? 's' : '');
+  const parts = [];
+  if (queued) parts.push(`${queued} vente${s(queued)} hors connexion en attente d’envoi (envoi automatique au retour du réseau)`);
+  if (refused)
+    parts.push(
+      `${refused} vente${s(refused)} hors connexion refusée${s(refused)} par le serveur : corrigez la cause indiquée dans « Ventes en attente » puis renvoyez-${refused > 1 ? 'les' : 'la'}`,
+    );
+  return `Clôture impossible : ${parts.join(' ; ')}.`;
+}
 
 /** HT d'un TTC tel que HT + TVA(HT) redonne exactement le TTC quand c'est possible. */
 export function htForTtc(ttc, rateBp) {
@@ -72,7 +90,7 @@ export const posMethods = {
   closeRegister(sessionId, { countedCash, at, user, mode = 'live' }) {
     const idx = this._pos().sessions.findIndex((x) => x.id === sessionId);
     const { pending, ...summary } = this.sessionSummary(sessionId);
-    if (pending) throw new Error(`${pending} vente${pending > 1 ? 's' : ''} hors connexion en attente d’envoi : la clôture attend leur enregistrement.`);
+    if (pending) throw new Error(pendingCloseMessage(this._posPending().filter((p) => p.sessionId === sessionId)));
     const closed = closeSession(this._pos().sessions[idx], summary, { countedCash, at, user });
     this._pos().sessions[idx] = closed;
     const entry = mode === 'live' ? closingGapEntry(closed) : null;
@@ -169,11 +187,19 @@ export const posMethods = {
     return this._atomic(() => moves.map((m) => this.addStockMove(m)));
   },
 
-  /** Retour sur un ticket : espèces rendues aussitôt ; carte en attente de la confirmation du prestataire. */
+  /**
+   * Retour sur un ticket (démonstration, mode local) : espèces rendues aussitôt, caisse ouverte exigée
+   * comme par la base (le remboursement sort du tiroir et compte dans les espèces attendues) ; carte en
+   * attente de la confirmation du prestataire. Même identifiant → même retour (double envoi).
+   */
   recordReturn(saleId, { id, number, at, user, reason, wanted, refundMethod }) {
     return this._atomic(() => {
+      const known = id && this._pos().returns.find((r) => r.id === id);
+      if (known) return known;
       const sale = this.posSale(saleId);
       if (!sale) throw new Error('Ticket introuvable.');
+      if (refundMethod !== 'card' && !this.currentSession(sale.registerId))
+        throw new Error('Ouvrez la caisse pour rembourser en espèces (le remboursement sort du tiroir).');
       const ret = buildReturn(sale, this._pos().returns, {
         id: id || this._id('R'),
         number: number || this._posNumber('R', at, sale.mode),
@@ -188,6 +214,18 @@ export const posMethods = {
       if (ret.refund.status === 'done' && ret.mode === 'live' && ret.totals.totalTtc) ret.entryId = this.ledger.addDraft(posReturnEntry(ret)).id;
       return ret;
     });
+  },
+
+  /**
+   * Retour enregistré par la base (mode connecté) : contrôles déjà faits par pos_record_return, gardé
+   * tel quel (sans recontrôle local qui pourrait le refuser après coup) ; même identifiant → même retour.
+   */
+  applyReturn(ret) {
+    const known = this._pos().returns.find((r) => r.id === ret.id);
+    if (known) return known;
+    this._pos().returns.push(ret);
+    if (ret.refund.status === 'done' && ret.mode === 'live' && ret.totals.totalTtc) ret.entryId = this.ledger.addDraft(posReturnEntry(ret)).id;
+    return ret;
   },
 
   /** Remboursement carte confirmé (ou refusé) par le prestataire. */

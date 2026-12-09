@@ -4,16 +4,16 @@
  * validées (il ne peut contenir que des écritures définitives) ; sinon la check-list le signale.
  */
 
-import { closingChecklist, fiscalYearLabel } from './closing.js?v=1641791';
-import { generalLedgerCsv, trialBalanceCsv } from './exports.js?v=1641791';
-import { encodeLatin9, exportFEC } from './reports.js?v=1641791';
-import { createZip } from './zip.js?v=1641791';
+import { closingChecklist, fiscalYearLabel } from './closing.js?v=bf23008';
+import { generalLedgerCsv, trialBalanceCsv } from './exports.js?v=bf23008';
+import { encodeLatin9, exportFEC } from './reports.js?v=bf23008';
+import { createZip } from './zip.js?v=bf23008';
 
 const utf8 = (s) => new TextEncoder().encode(s);
 const frDate = (iso) => iso.split('-').reverse().join('/');
 
 /** @returns {{ fileName, fiscalYear, files: {name, data}[], zip: Uint8Array, fecIncluded: boolean }} */
-export function closingPackage(ws, { today, date = new Date() }) {
+export function closingPackage(ws, { today, date = new Date(), attached = null }) {
   const { siren, name } = ws.company;
   const fy = ws.company.fiscalYear;
   const label = fiscalYearLabel(fy);
@@ -28,7 +28,7 @@ export function closingPackage(ws, { today, date = new Date() }) {
   }
   files.push({ name: `balance-${siren}-${label}.csv`, data: utf8(trialBalanceCsv(ws.ledger)) });
   files.push({ name: `grand-livre-${siren}-${label}.csv`, data: utf8(generalLedgerCsv(ws.ledger)) });
-  const items = closingChecklist(ws, { today });
+  const items = closingChecklist(ws, { today, attached });
   const text = [
     `Dossier de clôture — ${name} — SIREN ${siren}`,
     `Exercice du ${frDate(fy.start)} au ${frDate(fy.end)} — préparé le ${frDate(today)} avec Nexus Gestion`,

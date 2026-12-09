@@ -12,9 +12,9 @@
  * le validateur de la PA retenue.
  */
 
-import { tradeZone } from './countries.js?v=1641791';
-import { isCommercial, lineHt, issuerName } from './invoices.js?v=1641791';
-import { sum, vatFromHt } from './money.js?v=1641791';
+import { tradeZone } from './countries.js?v=bf23008';
+import { isCommercial, lineHt, issuerName } from './invoices.js?v=bf23008';
+import { sum, vatFromHt } from './money.js?v=bf23008';
 
 const NS = {
   rsm: 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
@@ -39,21 +39,30 @@ export function splitAddress(address = '') {
   return { line: m[1].replace(/,\s*$/, '').trim(), postcode: m[2], city: m[3].trim() };
 }
 
+const REVERSE_CHARGE = { code: 'AE', reason: 'Autoliquidation', reasonCode: 'VATEX-EU-AE' };
+const INTRA_EU_SUPPLY = { code: 'K', reason: 'Livraison intracommunautaire exonérée, art. 262 ter I du CGI', reasonCode: 'VATEX-EU-IC' };
+
+/**
+ * Catégorie d'une ligne : celle de la facture, sauf sur une facture mixte à un professionnel de l'UE
+ * (catégorie K) où les prestations de services sont autoliquidées (AE, art. 283-2 du CGI), non
+ * exonérées comme les livraisons de biens.
+ */
+export const lineCategory = (cat, line) => (cat.code === 'K' && line.nature === 'services' ? REVERSE_CHARGE : cat);
+
 /**
  * Catégorie de TVA EN 16931 (UNCL5305) d'une facture :
  *  S  = taux normal / réduit ; E = exonéré (franchise en base 293 B) ;
  *  AE = autoliquidation (prestation de services intra-UE) ; K = livraison intracommunautaire.
  */
 export function vatCategory(inv, issuer) {
-  if (issuer.vatRegime === 'franchise') return { code: 'E', reason: 'TVA non applicable, art. 293 B du CGI', reasonCode: 'VATEX-FR-FRANCHISE' };
+  // Avoir d'une facture émise avant le passage en franchise : il reprend la TVA de la facture (keepVat),
+  // donc ses catégories (une catégorie E ne peut porter aucune TVA, BR-E-10).
+  const keptVat = inv.keepVat && (inv.totals?.totalVat || 0) !== 0;
+  if (issuer.vatRegime === 'franchise' && !keptVat) return { code: 'E', reason: 'TVA non applicable, art. 293 B du CGI', reasonCode: 'VATEX-FR-FRANCHISE' };
   const c = inv.client || {};
   const zone = tradeZone(c.country);
   const services = inv.operationNature === 'services';
-  if (zone === 'UE' && c.type !== 'B2C') {
-    return services
-      ? { code: 'AE', reason: 'Autoliquidation', reasonCode: 'VATEX-EU-AE' }
-      : { code: 'K', reason: 'Livraison intracommunautaire exonérée, art. 262 ter I du CGI', reasonCode: 'VATEX-EU-IC' };
-  }
+  if (zone === 'UE' && c.type !== 'B2C') return services ? REVERSE_CHARGE : INTRA_EU_SUPPLY;
   if (zone === 'HORS_UE' && !services && inv.totals.totalVat === 0) {
     return { code: 'G', reason: 'Exportation hors de l’Union européenne, art. 262 I du CGI', reasonCode: 'VATEX-EU-G' };
   }
@@ -132,7 +141,8 @@ export function buildCii(inv) {
 
   const lines = inv.lines.map((l, i) => {
     const net = lineHt(l);
-    const lineRate = cat.code === 'S' ? l.vatRateBp : 0;
+    const lc = lineCategory(cat, l);
+    const lineRate = lc.code === 'S' ? l.vatRateBp : 0;
     return `
     <ram:IncludedSupplyChainTradeLineItem>
       <ram:AssociatedDocumentLineDocument><ram:LineID>${i + 1}</ram:LineID></ram:AssociatedDocumentLineDocument>
@@ -142,24 +152,32 @@ export function buildCii(inv) {
       </ram:SpecifiedLineTradeAgreement>
       <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="C62">${quantity(l.qty)}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
       <ram:SpecifiedLineTradeSettlement>
-        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${categoryFor(cat, lineRate)}</ram:CategoryCode>${cat.code === 'O' ? '' : `<ram:RateApplicablePercent>${rate(lineRate)}</ram:RateApplicablePercent>`}</ram:ApplicableTradeTax>
+        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${categoryFor(lc, lineRate)}</ram:CategoryCode>${lc.code === 'O' ? '' : `<ram:RateApplicablePercent>${rate(lineRate)}</ram:RateApplicablePercent>`}</ram:ApplicableTradeTax>
         ${l.discountBp ? `<ram:SpecifiedTradeAllowanceCharge><ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator><ram:ActualAmount>${amount(lineHt({ ...l, discountBp: 0 }) - net)}</ram:ActualAmount><ram:Reason>Remise</ram:Reason></ram:SpecifiedTradeAllowanceCharge>` : ''}
         <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>${amount(net)}</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
       </ram:SpecifiedLineTradeSettlement>
     </ram:IncludedSupplyChainTradeLineItem>`;
   });
 
-  const taxes = inv.totals.vatBreakdown.map(
-    (v) => `
+  // Ventilation par catégorie et taux : facture mixte à un professionnel de l'UE → un groupe K (biens) et un groupe AE (services).
+  const groups =
+    cat.code === 'K' && inv.lines.some((l) => lineCategory(cat, l) !== cat)
+      ? [INTRA_EU_SUPPLY, REVERSE_CHARGE]
+          .map((gc) => ({ cat: gc, lines: inv.lines.filter((l) => lineCategory(cat, l) === gc) }))
+          .filter((g) => g.lines.length)
+          .map((g) => ({ cat: g.cat, rateBp: 0, vat: 0, base: sum(g.lines.map(lineHt)) }))
+      : inv.totals.vatBreakdown.map((v) => ({ cat, ...v }));
+  const taxes = groups.map(
+    ({ cat: gc, ...v }) => `
       <ram:ApplicableTradeTax>
         <ram:CalculatedAmount>${amount(v.vat)}</ram:CalculatedAmount>
         <ram:TypeCode>VAT</ram:TypeCode>
-        ${cat.reason ? `<ram:ExemptionReason>${xmlEscape(cat.reason)}</ram:ExemptionReason>` : ''}
+        ${gc.reason ? `<ram:ExemptionReason>${xmlEscape(gc.reason)}</ram:ExemptionReason>` : ''}
         <ram:BasisAmount>${amount(v.base)}</ram:BasisAmount>
-        <ram:CategoryCode>${categoryFor(cat, cat.code === 'S' ? v.rateBp : 0)}</ram:CategoryCode>
-        ${cat.reasonCode ? `<ram:ExemptionReasonCode>${cat.reasonCode}</ram:ExemptionReasonCode>` : ''}
-        ${categoryFor(cat, v.rateBp) === 'S' ? `<ram:DueDateTypeCode>${vatOnReceipt ? '72' : '5'}</ram:DueDateTypeCode>` : ''}
-        ${cat.code === 'O' ? '' : `<ram:RateApplicablePercent>${rate(cat.code === 'S' ? v.rateBp : 0)}</ram:RateApplicablePercent>`}
+        <ram:CategoryCode>${categoryFor(gc, gc.code === 'S' ? v.rateBp : 0)}</ram:CategoryCode>
+        ${gc.reasonCode ? `<ram:ExemptionReasonCode>${gc.reasonCode}</ram:ExemptionReasonCode>` : ''}
+        ${categoryFor(gc, v.rateBp) === 'S' ? `<ram:DueDateTypeCode>${vatOnReceipt ? '72' : '5'}</ram:DueDateTypeCode>` : ''}
+        ${gc.code === 'O' ? '' : `<ram:RateApplicablePercent>${rate(gc.code === 'S' ? v.rateBp : 0)}</ram:RateApplicablePercent>`}
       </ram:ApplicableTradeTax>`,
   );
 

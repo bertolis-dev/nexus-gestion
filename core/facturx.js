@@ -7,8 +7,8 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=1641791';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, printedMentions } from './doc-i18n.js?v=1641791';
+import { issuerName } from './invoices.js?v=bf23008';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from './doc-i18n.js?v=bf23008';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -153,11 +153,12 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     x0 = M + logoImg.width * scale + 12;
   }
   text(issuerName(issuer), x0, y - 14, { size: 14, font: bold, c: NAVY });
+  // Forme juridique et capital (« EURL au capital de 1 000 € », C. com. art. R123-238), puis RCS.
   const issuerLines = [
     issuer.address,
     issuer.siren ? `SIREN ${issuer.siren}` : '',
     issuer.vatNumber ? `${L.vatNo} ${issuer.vatNumber}` : '',
-    [issuer.registration, issuer.capital ? `${L.capital} ${issuer.capital}` : ''].filter(Boolean).join(' · '),
+    [legalFormLine(issuer, lang), issuer.registration].filter(Boolean).join(' · '),
   ].filter(Boolean);
   issuerLines.forEach((l, i) => text(l, x0, y - 30 - i * 12, { size: 9, c: MUTED }));
   const right = A4[0] - M;
@@ -166,11 +167,15 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   text(`${L.date}${colon} ${frDate(invoice.issueDate)}`, right, y - 50, { size: 9.5, c: MUTED, align: 'right' });
   const dueLabel = { quote: L.validUntil, order: L.plannedDelivery, delivery: L.deliveredOn }[invoice.type];
   const dueText = dueLabel ? `${dueLabel} ${frDate(invoice.dueDate)}` : `${L.dueDate}${colon} ${frDate(invoice.dueDate)}`;
-  if (invoice.dueDate) text(dueText, right, y - 63, { size: 9.5, c: MUTED, align: 'right' });
-  if (invoice.creditOf) text(L.creditOf(invoice.creditOf), right, y - 76, { size: 9.5, c: MUTED, align: 'right' });
   const refs = [invoice.orderRef, invoice.clientRef ? `${lang === 'en' ? 'Ref.' : 'Réf.'} ${invoice.clientRef}` : ''].filter(Boolean).join(' · ');
-  if (refs && !invoice.creditOf) text(refs, right, y - 76, { size: 9.5, c: MUTED, align: 'right' });
-  y -= Math.max(40 + issuerLines.length * 12, 86);
+  // Un avoir n'a pas d'échéance (rien à payer) ; nature des opérations sur les factures, acomptes et avoirs.
+  const headLines = [
+    invoice.dueDate && invoice.type !== 'credit' ? dueText : '',
+    invoice.creditOf ? L.creditOf(invoice.creditOf) : refs,
+    noPrices || ['quote', 'order'].includes(invoice.type) ? '' : natureLine(invoice.operationNature, lang),
+  ].filter(Boolean);
+  headLines.forEach((l, i) => text(l, right, y - 63 - i * 13, { size: 9.5, c: MUTED, align: 'right' }));
+  y -= Math.max(40 + issuerLines.length * 12, 73 + headLines.length * 13, 86);
   page.drawRectangle({ x: M, y, width: 64, height: 3, color: color(GOLD) });
   y -= 22;
 
@@ -211,7 +216,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   for (const l of invoice.lines || []) {
     const labelLines = wrap(l.label, 9.5, cols.qty - cols.label - 50);
     // Remise de la ligne : mention obligatoire (C. com. art. L.441-9), sous la désignation.
-    if (l.discountBp && !noPrices) labelLines.push(L.discount(rate(l.discountBp)));
+    if (l.discountBp && !noPrices) labelLines.push(lineDiscount(l, lang));
     const h = labelLines.length * 12 + 8;
     ensure(h);
     labelLines.forEach((t, i) => text(t, cols.label, y - i * 12, { size: 9.5 }));

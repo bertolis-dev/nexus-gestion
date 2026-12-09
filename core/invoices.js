@@ -4,18 +4,18 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=1641791';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=1641791';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=1641791';
-import { tradeZone } from './countries.js?v=1641791';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=1641791';
-import { addDays } from './dates.js?v=1641791';
-import { legalMentions } from './mentions.js?v=1641791';
-import { vatSplit } from './invoice-vat.js?v=1641791';
-import { docLang } from './doc-i18n.js?v=1641791';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=bf23008';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=bf23008';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=bf23008';
+import { tradeZone } from './countries.js?v=bf23008';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=bf23008';
+import { addDays } from './dates.js?v=bf23008';
+import { legalMentions } from './mentions.js?v=bf23008';
+import { vatSplit } from './invoice-vat.js?v=bf23008';
+import { docLang } from './doc-i18n.js?v=bf23008';
 
-export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=1641791';
-export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=1641791';
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=bf23008';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=bf23008';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 
@@ -381,11 +381,24 @@ export class InvoiceBook {
     });
   }
 
-  /** Avoir total ou partiel lié à une facture émise. */
+  /**
+   * Raison pour laquelle une facture émise ne peut plus recevoir d'avoir (message à afficher), ou null.
+   * Mêmes règles qu'à l'émission de l'avoir (issue) : vérifiées avant de créer un brouillon impossible à émettre.
+   */
+  creditBlocker(inv) {
+    if (inv.status !== 'issued' || inv.type === 'credit' || isCommercial(inv)) return 'Un avoir se rattache à une facture émise.';
+    const final = this.invoices.find((i) => i.status === 'issued' && (i.deposits || []).some((d) => d.id === inv.id));
+    if (final) return `L'acompte ${inv.number} est déjà déduit de la facture ${final.number} : faites l'avoir sur la facture ${final.number}.`;
+    const credited = sum(creditsOf(this.invoices, inv).map((c) => c.totals.totalTtc));
+    if (credited >= inv.totals.totalTtc) return `La facture ${inv.number} est déjà entièrement annulée par avoir : il ne reste rien à créditer.`;
+    return null;
+  }
+
+  /** Avoir total ou partiel lié à une facture émise (langue de la facture reprise). */
   createCreditNote(invoiceId, { issueDate, lines, reason = '' }) {
     const original = this.get(invoiceId);
-    if (original.status !== 'issued' || original.type === 'credit' || isCommercial(original))
-      throw new InvoiceError('Un avoir se rattache à une facture émise.');
+    const blocker = this.creditBlocker(original);
+    if (blocker) throw new InvoiceError(blocker);
     return this.createDraft({
       type: 'credit',
       series: original.series,
@@ -395,6 +408,7 @@ export class InvoiceBook {
       dueDate: issueDate,
       reason,
       lines: structuredClone(lines || original.lines),
+      ...(original.lang ? { lang: original.lang } : {}),
     });
   }
 

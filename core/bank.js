@@ -4,13 +4,13 @@
  * Qonto, ou empreinte date|montant|libellé|rang pour le CSV), et un ré-import ne crée aucun doublon.
  */
 
-import { divRound, sum } from './money.js?v=1641791';
+import { divRound, sum } from './money.js?v=bf23008';
 
 /** Compte bancaire principal (512000), créé avec l'entreprise ; « default » le relie à sa ligne en base. */
 export const DEFAULT_BANK_ACCOUNT = { id: 'default', label: 'Compte principal', glAccount: '512000', provider: 'manual', ibanLast4: null };
 
 // Lecture des relevés (CSV, OFX…) : voir bank-import.js ; réexportée pour les appels existants.
-export { parseBankCsv, parseOfx } from './bank-import.js?v=1641791';
+export { parseBankCsv, parseOfx } from './bank-import.js?v=bf23008';
 
 const norm = (s) =>
   s
@@ -29,7 +29,8 @@ export function mergeTransactions(existing, incoming) {
   const added = [];
   for (const { legacyId, ...t } of incoming) {
     const old = legacyId && byId.get(legacyId);
-    if (byId.has(t.id) || (old && (old.accountId || 'default') === (t.accountId || 'default'))) continue;
+    // Mouvement à 0 € (synchronisation bancaire) : rien à rapprocher, jamais ajouté.
+    if (!t.amount || byId.has(t.id) || (old && (old.accountId || 'default') === (t.accountId || 'default'))) continue;
     byId.set(t.id, t);
     added.push(t);
   }

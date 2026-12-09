@@ -4,11 +4,29 @@
  * correction est un retour (opération en moins) rattaché à la vente.
  */
 
-import { divRound, sum } from '../money.js?v=1641791';
-import { cartTotals, lineTtc } from './cart.js?v=1641791';
-import { PaymentError, checkPayments, methodTotals } from './payments.js?v=1641791';
+import { divRound, sum } from '../money.js?v=bf23008';
+import { cartTotals, lineTtc } from './cart.js?v=bf23008';
+import { PaymentError, checkPayments, methodTotals } from './payments.js?v=bf23008';
 
 export class SaleError extends Error {}
+
+/**
+ * Ticket à 0,00 € (remise de 100 %) : refusé, ici comme par la base (un règlement d'au moins un centime
+ * est exigé). Une vente porte un règlement : sans encaissement il n'y a ni recette à enregistrer ni
+ * ticket à remettre ; un article offert est une sortie de stock, pas une vente.
+ */
+export const ZERO_TICKET =
+  'Ticket à 0,00 € : rien à encaisser. Retirez la remise ; un article offert se note en correction de stock (« Entrée ou correction de stock », sous le catalogue).';
+
+/**
+ * Retour qui compte comme rendu (quantités, plafond carte, stock, facture du ticket) : tous, sauf ceux
+ * dont le remboursement carte a été refusé par le prestataire — le client n'a rien reçu, le retour peut
+ * être refait (en espèces par exemple). Même règle dans la base (migration 0037, pos_record_return).
+ */
+export const countsAsReturned = (r) => r.refund?.status !== 'failed';
+
+/** Quantité rendue : positive, 3 décimales au plus (comme les quantités du ticket). */
+const qtyOk = (q) => q > 0 && Math.abs(q * 1000 - Math.round(q * 1000)) < 1e-6;
 
 const pad = (n, w) => String(n).padStart(w, '0');
 /** Jour de l'opération à l'heure de Paris (une vente à 23 h 30 reste sur sa journée). */
@@ -26,8 +44,8 @@ export const ticketNumber = (prefix, year, n, mode = 'live') => `${mode === 'tes
 export function buildSale({ id, number, registerId, sessionId, cashier, at, mode = 'live', lines, payments, loyalty = null, localAt = null, offline = null }) {
   if (!lines.length) throw new SaleError('Le panier est vide.');
   const totals = cartTotals(lines);
-  if (!totals.totalTtc) throw new SaleError('Le total du ticket est nul.');
   if (lines.some((l) => !Number.isSafeInteger(l.loyaltyCents || 0) || l.loyaltyCents < 0 || lineTtc(l) < 0)) throw new SaleError('Remise fidélité invalide.');
+  if (!(totals.totalTtc > 0)) throw new SaleError(ZERO_TICKET);
   if (!loyalty && lines.some((l) => l.loyaltyCents)) throw new SaleError('Remise fidélité sans carte de fidélité.');
   try {
     checkPayments(totals.totalTtc, payments);
@@ -54,10 +72,13 @@ export function buildSale({ id, number, registerId, sessionId, cashier, at, mode
   };
 }
 
-/** Quantités et montants déjà rendus par ligne de la vente : { [lineIndex]: { qty, ttc } }. */
+/**
+ * Quantités et montants déjà rendus par ligne de la vente : { [lineIndex]: { qty, ttc } }. Un retour
+ * dont le remboursement a été refusé ne compte pas (countsAsReturned).
+ */
 export function returnedByLine(sale, returns = []) {
   const out = {};
-  for (const r of returns.filter((x) => x.saleId === sale.id)) {
+  for (const r of returns.filter((x) => x.saleId === sale.id && countsAsReturned(x))) {
     for (const l of r.lines) {
       const o = (out[l.lineIndex] ||= { qty: 0, ttc: 0 });
       o.qty = Math.round((o.qty + l.qty) * 1000) / 1000;
@@ -85,6 +106,7 @@ export function buildReturn(sale, previous, { id, number, at, user, reason, want
     if (!line) throw new SaleError('Ligne de ticket inconnue.');
     const qty = Number(w.qty);
     if (!qty) continue;
+    if (!qtyOk(qty)) throw new SaleError(`« ${line.label} » : quantité rendue invalide (un nombre positif, 3 décimales au plus).`);
     const already = done[w.lineIndex] || { qty: 0, ttc: 0 };
     const left = Math.round((line.qty - already.qty) * 1000) / 1000;
     if (!(qty > 0) || qty > left)
@@ -105,8 +127,10 @@ export function buildReturn(sale, previous, { id, number, at, user, reason, want
   }
   if (!lines.length) throw new SaleError('Choisissez au moins un article à rendre.');
   const totals = returnTotals(lines);
+  // Retour à 0,00 € (quantité infime, article offert) : rien à rembourser, pas de numéro de retour.
+  if (!(totals.totalTtc > 0)) throw new SaleError('Montant rendu nul : augmentez la quantité (un retour rembourse au moins 0,01 €).');
   const cardPaid = sum(sale.payments.filter((p) => p.method === 'card').map((p) => p.amount));
-  const cardRefunded = sum(previous.filter((r) => r.saleId === sale.id && r.refund.method === 'card').map((r) => r.refund.amount));
+  const cardRefunded = sum(previous.filter((r) => r.saleId === sale.id && r.refund.method === 'card' && countsAsReturned(r)).map((r) => r.refund.amount));
   if (refundMethod === 'card' && totals.totalTtc > cardPaid - cardRefunded)
     throw new SaleError('Le remboursement sur carte dépasse ce qui reste du paiement par carte de ce ticket.');
   return {

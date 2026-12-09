@@ -6,11 +6,11 @@
  * solde de l'exercice clos, solde estimé de l'exercice terminé non clôturé : core/istax.js).
  */
 
-import { addDays } from './dates.js?v=1641791';
-import { dueOccurrences } from './recurring.js?v=1641791';
-import { computeTotals, isVatExempt } from './invoices.js?v=1641791';
-import { corporateTaxSchedule } from './istax.js?v=1641791';
-import { payrollOutflows } from './payroll.js?v=1641791';
+import { addDays } from './dates.js?v=bf23008';
+import { dueOccurrences } from './recurring.js?v=bf23008';
+import { computeTotals, isVatExempt } from './invoices.js?v=bf23008';
+import { corporateTaxSchedule } from './istax.js?v=bf23008';
+import { payrollOutflows } from './payroll.js?v=bf23008';
 
 /** Délai de paiement d'une dépense sans échéance connue (usage, à valider par l'expert-comptable). */
 export const DEFAULT_SUPPLIER_TERMS_DAYS = 30;
@@ -33,11 +33,12 @@ export function cashForecast(ws, today, { horizons = [30, 60, 90] } = {}) {
     if (due < 0) add(today, 'remboursement', `Avoir ${c.number} à rembourser — ${c.client?.name || ''}`, due);
   }
   for (const t of ws.recurring || []) {
-    const exempt = isVatExempt({ client: t.client, lines: t.lines }, ws.company);
+    const client = ws.recurringClient?.(t) ?? t.client; // fiche client à jour (pays, type)
+    const exempt = isVatExempt({ client, lines: t.lines }, ws.company);
     const ttc = computeTotals({ lines: t.lines }, { franchise: exempt }).totalTtc;
     for (const occ of dueOccurrences({ ...t, nextIndex: t.nextIndex || 0 }, end)) {
       if (occ.date <= today) continue; // déjà facturée (ou à facturer aujourd'hui : comptée avec les factures)
-      add(addDays(occ.date, t.paymentDays ?? 30), 'recurrente', `Facture récurrente — ${t.client?.name || ''}`, ttc);
+      add(addDays(occ.date, t.paymentDays ?? 30), 'recurrente', `Facture récurrente — ${client?.name || ''}`, ttc);
     }
   }
   for (const p of ws.purchases) {
@@ -72,12 +73,12 @@ export function cashForecast(ws, today, { horizons = [30, 60, 90] } = {}) {
       if (balance > 0) add(deadline, 'tva', `TVA ${period.label}`, -balance);
     }
   } else if (ws.company.vatRegime === 'reel-simplifie') {
-    const adv = ws.vatAdvancesDue();
-    const year = today.slice(0, 4);
-    if (adv) {
-      if (`${year}-07-31` >= today) add(`${year}-07-31`, 'tva', 'Acompte de TVA de juillet', -adv.july);
-      if (`${year}-12-31` >= today) add(`${year}-12-31`, 'tva', 'Acompte de TVA de décembre', -adv.december);
-    }
+    // Acompte déjà payé (445810 sur le semestre) : il n'est plus prévu (sinon compté deux fois).
+    const year = Number(today.slice(0, 4));
+    const july = ws.vatAdvanceToPay(year, 7);
+    const december = ws.vatAdvanceToPay(year, 12);
+    if (july && `${year}-07-31` >= today) add(`${year}-07-31`, 'tva', 'Acompte de TVA de juillet', -july);
+    if (december && `${year}-12-31` >= today) add(`${year}-12-31`, 'tva', 'Acompte de TVA de décembre', -december);
   }
 
   if (ws.company.taxRegime?.startsWith('micro')) {

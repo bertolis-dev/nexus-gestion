@@ -6,24 +6,11 @@
  * réactiver dans Paramètres › Alertes par e-mail.
  */
 
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=1641791';
-import { html } from './html.js?v=1641791';
+import { publicRpc as rpc } from './public-rpc.js?v=bf23008';
+import { html } from './html.js?v=bf23008';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
-const SERVICE = 'Service momentanément indisponible : réessayez dans quelques minutes.';
-
-async function rpc(fn, args) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.message || SERVICE);
-  return body;
-}
-
 function show(content) {
   root.innerHTML = html`<header class="portal-header"><h1>Alertes par e-mail · Nexus Gestion</h1></header>
     ${content}`.s;

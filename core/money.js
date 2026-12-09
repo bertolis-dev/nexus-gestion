@@ -3,6 +3,10 @@
  * flottante dans un calcul comptable). Les taux de TVA sont en points de base (2000 = 20 %).
  */
 
+/** Plafond d'un montant saisi (dépense, budget…) : 1 milliard d'euros ; au-delà, c'est une faute de frappe. */
+export const MAX_AMOUNT_CENTS = 100_000_000_000;
+export const TOO_HIGH = 'Montant trop élevé (1 milliard d’euros au maximum).';
+
 export function assertCents(value, label = 'montant') {
   if (!Number.isSafeInteger(value)) {
     throw new TypeError(`${label} doit être un nombre entier de centimes (reçu : ${value})`);

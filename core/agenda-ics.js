@@ -6,7 +6,7 @@
  * sont stables d'un export à l'autre : réimporter le fichier met l'agenda à jour sans doublon.
  */
 
-import { fiscalCalendar } from './fiscal-calendar.js?v=1641791';
+import { fiscalCalendar } from './fiscal-calendar.js?v=bf23008';
 
 const pad = (n) => String(n).padStart(2, '0');
 const endOfMonth = (y, m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
@@ -40,17 +40,22 @@ export function vatDeadlines(ws, today, until) {
       );
     }
   } else if (c.vatRegime === 'reel-simplifie') {
+    // Acomptes seulement s'ils sont dus (CA12 de l'année précédente enregistrée, TVA ≥ 1 000 €) et pas
+    // encore payés : même règle que la liste « À faire » (core/workspace/vat.js vatAdvanceToPay).
+    const toPay = (y, m) => (typeof ws.vatAdvanceToPay === 'function' ? ws.vatAdvanceToPay(y, m) : 0) > 0;
     for (const y of [y0, y0 + 1]) {
-      add(
-        `${y}-07-15`,
-        `Acompte de TVA de juillet ${y}`,
-        'Réel simplifié : 55 % de la TVA de l’année précédente. Date indicative (entre le 15 et le 24 juillet).',
-      );
-      add(
-        `${y}-12-15`,
-        `Acompte de TVA de décembre ${y}`,
-        'Réel simplifié : 40 % de la TVA de l’année précédente. Date indicative (entre le 15 et le 24 décembre).',
-      );
+      if (toPay(y, 7))
+        add(
+          `${y}-07-15`,
+          `Acompte de TVA de juillet ${y}`,
+          'Réel simplifié : 55 % de la TVA de l’année précédente. Date indicative (entre le 15 et le 24 juillet).',
+        );
+      if (toPay(y, 12))
+        add(
+          `${y}-12-15`,
+          `Acompte de TVA de décembre ${y}`,
+          'Réel simplifié : 40 % de la TVA de l’année précédente. Date indicative (entre le 15 et le 24 décembre).',
+        );
     }
     const end = c.fiscalYear?.end;
     if (end)

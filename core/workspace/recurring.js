@@ -3,11 +3,25 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { dueOccurrences, periodLabel, validateTemplate } from '../recurring.js?v=1641791';
-import { addDays } from '../dates.js?v=1641791';
+import { dueOccurrences, periodLabel, validateTemplate } from '../recurring.js?v=bf23008';
+import { addDays } from '../dates.js?v=bf23008';
 
 export const recurringMethods = {
-  saveRecurring(data) {
+  /**
+   * Client d'un modèle : la fiche client actuelle (adresse, SIREN, langue… à jour), retrouvée par son
+   * identifiant ; la copie enregistrée avec le modèle ne sert que si la fiche a été supprimée. Les
+   * modèles enregistrés avant `clientId` portent l'identifiant dans leur copie (`client.id`).
+   */
+  recurringClient(t) {
+    const id = t.clientId ?? t.client?.id;
+    return (id && this.clients.find((c) => c.id === id)) || t.client;
+  },
+
+  saveRecurring(input) {
+    const clientId = input.clientId ?? input.client?.id ?? null;
+    const live = clientId ? this.clients.find((c) => c.id === clientId) : null;
+    // Copie de la fiche gardée en secours (client supprimé depuis) ; la génération relit la fiche à jour.
+    const data = { ...input, clientId, client: live ? structuredClone(live) : input.client };
     const problems = validateTemplate(data);
     if (problems.length) throw new Error(problems[0]);
     if (data.id) {
@@ -43,7 +57,7 @@ export const recurringMethods = {
         const period = periodLabel(occ.date, t.frequency);
         const draft = this.book.createDraft({
           type: 'invoice',
-          client: structuredClone(t.client),
+          client: structuredClone(this.recurringClient(t)),
           issueDate: today,
           dueDate: due,
           lines: t.lines.map((l) => ({ ...l, label: `${l.label} — ${period}` })),

@@ -2,24 +2,24 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { isMicro } from '../render.js?v=1641791';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=1641791';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=1641791';
-import { catalogCategories } from '../../core/catalog.js?v=1641791';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { badge, viewHeader } from '../ui/common.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=1641791';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=1641791';
-import { normalizeIban } from '../../core/epc.js?v=1641791';
-import { stockPanel } from './pilotage.js?v=1641791';
-import { caisseSettingsTab } from './caisse-settings.js?v=1641791';
-import { alertsSettingsTab } from './alerts-settings.js?v=1641791';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=1641791';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=1641791';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { isMicro } from '../render.js?v=bf23008';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=bf23008';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=bf23008';
+import { catalogCategories } from '../../core/catalog.js?v=bf23008';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { badge, viewHeader } from '../ui/common.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=bf23008';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=bf23008';
+import { normalizeIban } from '../../core/epc.js?v=bf23008';
+import { stockPanel } from './pilotage.js?v=bf23008';
+import { caisseSettingsTab } from './caisse-settings.js?v=bf23008';
+import { alertsSettingsTab } from './alerts-settings.js?v=bf23008';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=bf23008';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=bf23008';
 
 // ------------------------------------------------------------------ paramètres
 

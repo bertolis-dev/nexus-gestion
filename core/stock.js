@@ -5,8 +5,8 @@
  * caisse (rapprochées par l'identifiant de l'article).
  */
 
-import { sum } from './money.js?v=1641791';
-import { isCommercial } from './invoices.js?v=1641791';
+import { sum } from './money.js?v=bf23008';
+import { isCommercial } from './invoices.js?v=bf23008';
 
 const key = (label) =>
   String(label || '')
@@ -29,13 +29,14 @@ export function soldQuantities(invoices) {
 
 /**
  * Ventes de caisse réelles par identifiant d'article (le mode test ne touche pas le stock), moins les
- * retours déclarés revendables.
+ * retours déclarés revendables (sauf remboursement refusé).
  */
 export function posQuantities(sales = [], returns = []) {
   const out = new Map();
   const add = (id, q) => id && out.set(id, Math.round(((out.get(id) || 0) + q) * 1000) / 1000);
   for (const s of sales) if (s.mode === 'live') for (const l of s.lines) add(l.itemId, l.qty);
-  for (const r of returns) if (r.mode === 'live') for (const l of r.lines) if (l.resellable) add(l.itemId, -l.qty);
+  // Retour dont le remboursement a été refusé : ne compte pas (refait ensuite, il serait compté deux fois).
+  for (const r of returns) if (r.mode === 'live' && r.refund?.status !== 'failed') for (const l of r.lines) if (l.resellable) add(l.itemId, -l.qty);
   return out;
 }
 

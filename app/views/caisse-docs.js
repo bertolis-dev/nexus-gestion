@@ -3,14 +3,15 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=1641791';
-import { returnedByLine } from '../../core/pos/sale.js?v=1641791';
-import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=1641791';
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { eur, ui, ws } from '../state.js?v=1641791';
-import { badge, icon, viewHeader } from '../ui/common.js?v=1641791';
-import { isPosManager, posRegister } from '../caisse-state.js?v=1641791';
-import { waitingSales } from '../caisse-offline.js?v=1641791';
+import { issuerName } from '../../core/invoices.js?v=bf23008';
+import { returnedByLine } from '../../core/pos/sale.js?v=bf23008';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=bf23008';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { eur, ui, ws } from '../state.js?v=bf23008';
+import { badge, icon, viewHeader } from '../ui/common.js?v=bf23008';
+import { isPosManager, posRegister } from '../caisse-state.js?v=bf23008';
+import { waitingSales } from '../caisse-offline.js?v=bf23008';
+import { pendingCloseMessage } from '../../core/workspace/pos.js?v=bf23008';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -34,6 +35,7 @@ export function viewTicket(id) {
         Ticket <strong>${sale.number}</strong
         ><br />${time(sale.localAt || sale.at)}${sale.localAt ? html`<br />Vente hors connexion (réf. ${sale.id.slice(0, 8)}), enregistrée le ${time(sale.at)}` : ''}
       </p>
+      ${priceGaps(sale)}
       <table class="pos-ticket-lines">
         <tbody>
           ${sale.lines.map(
@@ -100,6 +102,20 @@ export function viewTicket(id) {
   </div>`;
 }
 
+/** Vente hors connexion enregistrée au prix du ticket alors que le catalogue avait changé : écart affiché. */
+function priceGaps(sale) {
+  const gaps = sale.offline?.priceGaps || [];
+  if (!gaps.length) return '';
+  return html`<p class="pos-ticket-gaps">
+    Prix du ticket hors connexion conservé${gaps.length > 1 ? 's' : ''} (catalogue modifié avant l’envoi) :
+    ${gaps.map(
+      (g) =>
+        html`<br />${g.label} : ${eur(g.unitTtc)}${g.vatRateBp !== g.catalogVatRateBp ? ` (TVA ${pctTxt(g.vatRateBp)})` : ''}, catalogue
+          ${eur(g.catalogUnitTtc)}${g.vatRateBp !== g.catalogVatRateBp ? ` (TVA ${pctTxt(g.catalogVatRateBp)})` : ''}`,
+    )}
+  </p>`;
+}
+
 function invoiceCard(sale) {
   return html`<form class="card" data-form="pos-invoice" data-id="${sale.id}" style="display:flex;flex-direction:column;gap:10px">
     <h2 style="margin:0">Le client demande une facture</h2>
@@ -125,6 +141,8 @@ function returnCard(sale, returns) {
   const card = sale.payments.some((p) => p.method === 'card');
   const f = ui.posReturn?.saleId === sale.id ? ui.posReturn : {};
   const v = f.values || {};
+  // Après une erreur : le mode de remboursement choisi reste sélectionné.
+  const method = v.method === 'cash' || (v.method === 'card' && card) ? v.method : card ? 'card' : 'cash';
   return html`<form class="card" data-form="pos-return" data-id="${sale.id}" style="display:flex;flex-direction:column;gap:10px">
     <h2 style="margin:0">Retour d’articles</h2>
     ${sale.invoiceId ? html`<p class="form-hint" style="margin:0">Ce ticket a déjà une facture : après le retour, émettez aussi un avoir sur cette facture.</p>` : ''}
@@ -162,10 +180,14 @@ function returnCard(sale, returns) {
     ${field(
       'Remboursement',
       html`<select class="input" name="method">
-        ${card ? opt('card', 'Sur la carte du client (via le terminal)', true) : ''}${opt('cash', 'En espèces', !card)}
+        ${card ? opt('card', 'Sur la carte du client (via le terminal)', method === 'card') : ''}${opt('cash', 'En espèces', method === 'cash')}
       </select>`,
     )}
-    <div><button class="btn btn-secondary" type="submit">Enregistrer le retour</button></div>
+    <div>
+      <button class="btn btn-secondary" type="submit" ${f.sending ? raw('disabled aria-busy="true"') : ''}>
+        ${f.sending ? 'Enregistrement…' : 'Enregistrer le retour'}
+      </button>
+    </div>
   </form>`;
 }
 
@@ -290,7 +312,8 @@ function summaryTable(sum, extra = '') {
 
 function openSummary(session) {
   const sum = ws.sessionSummary(session.id);
-  const waiting = waitingSales().length;
+  const list = waitingSales();
+  const waiting = list.length;
   return html`<div class="card">
       <h2 style="margin-top:0">Caisse ouverte le ${time(session.openedAt)}</h2>
       ${summaryTable(
@@ -312,10 +335,7 @@ function openSummary(session) {
             <p class="text-muted" style="margin:0">Comptez les espèces du tiroir. L’écart avec l’attendu est enregistré ; la clôture est définitive.</p>
             ${
               waiting
-                ? html`<div class="issues-box" role="alert">
-                    Clôture impossible : ${waiting} vente${waiting > 1 ? 's' : ''} hors connexion en attente d’envoi. Elles partent au retour du réseau ;
-                    <a href="#/caisse/attente">voir les ventes en attente</a>.
-                  </div>`
+                ? html`<div class="issues-box" role="alert">${pendingCloseMessage(list)} <a href="#/caisse/attente">Voir les ventes en attente</a>.</div>`
                 : ''
             }
             ${field('Espèces comptées (€)', html`<input class="input" name="counted" inputmode="decimal" required placeholder="0,00" />`)}

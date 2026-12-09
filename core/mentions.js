@@ -4,8 +4,8 @@
  * destiné à un client étranger : mêmes mentions, traduites). Réexporté par core/invoices.js.
  */
 
-import { tradeZone } from './countries.js?v=1641791';
-import { isVatExempt, operationNature } from './invoices.js?v=1641791';
+import { tradeZone } from './countries.js?v=bf23008';
+import { isVatExempt, operationNature } from './invoices.js?v=bf23008';
 
 export const FRANCHISE_MENTION = 'TVA non applicable, art. 293 B du CGI';
 export const LATE_PAYMENT_MENTION =
@@ -75,6 +75,7 @@ export function legalMentions(invoice, company, { lang = 'fr' } = {}) {
   }
   if (invoice.type === 'quote') m.push(t.quote(frDate(invoice.dueDate)));
   // Bon de commande et bon de livraison : pas de conditions de paiement (ce ne sont pas des factures).
+  // Avoir : la mention reste dans les données (notes PMD/AAB de la facture électronique) mais n'est pas imprimée (printedMentions).
   else if (invoice.type !== 'order' && invoice.type !== 'delivery' && c.type !== 'B2C') m.push(t.late);
   if (invoice.clientRef) m.push(t.clientRef(invoice.clientRef));
   if (invoice.quoteRef) m.push(t.quoteRef(invoice.quoteRef));

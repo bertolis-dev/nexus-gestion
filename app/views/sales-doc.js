@@ -3,19 +3,19 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=1641791';
-import { docLabels, docLang, docMoney, docQty, docRate, printedMentions } from '../../core/doc-i18n.js?v=1641791';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=1641791';
-import { invoicePaymentQr } from '../../core/epc.js?v=1641791';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=1641791';
-import { html } from '../html.js?v=1641791';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=1641791';
-import { isUnconfirmed } from '../sync-ui.js?v=1641791';
-import { badge, viewHeader } from '../ui/common.js?v=1641791';
-import { qrSvg } from '../ui/qr.js?v=1641791';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=1641791';
-import { lifecycleCard } from './expenses.js?v=1641791';
-import { rebillNotice } from './rebill.js?v=1641791';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=bf23008';
+import { docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=bf23008';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=bf23008';
+import { invoicePaymentQr } from '../../core/epc.js?v=bf23008';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=bf23008';
+import { html } from '../html.js?v=bf23008';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=bf23008';
+import { isUnconfirmed } from '../sync-ui.js?v=bf23008';
+import { badge, viewHeader } from '../ui/common.js?v=bf23008';
+import { qrSvg } from '../ui/qr.js?v=bf23008';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=bf23008';
+import { lifecycleCard } from './expenses.js?v=bf23008';
+import { rebillNotice } from './rebill.js?v=bf23008';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {
@@ -211,7 +211,7 @@ export function viewInvoice(id) {
       <div class="sheet-head">
         <div class="party">
           <strong>${issuerName(company)}</strong
-          ><br />${company.address}<br />${company.legalForm}${company.capital ? ` ${lang === 'en' ? 'with share capital of' : 'au capital de'} ${company.capital}` : ''}${company.registration ? html`<br />${company.registration} ${company.siren}` : ''}<br />SIREN
+          ><br />${company.address}<br />${legalFormLine(company, lang)}${company.registration ? html`<br />${company.registration} ${company.siren}` : ''}<br />SIREN
           ${company.siren}${company.vatNumber ? html`<br />${L.vatNo} ${company.vatNumber}` : ''}
         </div>
         <div>
@@ -219,8 +219,7 @@ export function viewInvoice(id) {
           <div class="gold-rule"></div>
           <div class="party">
             ${L.number} <strong>${inv.number || (lang === 'en' ? '(assigned on issue)' : '(attribué à l’émission)')}</strong><br />${L.date}${colon}
-            ${frDate(inv.issueDate)}<br />${dueLabel}
-            ${frDate(inv.dueDate)}${inv.creditOf ? html`<br />${L.creditOf(inv.creditOf)}` : ''}${inv.quoteRef ? html`<br />${lang === 'en' ? 'As per quote' : 'Selon devis'} ${inv.quoteRef}` : ''}${inv.orderRef ? html`<br />${lang === 'en' ? 'Purchase order' : 'Bon de commande'} ${inv.orderRef}` : ''}${inv.clientRef ? html`<br />${lang === 'en' ? 'Your reference' : 'Votre référence'}${colon} ${inv.clientRef}` : ''}${inv.deliveryDate ? html`<br />${L.delivery}${colon} ${frDate(inv.deliveryDate)}` : ''}${inv.deliveryAddress ? html`<br />${lang === 'en' ? 'Delivered to' : 'Livré à'}${colon} ${inv.deliveryAddress}` : ''}${issued && !commercial ? html`<br />Nature${colon} ${inv.operationNature}` : ''}
+            ${frDate(inv.issueDate)}${inv.type === 'credit' ? '' : html`<br />${dueLabel} ${frDate(inv.dueDate)}`}${inv.creditOf ? html`<br />${L.creditOf(inv.creditOf)}` : ''}${inv.quoteRef ? html`<br />${lang === 'en' ? 'As per quote' : 'Selon devis'} ${inv.quoteRef}` : ''}${inv.orderRef ? html`<br />${lang === 'en' ? 'Purchase order' : 'Bon de commande'} ${inv.orderRef}` : ''}${inv.clientRef ? html`<br />${lang === 'en' ? 'Your reference' : 'Votre référence'}${colon} ${inv.clientRef}` : ''}${inv.deliveryDate ? html`<br />${L.delivery}${colon} ${frDate(inv.deliveryDate)}` : ''}${inv.deliveryAddress ? html`<br />${lang === 'en' ? 'Delivered to' : 'Livré à'}${colon} ${inv.deliveryAddress}` : ''}${issued && !commercial && natureLine(inv.operationNature, lang) ? html`<br />${natureLine(inv.operationNature, lang)}` : ''}
           </div>
         </div>
       </div>
@@ -241,7 +240,7 @@ export function viewInvoice(id) {
           ${inv.lines.map(
             (l) =>
               html`<tr>
-                <td>${l.label}</td>
+                <td>${l.label}${l.discountBp && !noPrices ? html`<br /><span class="text-muted">${lineDiscount(l, lang)}</span>` : ''}</td>
                 <td class="num">${docQty(l.qty, lang)}</td>
                 ${noPrices ? '' : html`<td class="num">${m(l.unitPrice)}</td>`} ${franchise || noPrices ? '' : html`<td class="num">${r(l.vatRateBp)}</td>`}
                 ${noPrices ? '' : html`<td class="num">${m(lineHt(l))}</td>`}
@@ -289,7 +288,7 @@ export function viewInvoice(id) {
               </tbody>
             </table>`
       }
-      ${company.iban && !commercial ? html`<p style="margin-top:18px;font-size:13.5px">${L.transfer}${colon} <span class="mono">${company.iban}</span></p>` : ''}
+      ${company.iban && !commercial && inv.type !== 'credit' ? html`<p style="margin-top:18px;font-size:13.5px">${L.transfer}${colon} <span class="mono">${company.iban}</span></p>` : ''}
       ${paymentQrBlock(inv, company, outstanding)}
       <div class="mentions">${(issued ? printedMentions(inv) : []).map((x) => html`<div>${x}</div>`)}</div>
     </article>

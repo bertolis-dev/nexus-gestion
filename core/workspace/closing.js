@@ -3,7 +3,7 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { sum } from '../money.js?v=1641791';
+import { sum } from '../money.js?v=bf23008';
 import {
   allocationEntry,
   balanceSheet,
@@ -16,10 +16,10 @@ import {
   inventoryEntry,
   nextYearOpening,
   resultEntry,
-} from '../closing.js?v=1641791';
-import { nextFiscalYear } from '../dates.js?v=1641791';
-import { Workspace } from '../workspace.js?v=1641791';
-import { isCommercial } from '../invoices.js?v=1641791';
+} from '../closing.js?v=bf23008';
+import { nextFiscalYear } from '../dates.js?v=bf23008';
+import { Workspace } from '../workspace.js?v=bf23008';
+import { isCommercial } from '../invoices.js?v=bf23008';
 
 export const closingMethods = {
   addInventory(item) {
@@ -33,6 +33,22 @@ export const closingMethods = {
               .map((l) => l.debit - l.credit),
           )
         : 0;
+    // Charge (produit) constatée d'avance : au plus ce qui est comptabilisé sur le compte pendant
+    // l'exercice, sinon le compte de charges (de produits) deviendrait négatif.
+    if ((item.type === 'prepaid' || item.type === 'deferred') && Number.isSafeInteger(item.amount)) {
+      const { start, end } = this.company.fiscalYear;
+      const net = sum(
+        this.ledger
+          .lines({ from: start, to: end })
+          .filter((l) => l.account === item.account)
+          .map((l) => l.debit - l.credit),
+      );
+      const booked = item.type === 'prepaid' ? net : -net;
+      if (item.amount > booked)
+        throw new Error(
+          `Le montant constaté d’avance (${(item.amount / 100).toFixed(2).replace('.', ',')} €) dépasse ce qui est comptabilisé sur le compte ${item.account} cet exercice (${(Math.max(0, booked) / 100).toFixed(2).replace('.', ',')} €).`,
+        );
+    }
     return this.ledger.addDraft(inventoryEntry(item, this.company.fiscalYear, { receivableTtc }));
   },
 

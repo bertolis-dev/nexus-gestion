@@ -2,9 +2,9 @@
  * État partagé de l'interface : entreprise affichée, écran, mode connecté, formats d'affichage.
  */
 
-import { todayParis } from '../core/dates.js?v=1641791';
-import { formatEuros } from '../core/money.js?v=1641791';
-import { getDemo, removeDemo, setDemo } from './demo-store.js?v=1641791';
+import { todayParis } from '../core/dates.js?v=bf23008';
+import { formatEuros } from '../core/money.js?v=bf23008';
+import { getDemo, removeDemo, setDemo } from './demo-store.js?v=bf23008';
 
 /**
  * Nexus Gestion — interface (lot 1).
@@ -70,6 +70,49 @@ export const ui = {
   faqOpen: null,
   pendingEinvoices: [],
 };
+
+/**
+ * État de l'interface qui ne dépend pas de l'entreprise affichée : écran, connexion, préférences,
+ * site public, repères de focus. Tout le reste (brouillons, saisies en cours, onglets, aperçus,
+ * listes chargées) appartient à l'entreprise ouverte.
+ */
+const UI_GLOBAL_KEYS = new Set([
+  'screen',
+  'demo',
+  'booting',
+  'bootMessage',
+  'auth',
+  'mfa',
+  'mode',
+  'ob',
+  'faqOpen',
+  'backToFeatures',
+  'structures',
+  'picking',
+  'security',
+  'lastScreen',
+  'lastLoginScreen',
+  'focusTarget',
+  'refocus',
+  'posOfflineBoot',
+  'reloading',
+  'backupPaused',
+  'sessionError',
+  'sessionExpired',
+  'signingOut',
+]);
+const UI_DEFAULTS = { comptaTab: 'balance', salesTab: 'factures', expensesTab: 'depenses', statementBalance: '', draft: null, pendingPurchase: null };
+
+/**
+ * Remet à zéro tout l'état de saisie propre à une entreprise (brouillon de facture, nouveau client,
+ * facture récurrente, reprise de FEC, factures reçues à vérifier, onglets…). Appelé à la déconnexion,
+ * au changement d'entreprise, à la sortie de la démonstration et à l'ouverture d'une autre entreprise :
+ * rien de la précédente ne doit rester visible ni être enregistré dans la suivante.
+ */
+export function resetCompanyUi() {
+  for (const key of Object.keys(ui)) if (!UI_GLOBAL_KEYS.has(key)) delete ui[key];
+  Object.assign(ui, structuredClone(UI_DEFAULTS), { pendingEinvoices: [] });
+}
 
 // Date du jour à Paris (et non en UTC : la veille entre minuit et 1 h ou 2 h du matin).
 export const today = () => todayParis();

@@ -2,14 +2,14 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { isMicro } from '../render.js?v=1641791';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=1641791';
-import { allocationCard } from './closing.js?v=1641791';
-import { franchiseBanner } from './micro.js?v=1641791';
-import { forecastCard } from './forecast.js?v=1641791';
-import { activityCard } from './stats.js?v=1641791';
+import { html, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { isMicro } from '../render.js?v=bf23008';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=bf23008';
+import { allocationCard } from './closing.js?v=bf23008';
+import { franchiseBanner } from './micro.js?v=bf23008';
+import { forecastCard } from './forecast.js?v=bf23008';
+import { activityCard } from './stats.js?v=bf23008';
 
 // ------------------------------------------------------------------ accueil
 
@@ -45,8 +45,8 @@ export function viewHome() {
         : ''
     }
     <div class="kpi-grid">
-      ${kpi('coin', d.cash, 'Trésorerie', '#/banque', true)} ${kpi('receipt', d.receivable, 'Ce que mes clients me doivent', '#/ventes')}
-      ${kpi('trendingUp', d.revenue, "Chiffre d'affaires de l'exercice", '#/ventes')}
+      ${kpi('coin', d.cash, 'Trésorerie', '#/banque', true)} ${kpi('receipt', d.receivable, 'Ce que mes clients me doivent', '#/ventes/factures')}
+      ${kpi('trendingUp', d.revenue, "Chiffre d'affaires de l'exercice", '#/ventes/factures')}
       ${kpi('chart', d.result, 'Résultat estimé', ui.mode === 'avance' ? '#/compta' : '#/depenses')}
     </div>
     ${isMicro() ? '' : allocationCard()}

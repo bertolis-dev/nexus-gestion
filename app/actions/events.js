@@ -2,30 +2,45 @@
  * Événements du document : saisie, changement, clavier, formulaires, clics, navigation.
  */
 
-import { isValidSiren } from '../../core/invoices.js?v=1641791';
-import { parseEuros } from '../../core/money.js?v=1641791';
-import { knownVatOnDebits } from '../../core/purchases.js?v=1641791';
-import { usualVatRate } from '../../core/pcg.js?v=1641791';
-import { findCatalogItem } from '../../core/catalog.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { html, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { $, render, searchResults } from '../render.js?v=1641791';
-import { closeLightbox, featureSlug } from '../site/landing.js?v=1641791';
-import { cloudState, ui, ws } from '../state.js?v=1641791';
-import { save, savePrefs, toast } from '../store.js?v=1641791';
-import { afterSignIn } from '../sync-ui.js?v=1641791';
-import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=1641791';
-import { readNexusRhFile } from '../views/nexusrh-import.js?v=1641791';
-import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=1641791';
-import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=1641791';
-import { runAction } from './index.js?v=1641791';
-import { readReceivedInvoices } from '../received-invoices.js?v=1641791';
-import { catalogSubmit } from './settings.js?v=1641791';
-import { clientSubmit, readClientsFile } from './clients.js?v=1641791';
-import { filterClients } from '../views/clients.js?v=1641791';
-import { pilotageSubmit } from './pilotage.js?v=1641791';
-import { purchaseSubmit } from './expenses.js?v=1641791';
+import { isValidSiren } from '../../core/invoices.js?v=bf23008';
+import { parseEuros } from '../../core/money.js?v=bf23008';
+import { knownVatOnDebits } from '../../core/purchases.js?v=bf23008';
+import { usualVatRate } from '../../core/pcg.js?v=bf23008';
+import { findCatalogItem } from '../../core/catalog.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { html, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { $, render, searchResults } from '../render.js?v=bf23008';
+import { closeLightbox, featureSlug } from '../site/landing.js?v=bf23008';
+import { cloudState, ui, ws } from '../state.js?v=bf23008';
+import { save, savePrefs, toast } from '../store.js?v=bf23008';
+import { authSubmit } from './auth-submit.js?v=bf23008';
+import { closeNav } from '../ui/mobile-nav.js?v=bf23008';
+import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=bf23008';
+import { readNexusRhFile } from '../views/nexusrh-import.js?v=bf23008';
+import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=bf23008';
+import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=bf23008';
+import { runAction } from './index.js?v=bf23008';
+import { readReceivedInvoices } from '../received-invoices.js?v=bf23008';
+import { catalogSubmit } from './settings.js?v=bf23008';
+import { clientSubmit, readClientsFile } from './clients.js?v=bf23008';
+import { filterClients } from '../views/clients.js?v=bf23008';
+import { pilotageSubmit } from './pilotage.js?v=bf23008';
+import { purchaseSubmit } from './expenses.js?v=bf23008';
+
+/** Paramètres › Mon entreprise : premier problème de saisie (champ et message), ou null. */
+export function companyProblem(f, siren) {
+  if (!f.name?.trim()) return { field: 'name', message: 'Indiquez le nom de l’entreprise : il figure sur toutes vos factures.' };
+  if (!isValidSiren(siren)) return { field: 'siren', message: 'Le SIREN saisi n’est pas valide.' };
+  if (!f.address?.trim()) return { field: 'address', message: 'Indiquez l’adresse de l’entreprise : elle est obligatoire sur vos factures.' };
+  const days = (f.paymentTermsDays ?? '').trim();
+  if (!/^\d+$/.test(days) || Number(days) < 1 || Number(days) > 60)
+    return {
+      field: 'paymentTermsDays',
+      message: 'Délai de paiement invalide : indiquez un nombre entier de jours entre 1 et 60 (60 jours après la facture au plus, selon la loi).',
+    };
+  return null;
+}
 
 export function setPath(obj, path, value) {
   const keys = path.split('.');
@@ -57,7 +72,10 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.dataset.ob) {
     ui.ob.data[el.dataset.ob] = el.value;
-    if (el.type === 'radio') render();
+    if (el.type !== 'radio') return;
+    // Flèches du clavier sur un groupe de choix : le bouton choisi garde le focus après le rendu.
+    ui.focusTarget = `[data-ob="${CSS.escape(el.dataset.ob)}"][value="${CSS.escape(el.value)}"]`;
+    render();
     return;
   }
   if (el.dataset.statement !== undefined) {
@@ -217,9 +235,11 @@ document.addEventListener('change', async (e) => {
     return readNexusRhFile(file).catch(() => toast('Fichier illisible : choisissez le fichier exporté depuis Nexus RH.', true));
   }
   if (el.dataset.action === 'einvoice-in-file' && el.files.length) {
-    const { invoices, errors } = await readReceivedInvoices([...el.files], ws.company.siren);
+    const { invoices, errors } = await readReceivedInvoices([...el.files], ws.company.siren, ws.purchases);
+    el.value = ''; // le même fichier peut être choisi de nouveau
     for (const e of errors) toast(e, true);
     if (invoices.length) {
+      ui.ocr = null; // ancien message de lecture (photo précédente) retiré
       [ui.pendingEinvoice, ...ui.pendingEinvoices] = invoices;
       ui.expensesTab = 'depenses';
       if (invoices.length > 1) toast(`${invoices.length} factures reçues à vérifier, une par une.`);
@@ -269,6 +289,7 @@ document.addEventListener('change', async (e) => {
   if (el.dataset.action === 'mode') {
     ui.mode = el.checked ? 'avance' : 'standard';
     savePrefs();
+    ui.focusTarget = '[data-action="mode"]';
     return render();
   }
 });
@@ -291,12 +312,14 @@ export function closeMenus() {
     $('global-search-input')?.focus();
     closed = true;
   }
-  for (const id of ['sidebar-nav', 'landing-nav-links']) {
-    if ($(id)?.classList.contains('open')) {
-      $(id).classList.remove('open');
-      $('btn-mobile-nav-toggle')?.setAttribute('aria-expanded', 'false');
-      closed = true;
-    }
+  // Menu en feuille (téléphone) : aria-expanded remis à faux, focus rendu au bouton « Menu ».
+  if (closeNav({ restoreFocus: true })) closed = true;
+  if ($('landing-nav-links')?.classList.contains('open')) {
+    $('landing-nav-links').classList.remove('open');
+    const trigger = document.querySelector('[data-action="landing-menu"]');
+    trigger?.setAttribute('aria-expanded', 'false');
+    trigger?.focus();
+    closed = true;
   }
   return closed;
 }
@@ -354,13 +377,16 @@ document.addEventListener('submit', async (e) => {
     try {
       const client = ws.clients.find((x) => x.id === f.clientId);
       const unitPrice = parseEuros(f.price || '');
+      // Le modèle garde l'identifiant du client : chaque facture reprend la fiche à jour (copie en secours).
       ws.saveRecurring({
-        client: structuredClone(client),
+        clientId: client?.id ?? null,
+        client: client ? structuredClone(client) : null,
         lines: [{ label: (f.label || '').trim(), qty: 1, unitPrice, vatRateBp: Number(f.vatRateBp ?? 0), nature: f.nature }],
         frequency: f.frequency,
         anchorDate: f.anchorDate,
         endDate: f.endDate || null,
-        paymentDays: Number(f.paymentDays) || 0,
+        // Vide : 0 jour ; texte ou nombre négatif : refusé par validateTemplate (message clair).
+        paymentDays: String(f.paymentDays ?? '').trim() === '' ? 0 : Number(String(f.paymentDays).replace(',', '.')),
         autoIssue: fd.has('autoIssue'),
       });
       ui.recurringForm = null;
@@ -376,7 +402,15 @@ document.addEventListener('submit', async (e) => {
   }
   if (kind === 'company') {
     const siren = f.siren.replace(/\s/g, '');
-    if (!isValidSiren(siren)) return toast('Le SIREN saisi n’est pas valide.', true);
+    const problem = companyProblem(f, siren);
+    if (problem) {
+      const input = form.querySelector(`[name="${problem.field}"]`);
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+      return toast(problem.message, true);
+    }
+    f.name = f.name.trim();
+    f.address = f.address.trim();
     // Identité figée : la forme juridique (champ désactivé, donc absent du formulaire) reste celle enregistrée.
     if (ws.identityLocked()) {
       if (siren !== ws.company.siren) {
@@ -387,7 +421,7 @@ document.addEventListener('submit', async (e) => {
       }
       f.legalForm = ws.company.legalForm;
     }
-    Object.assign(ws.company, { ...f, siren, vatOnDebits: fd.has('vatOnDebits'), paymentTermsDays: Number(f.paymentTermsDays) || 30 });
+    Object.assign(ws.company, { ...f, siren, vatOnDebits: fd.has('vatOnDebits'), paymentTermsDays: Number(f.paymentTermsDays.trim()) });
     save();
     render();
     return toast('Paramètres enregistrés.');
@@ -445,61 +479,7 @@ document.addEventListener('submit', async (e) => {
     }
     return;
   }
-  if (kind === 'mfa') {
-    ui.mfa = { ...ui.mfa, busy: true, error: '' };
-    render();
-    try {
-      await cloud.mfaVerify(f.factor || ui.mfa.factorId, f.code);
-      ui.mfa = null;
-      await afterSignIn();
-    } catch (err) {
-      ui.mfa = { ...ui.mfa, busy: false, error: cloud.friendly(err) };
-      render();
-    }
-    return;
-  }
-  if (!['login', 'signup', 'forgot', 'resend', 'new-password'].includes(kind)) return;
-  const a = ui.auth;
-  Object.assign(a, { busy: true, error: '', info: '', email: f.email || a.email });
-  render();
-  try {
-    if (kind === 'login') {
-      cloudState.session = (await cloud.signIn(f.email, f.password, f.remember === 'on')).session;
-      a.busy = false;
-      return afterSignIn();
-    }
-    if (kind === 'signup') {
-      const res = await cloud.signUp(f.email, f.password);
-      if (res.session) {
-        cloudState.session = res.session;
-        a.busy = false;
-        return afterSignIn();
-      }
-      Object.assign(a, {
-        view: 'login',
-        info: `Compte créé pour ${f.email}. Vérifiez votre boîte mail et cliquez sur le lien de confirmation avant de vous connecter.`,
-      });
-    }
-    if (kind === 'forgot') {
-      await cloud.resetPassword(f.email);
-      a.info = 'Si un compte existe pour cette adresse, un lien de réinitialisation vient de vous être envoyé.';
-    }
-    if (kind === 'resend') {
-      await cloud.resendConfirmation(f.email);
-      Object.assign(a, { view: 'login', info: `Un nouvel email de confirmation a été envoyé à ${f.email}. Le lien est valable une heure.` });
-    }
-    if (kind === 'new-password') {
-      await cloud.updatePassword(f.password);
-      a.view = 'login';
-      a.busy = false;
-      toast('Mot de passe modifié.');
-      return afterSignIn();
-    }
-  } catch (err) {
-    a.error = cloud.friendly(err);
-  }
-  a.busy = false;
-  render();
+  return authSubmit(kind, f);
 });
 
 document.addEventListener('click', async (e) => {
@@ -530,6 +510,8 @@ document.addEventListener('click', async (e) => {
   }
   const nav = e.target.closest('[data-href]');
   if (nav) {
+    // Menu en feuille (téléphone) : refermé même si l'écran choisi est déjà affiché (pas de changement d'adresse).
+    closeNav();
     location.hash = nav.dataset.href;
     $('global-search-results')?.classList.remove('open');
     return;
@@ -547,7 +529,7 @@ document.addEventListener('click', async (e) => {
   return runAction(action, { e, el, action, id, index });
 });
 
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', (e) => {
   if (ui.screen === 'landing' && !cloudState.session) {
     closeLightbox();
     render();
@@ -558,6 +540,9 @@ window.addEventListener('hashchange', () => {
     return;
   }
   if (ui.screen !== 'app') return;
+  // Arrivée sur #/ventes depuis un autre écran (lien de l'accueil, menu) : onglet Factures. Depuis une
+  // pièce ou un onglet de l'écran des ventes, l'onglet en cours est gardé.
+  if (location.hash === '#/ventes' && !/#\/ventes(\/|$)/.test(e.oldURL || '')) ui.salesTab = 'factures';
   render();
   window.scrollTo(0, 0);
 });

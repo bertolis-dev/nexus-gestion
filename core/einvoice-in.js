@@ -1,4 +1,4 @@
-import { divRound } from './money.js?v=1641791';
+import { divRound } from './money.js?v=bf23008';
 /**
  * Réception des factures électroniques fournisseurs (§2 : obligatoire depuis le 1er septembre 2026 ;
  * §3.3 « récupération automatique des factures électroniques »). En attendant le raccordement à la
@@ -198,6 +198,10 @@ export function readIncomingInvoice(xml, { ownSiren } = {}) {
   if (inv.currency !== 'EUR') warnings.push(`Facture en ${inv.currency} : la conversion en euros n’est pas encore gérée.`);
   if (ownSiren && inv.buyer.siren && inv.buyer.siren !== ownSiren)
     warnings.push(`Cette facture est adressée au SIREN ${inv.buyer.siren}, pas à votre entreprise (${ownSiren}).`);
+  if (ownSiren && inv.seller.siren === ownSiren)
+    warnings.push(
+      `Cette facture a été émise par votre propre entreprise (SIREN ${ownSiren}) : c’est une facture de vente, pas une dépense. Ne l’enregistrez pas en achat.`,
+    );
   const taxSum = inv.taxes.reduce((s, t) => s + t.vat, 0);
   if (inv.taxes.length && taxSum !== inv.totalVat) warnings.push('Le total de TVA ne correspond pas au détail par taux.');
   if (inv.totalHt + inv.totalVat !== inv.totalTtc) warnings.push('Le total TTC ne correspond pas à HT + TVA.');

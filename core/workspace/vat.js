@@ -3,9 +3,9 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=1641791';
-import { sum } from '../money.js?v=1641791';
-import { isCommercial } from '../invoices.js?v=1641791';
+import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=bf23008';
+import { sum } from '../money.js?v=bf23008';
+import { isCommercial } from '../invoices.js?v=bf23008';
 
 export const vatMethods = {
   /** Déclarations déjà validées (conservées dans les paramètres de la structure). */
@@ -79,6 +79,31 @@ export const vatMethods = {
       .sort((a, b) => a.to.localeCompare(b.to))
       .at(-1);
     return last ? ca12Advances(last.summary) : null;
+  },
+
+  /**
+   * Acompte de TVA du réel simplifié de juillet (month = 7) ou de décembre (month = 12) de `year` :
+   * montant restant à verser. 0 si aucun n'est dû (pas de CA12 de l'année précédente enregistrée, TVA
+   * de référence sous 1 000 €) ou s'il est déjà payé (compte 445810, catégorie « Acompte de TVA », sur
+   * le semestre : janvier–août pour juillet, septembre–décembre pour décembre).
+   */
+  vatAdvanceToPay(year, month) {
+    const ca12 = this.vatReturns
+      .filter((r) => r.kind === 'CA12' && r.summary && r.to < `${year}-07-01` && r.to >= `${year - 1}-01-01`)
+      .sort((a, b) => a.to.localeCompare(b.to))
+      .at(-1);
+    if (!ca12) return 0;
+    const adv = ca12Advances(ca12.summary);
+    const due = month === 7 ? adv.july : adv.december;
+    if (!(due > 0)) return 0;
+    const [from, to] = month === 7 ? [`${year}-01-01`, `${year}-08-31`] : [`${year}-09-01`, `${year}-12-31`];
+    const paid = sum(
+      this.ledger
+        .lines({ from, to })
+        .filter((l) => l.account === '445810' && l.entry.source?.kind !== 'vat-return')
+        .map((l) => l.debit - l.credit),
+    );
+    return paid > 0 ? 0 : due;
   },
 
   /** Valide la CA3 : écriture de liquidation et déclaration conservée (une seule par période). */

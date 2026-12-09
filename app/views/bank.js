@@ -2,21 +2,21 @@
  * Écran « bank ».
  */
 
-import { decodeStatement, importStatement } from '../../core/bank-import.js?v=1641791';
-import { reconciliationStatement } from '../../core/bank.js?v=1641791';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=1641791';
-import { parseEuros } from '../../core/money.js?v=1641791';
-import { CHOOSABLE_EXPENSE_CATEGORIES } from '../../core/pcg.js?v=1641791';
-import { INCOME_CATEGORIES, MAX_BANK_ACCOUNTS, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=1641791';
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { cloudState, eur, frDate, isDirigeant, pct, today, ui, ws } from '../state.js?v=1641791';
-import { dataVersion, save, toast } from '../store.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { preparePhoto } from '../ui/photo.js?v=1641791';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=1641791';
-import { payoutNotice } from './caisse-payout.js?v=1641791';
+import { decodeStatement, importStatement } from '../../core/bank-import.js?v=bf23008';
+import { reconciliationStatement } from '../../core/bank.js?v=bf23008';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=bf23008';
+import { parseEuros } from '../../core/money.js?v=bf23008';
+import { CHOOSABLE_EXPENSE_CATEGORIES } from '../../core/pcg.js?v=bf23008';
+import { INCOME_CATEGORIES, MAX_BANK_ACCOUNTS, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=bf23008';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { cloudState, eur, frDate, isDirigeant, pct, today, ui, ws } from '../state.js?v=bf23008';
+import { dataVersion, save, toast } from '../store.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { preparePhoto } from '../ui/photo.js?v=bf23008';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=bf23008';
+import { payoutNotice } from './caisse-payout.js?v=bf23008';
 
 // ------------------------------------------------------------------ banque (§3.4)
 
@@ -139,10 +139,17 @@ export function viewBank() {
   const open = mine.filter((t) => t.status === 'open').sort((a, b) => b.date.localeCompare(a.date));
   const done = mine.filter((t) => t.status !== 'open').sort((a, b) => b.date.localeCompare(a.date));
   let stmt = null;
-  if (ui.statementBalance) {
+  let stmtError = '';
+  if (String(ui.statementBalance || '').trim()) {
+    // Saisie illisible (« abc », « 1,555 ») : message clair plutôt qu'un tableau qui disparaît.
+    let balance = null;
     try {
-      stmt = reconciliationStatement(ws.ledger, ws.transactions, { date: today(), statementBalance: parseEuros(ui.statementBalance), account });
-    } catch {}
+      balance = parseEuros(ui.statementBalance);
+    } catch {
+      stmtError = 'Solde illisible : indiquez un montant en euros, avec deux décimales au plus (exemple : 1 234,56 ou -250).';
+    }
+    if (balance !== null && !Number.isSafeInteger(balance)) stmtError = 'Montant trop élevé.';
+    else if (balance !== null) stmt = reconciliationStatement(ws.ledger, ws.transactions, { date: today(), statementBalance: balance, account });
   }
   return html` ${viewHeader('Banque', 'Associez chaque mouvement à une facture, ou choisissez une catégorie.', html`<label class="btn btn-primary" style="margin:0" tabindex="0" data-file-picker>${icon('upload', 14)} Importer un relevé (CSV, OFX, CAMT.053, QIF)<input type="file" accept=".csv,.ofx,.qfx,.xml,.qif,.txt" data-action="bank-file" hidden /></label>`)}
     ${bankAccountsBar()} ${bankImportReport()} ${sureMatchesNotice()} ${payoutNotice()}
@@ -150,6 +157,7 @@ export function viewBank() {
     <div class="card">
       <h2>${term('Votre solde bancaire est-il juste ?', 'État de rapprochement')}</h2>
       ${field("Solde affiché par votre banque aujourd'hui", html`<input class="input" data-statement value="${ui.statementBalance}" inputmode="decimal" placeholder="0,00" style="max-width:240px" />`)}
+      ${stmtError ? html`<div class="issues-box" role="alert">${stmtError}</div>` : ''}
       ${
         stmt
           ? html`<table class="table" style="max-width:520px;margin-top:10px">
@@ -281,7 +289,7 @@ export function bankAccountsBar() {
     ${
       ui.addingBank
         ? html`<form data-form="bank-account-add" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
-            ${field('Nom du compte', html`<input class="input" id="f-bank-label" name="label" required placeholder="Qonto, Livret…" />`, { id: 'f-bank-label' })}
+            ${field('Nom du compte', html`<input class="input" id="f-bank-label" name="label" required maxlength="60" placeholder="Qonto, Livret…" />`, { id: 'f-bank-label' })}
             ${field('IBAN (facultatif)', html`<input class="input" id="f-bank-iban" name="iban" placeholder="FR76 …" />`, { id: 'f-bank-iban' })}
             <button class="btn btn-primary" type="submit" style="margin-bottom:2px">Ajouter</button>
             <button class="btn btn-secondary" type="button" data-action="bank-account-cancel" style="margin-bottom:2px">Annuler</button>

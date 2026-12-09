@@ -21,6 +21,10 @@
  *    file et l'envoi continue pour les suivantes (une vente refusée ne bloque pas toute la caisse).
  *  - Rejeu sans doublon : la base rend la vente déjà enregistrée pour un même identifiant (réponse
  *    perdue, page rechargée entre l'envoi et l'accusé de réception).
+ *  - Prix figé : le ticket a été remis et payé au prix du moment ; un prix (ou une TVA) changé dans le
+ *    catalogue avant l'envoi n'est pas un motif de refus (la vente resterait impossible à enregistrer et
+ *    la caisse impossible à clôturer). La base accepte le prix du ticket et fige l'écart avec le
+ *    catalogue sur la vente (offline.priceGaps, chaîné, affiché sur le ticket) : rien n'est silencieux.
  *
  * Reste à valider pour une certification (NF 525 ou attestation d'éditeur) : la file vit dans le
  * navigateur (IndexedDB) et peut être effacée par l'utilisateur (données du site) ou par un poste
@@ -31,8 +35,8 @@
  * conservation des tickets provisoires imprimés sont à encadrer par une procédure écrite.
  */
 
-import { buildSale, parisDate } from './sale.js?v=1641791';
-import { lineTtc } from './cart.js?v=1641791';
+import { buildSale, parisDate } from './sale.js?v=bf23008';
+import { lineTtc } from './cart.js?v=bf23008';
 
 export class OfflineError extends Error {}
 

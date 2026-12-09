@@ -5,8 +5,8 @@
  * ou à défaut par l'événement « storage » de localStorage.
  */
 
-import { html } from './html.js?v=1641791';
-import { DISPLAY_CHANNEL, DISPLAY_KEY } from './caisse-display.js?v=1641791';
+import { html } from './html.js?v=bf23008';
+import { DISPLAY_CHANNEL, DISPLAY_KEY } from './caisse-display.js?v=bf23008';
 
 const root = document.getElementById('pos-display');
 const eur = (c) =>
@@ -16,9 +16,21 @@ const eur = (c) =>
     .replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
 const qtyTxt = (q) => String(q).replace('.', ',');
 
-/** Rendu d'un état reçu de la caisse. */
+let paidTimer = null;
+
+/**
+ * Rendu d'un état reçu de la caisse. « Merci » (état paid) : affiché jusqu'à son heure de fin
+ * (`until`, 15 s après la vente), puis retour à l'accueil, même si la caisse n'envoie plus rien
+ * (fenêtre de caisse fermée ou en arrière-plan) ; un « Merci » déjà échu n'est pas réaffiché.
+ */
 export function renderDisplay(state) {
   const shop = state?.shop || '';
+  clearTimeout(paidTimer);
+  if (state?.type === 'paid' && Number.isFinite(state.until)) {
+    const left = state.until - Date.now();
+    if (left <= 0) return renderDisplay({ type: 'idle', shop });
+    paidTimer = setTimeout(() => renderDisplay({ type: 'idle', shop }), left);
+  }
   if (!state || state.type === 'idle' || (state.type === 'cart' && !state.lines?.length)) {
     root.innerHTML = html`<div class="pos-display-idle">
       <h1 class="pos-display-shop">${shop ? `Bienvenue chez ${shop}` : 'Bienvenue'}</h1>

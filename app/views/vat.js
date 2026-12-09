@@ -2,11 +2,11 @@
  * Écran « vat ».
  */
 
-import { html, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { eur, frDate, today, ui, ws } from '../state.js?v=1641791';
-import { viewHeader } from '../ui/common.js?v=1641791';
-import { franchiseBanner, thresholdCard } from './micro.js?v=1641791';
+import { html, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { eur, frDate, today, ui, ws } from '../state.js?v=bf23008';
+import { viewHeader } from '../ui/common.js?v=bf23008';
+import { franchiseBanner, thresholdCard } from './micro.js?v=bf23008';
 
 // ------------------------------------------------------------------ TVA (§3.6)
 
@@ -55,8 +55,13 @@ export function viewCa12() {
   const b = record ? record.boxes : ca12.boxes;
   const advances = ws.vatAdvancesDue();
   const status = record ? `Déclarée le ${frDate(record.declaredAt)}` : ended ? 'À déclarer' : 'Exercice en cours';
+  // Opérations exonérées ou autoliquidées : affichées seulement si elles existent (true = facultative).
   const rows = [
     ['Ventes et prestations imposables (HT)', b['01']],
+    ['Achats de services à l’étranger, autoliquidés (HT)', b['3B'], true],
+    ['Exportations hors Union européenne, exonérées (HT)', b.E1, true],
+    ['Livraisons de biens dans l’Union européenne, exonérées (HT)', b.F2, true],
+    ['Autres opérations non imposables (HT)', b.E2, true],
     ['TVA due', b['16']],
     ['TVA récupérable sur les équipements', b['19']],
     ['TVA récupérable sur les autres dépenses', b['20']],
@@ -99,13 +104,15 @@ export function viewCa12() {
     <div class="card table-card">
       <table class="table">
         <tbody>
-          ${rows.map(
-            ([l, v]) =>
-              html`<tr>
-                <td>${l}</td>
-                <td class="num">${eur(v || 0)}</td>
-              </tr>`,
-          )}
+          ${rows
+            .filter(([, v, optional]) => !optional || v)
+            .map(
+              ([l, v]) =>
+                html`<tr>
+                  <td>${l}</td>
+                  <td class="num">${eur(v || 0)}</td>
+                </tr>`,
+            )}
         </tbody>
       </table>
     </div>
@@ -126,6 +133,7 @@ export function viewCa12() {
 export const CA3_ROWS = [
   ['01', 'Ventes et prestations imposables (HT)'],
   ['3B', 'Achats de services à l’étranger, autoliquidés (HT)'],
+  ['E1', 'Exportations hors Union européenne, exonérées (HT)'],
   ['F2', 'Livraisons de biens dans l’Union européenne, exonérées (HT)'],
   ['E2', 'Autres opérations non imposables (HT)'],
   ['08-base', 'Base à 20 %'],

@@ -11,9 +11,9 @@
  * été trouvé. Les montants sont en centimes, les taux en points de base (2000 = 20 %).
  */
 
-import { isValidSiren } from './invoices.js?v=1641791';
-import { divRound } from './money.js?v=1641791';
-import { merchantKey, suggestCategory } from './categorization.js?v=1641791';
+import { isValidSiren } from './invoices.js?v=bf23008';
+import { divRound } from './money.js?v=bf23008';
+import { merchantKey, suggestCategory } from './categorization.js?v=bf23008';
 
 /** Taux de TVA français reconnus. */
 export const OCR_VAT_RATES = [2000, 1000, 550, 210];
@@ -448,8 +448,17 @@ export function extractInvoice(text, { knownSuppliers = [], ownSiren = '', today
     .filter(Boolean);
   const joined = lines.join('\n');
   const fixedLines = lines.map(fixDigits);
-  const amounts = readAmounts(fixedLines);
-  const docType = lines.slice(0, 15).some((l) => /\bavoir\b/.test(keywordLine(l))) ? field('credit', 0.8) : null;
+  let amounts = readAmounts(fixedLines);
+  let docType = lines.slice(0, 15).some((l) => /\bavoir\b/.test(keywordLine(l))) ? field('credit', 0.8) : null;
+  // Avoir photographié : montants imprimés en négatif (« -120,00 »), ignorés par la lecture des totaux.
+  // Relus en valeur absolue ; la pièce est alors un avoir (saisi en positif, type « Avoir »).
+  if (!amounts.totalTtc && fixedLines.some((l) => amountsIn(l).some((a) => a < 0))) {
+    const abs = readAmounts(fixedLines.map((l) => l.replace(/(^|[\s(:€])-\s?(?=\d)/g, '$1')));
+    if (abs.totalTtc) {
+      amounts = abs;
+      docType = docType || field('credit', 0.7);
+    }
+  }
   const result = {
     ...readSupplier(lines, joined, { knownSuppliers, ownSiren }),
     date: readDate(lines, today),

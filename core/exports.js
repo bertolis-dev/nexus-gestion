@@ -5,10 +5,10 @@
  * du navigateur (feuille de style d'impression de l'application).
  */
 
-import { trialBalance, generalLedger, journalReport } from './reports.js?v=1641791';
-import { JOURNALS } from './ledger.js?v=1641791';
-import { formatDecimalComma } from './money.js?v=1641791';
-import { isCommercial } from './invoices.js?v=1641791';
+import { trialBalance, generalLedger, journalReport } from './reports.js?v=bf23008';
+import { JOURNALS } from './ledger.js?v=bf23008';
+import { formatDecimalComma } from './money.js?v=bf23008';
+import { isCommercial } from './invoices.js?v=bf23008';
 
 /**
  * Cellule CSV. Un texte commençant par =, +, -, @, une tabulation ou un retour chariot serait
@@ -68,25 +68,35 @@ export function journalsCsv(ledger, opts) {
   return toCsv(['Journal', 'Libellé du journal', 'N° écriture', 'Date', 'Pièce', 'Compte', 'Tiers', 'Libellé', 'Débit', 'Crédit'], rows);
 }
 
-const DOC_KIND = { invoice: 'Facture', credit: 'Avoir', deposit: 'Acompte', quote: 'Devis' };
+const DOC_KIND = { invoice: 'Facture', credit: 'Avoir', deposit: 'Acompte' };
+const amount = (cents) => formatDecimalComma(cents || 0);
 
-/** Liste des factures, avoirs et devis émis (écran Factures), avec le reste dû. */
+/**
+ * Liste des factures, acomptes et avoirs émis (écran Factures), avec le reste dû. Devis, bons de
+ * commande et bons de livraison n'y figurent pas (ce ne sont pas des factures) ; les avoirs sont en
+ * négatif, comme les avoirs fournisseurs de purchasesCsv, pour que les colonnes s'additionnent ; un
+ * montant nul est écrit « 0,00 » (une cellule vide se lirait « inconnu »).
+ */
 export function invoicesCsv(book) {
   const rows = book.invoices
-    .filter((i) => i.status === 'issued')
-    .sort((a, b) => a.issueDate.localeCompare(b.issueDate) || a.number.localeCompare(b.number))
-    .map((i) => [
-      DOC_KIND[i.type] || 'Facture',
-      i.number,
-      frDate(i.issueDate),
-      frDate(i.dueDate),
-      i.client.name,
-      i.client.siren || '',
-      money(i.totals.totalHt),
-      money(i.totals.totalVat),
-      money(i.totals.totalTtc),
-      isCommercial(i) ? '' : money(book.outstanding(i)),
-    ]);
+    .filter((i) => i.status === 'issued' && !isCommercial(i))
+    .sort((a, b) => a.issueDate.localeCompare(b.issueDate) || String(a.number).localeCompare(String(b.number)))
+    .map((i) => {
+      const sign = i.type === 'credit' ? -1 : 1;
+      return [
+        DOC_KIND[i.type] || 'Facture',
+        i.number,
+        frDate(i.issueDate),
+        i.type === 'credit' ? '' : frDate(i.dueDate),
+        i.client.name,
+        i.client.siren || '',
+        amount(sign * i.totals.totalHt),
+        amount(sign * i.totals.totalVat),
+        amount(sign * i.totals.totalTtc),
+        // Reste dû d'un avoir déjà signé par outstanding() (négatif : remboursement dû au client).
+        amount(book.outstanding(i)),
+      ];
+    });
   return toCsv(['Type', 'Numéro', 'Date', 'Échéance', 'Client', 'SIREN', 'Total HT', 'TVA', 'Total TTC', 'Reste dû'], rows);
 }
 

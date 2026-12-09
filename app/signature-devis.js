@@ -6,10 +6,10 @@
  * l'adresse : il n'est envoyé qu'aux fonctions quote_signature / sign_quote, jamais dans un journal.
  */
 
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=1641791';
-import { html } from './html.js?v=1641791';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, printedMentions } from '../core/doc-i18n.js?v=1641791';
-import { lineHt } from '../core/invoices.js?v=1641791';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=bf23008';
+import { html } from './html.js?v=bf23008';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=bf23008';
+import { issuerName, lineHt } from '../core/invoices.js?v=bf23008';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -67,16 +67,8 @@ const dateTime = (iso, lang) =>
     minute: '2-digit',
   });
 
-async function rpc(fn, args) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.message || T.fr.service);
-  return body;
-}
+// Erreurs techniques (réseau, lien invalide) expliquées en clair, dans la langue du devis.
+const rpc = (fn, args, lang = 'fr') => publicRpc(fn, args, PUBLIC_MESSAGES[lang] || PUBLIC_MESSAGES.fr);
 
 function toast(message, error = false) {
   const el = Object.assign(document.createElement('div'), { className: `toast toast-${error ? 'error' : 'success'}`, textContent: message });
@@ -96,7 +88,9 @@ function quoteSheet(q, lang) {
         <p class="text-muted" style="margin:4px 0 0">${L.date} ${docDate(q.issueDate)} · ${T[lang].validUntil(docDate(q.dueDate))}</p>
       </div>
       <p style="margin:0">
-        <strong>${q.issuer.name}</strong><br /><span class="text-muted">${q.issuer.address || ''}${q.issuer.siren ? ` · SIREN ${q.issuer.siren}` : ''}</span>
+        <strong>${issuerName(q.issuer)}</strong><br /><span class="text-muted"
+          >${q.issuer.address || ''}${q.issuer.siren ? ` · SIREN ${q.issuer.siren}` : ''}</span
+        >
       </p>
     </div>
     <p style="margin:14px 0 6px"><span class="text-muted">${L.client}</span><br /><strong>${q.client.name}</strong><br />${q.client.address || ''}</p>
@@ -115,7 +109,7 @@ function quoteSheet(q, lang) {
           ${q.lines.map(
             (l) =>
               html`<tr>
-                <td>${l.label}</td>
+                <td>${l.label}${l.discountBp ? html`<br /><span class="text-muted">${lineDiscount(l, lang)}</span>` : ''}</td>
                 <td class="num">${docQty(l.qty, lang)}</td>
                 <td class="num">${m(l.unitPrice)}</td>
                 ${exempt ? '' : html`<td class="num">${docRate(l.vatRateBp, lang)}</td>`}
@@ -200,7 +194,7 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=1641791');
+    const { invoicePdf } = await import('./facturx-ui.js?v=bf23008');
     const bytes = await invoicePdf(q, q.issuer, {});
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });
@@ -225,7 +219,7 @@ root.addEventListener('submit', async (e) => {
   const button = form.querySelector('[type="submit"]');
   button.disabled = true;
   try {
-    data.acceptance = await rpc('sign_quote', { p_token: token, p_name: new FormData(form).get('name'), p_hash: data.document_hash });
+    data.acceptance = await rpc('sign_quote', { p_token: token, p_name: new FormData(form).get('name'), p_hash: data.document_hash }, lang);
     render();
     const done = root.querySelector('.signature-done');
     if (done) {

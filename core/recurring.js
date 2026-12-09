@@ -48,6 +48,10 @@ export function validateTemplate(t) {
   else if (t.endDate && t.endDate < t.anchorDate) problems.push('La date de fin précède la première facture.');
   if (!t.lines?.length || t.lines.some((l) => !l.label?.trim() || !(Number(l.qty) > 0) || !Number.isSafeInteger(l.unitPrice)))
     problems.push('Complétez les lignes (désignation, quantité, prix).');
+  else if (t.lines.some((l) => l.unitPrice < 0))
+    problems.push('Le prix d’une facture récurrente ne peut pas être négatif : pour réduire une facture déjà émise, faites un avoir.');
+  if (t.paymentDays != null && !(Number.isInteger(t.paymentDays) && t.paymentDays >= 0))
+    problems.push('Le délai de paiement doit être un nombre de jours positif ou nul (exemple : 30).');
   return problems;
 }
 

@@ -4,9 +4,11 @@
  * logiciel de facturation).
  */
 
-import { parseCsv } from './bank-import.js?v=1641791';
-import { isCommercial, isValidSiren } from './invoices.js?v=1641791';
-import { shiftMonth } from './stats.js?v=1641791';
+import { parseCsv } from './bank-import.js?v=bf23008';
+import { isCommercial, isValidSiren } from './invoices.js?v=bf23008';
+import { isIsoCountry } from './countries.js?v=bf23008';
+import { creditsOf } from './receipts.js?v=bf23008';
+import { shiftMonth } from './stats.js?v=bf23008';
 
 const DAY = 86400000;
 
@@ -62,7 +64,21 @@ export function clientSummary(book, client, today) {
   };
 }
 
-// ------------------------------------------------------------------ import
+/**
+ * Situation d'une pi\u00e8ce dans la fiche client : `due` (reste d\u00fb, n\u00e9gatif pour un avoir \u00e0 rembourser) et
+ * `state` : 'due' (\u00e0 encaisser), 'refund' (avoir \u00e0 rembourser), 'credited' (facture enti\u00e8rement
+ * annul\u00e9e par avoir, \u00e0 ne pas afficher \u00ab Pay\u00e9e \u00bb), 'paid' (facture ou acompte sold\u00e9), ou null.
+ */
+export function documentStatus(book, inv) {
+  if (inv.status !== 'issued' || isCommercial(inv)) return { due: 0, state: null };
+  const due = book.outstanding(inv);
+  if (due > 0) return { due, state: 'due' };
+  if (inv.type === 'credit') return { due, state: due < 0 ? 'refund' : null };
+  const credited = creditsOf(book.invoices, inv).reduce((s, c) => s + c.totals.totalTtc, 0);
+  return { due: 0, state: credited >= inv.totals.totalTtc ? 'credited' : 'paid' };
+}
+
+// ------------------------------------------------------------------ recherche et import
 
 const norm = (s) =>
   String(s || '')
@@ -70,6 +86,12 @@ const norm = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
+
+/** Texte de recherche : sans accents, casse, espaces ni ponctuation (\u00ab Soci\u00e9t\u00e9 G\u00e9n\u00e9rale \u00bb \u2192 \u00ab societegenerale \u00bb). */
+export const searchText = norm;
+
+/** Texte cherch\u00e9 d'un client (nom, e-mail, SIREN), normalis\u00e9 comme la saisie (searchText). */
+export const clientSearchText = (c) => norm(`${c.name || ''} ${c.email || ''} ${c.siren || ''}`);
 
 /** En-têtes reconnus (sans accents ni ponctuation) pour chaque champ de la fiche client. */
 const HEADERS = {
@@ -136,12 +158,36 @@ const COUNTRY_NAMES = {
   liechtenstein: 'LI',
 };
 
-/** Code ISO du pays saisi (« FR », « France », « Pays-Bas »…), ou null s'il n'est pas reconnu. */
+/** Codes courants qui ne sont pas des codes ISO : préfixe TVA grec, abréviation du Royaume-Uni. */
+const COUNTRY_ALIASES = { EL: 'GR', UK: 'GB' };
+
+/**
+ * Code ISO 3166-1 alpha-2 du pays saisi (« FR », « France », « Pays-Bas »…), ou null s'il n'est pas
+ * reconnu (« ZZ », « F », « RF »…) : un code inconnu serait classé hors UE et supprimerait la TVA.
+ */
 export function countryCode(raw) {
   const t = String(raw || '').trim();
   if (!t) return 'FR';
-  if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();
+  const upper = t.toUpperCase();
+  if (COUNTRY_ALIASES[upper]) return COUNTRY_ALIASES[upper];
+  if (/^[A-Z]{2}$/.test(upper)) return isIsoCountry(upper) ? upper : null;
   return COUNTRY_NAMES[norm(t)] || null;
+}
+
+/** Message d'erreur d'un pays non reconnu (fiche client et import). */
+export const COUNTRY_ERROR = (raw) =>
+  `Pays non reconnu (${String(raw).trim()}) : indiquez le code ISO à 2 lettres du pays (FR, BE, DE, CH, GB…). Un code inconnu ferait disparaître la TVA de ses factures.`;
+
+/**
+ * SIREN d'une cellule SIREN ou SIRET. Un tableur qui lit la colonne comme un nombre retire le zéro de
+ * tête (8 chiffres au lieu de 9, ou 13 pour un SIRET) : le zéro est remis si le numéro ainsi complété
+ * est valide (clé de Luhn).
+ */
+export function sirenOf(raw) {
+  if (!raw) return '';
+  const padded = `0${raw}`.slice(0, 9);
+  if (/^(\d{8}|\d{13})$/.test(raw) && isValidSiren(padded)) return padded;
+  return raw.slice(0, 9);
 }
 
 /**
@@ -179,7 +225,7 @@ export function importClientsCsv(text, existing = []) {
       continue;
     }
     const rawSiren = get('siren').replace(/\s/g, '');
-    const siren = rawSiren ? rawSiren.slice(0, 9) : '';
+    const siren = sirenOf(rawSiren);
     if (siren && !isValidSiren(siren)) {
       errors.push({ line: r.line, message: `${name} : SIREN ou SIRET invalide (${rawSiren}).` });
       continue;
@@ -195,7 +241,7 @@ export function importClientsCsv(text, existing = []) {
     }
     const country = countryCode(get('country'));
     if (!country) {
-      errors.push({ line: r.line, message: `${name} : pays non reconnu (${get('country')}) ; indiquez son code à 2 lettres (FR, BE, DE…).` });
+      errors.push({ line: r.line, message: `${name} : ${COUNTRY_ERROR(get('country')).replace(/^P/, 'p')}` });
       continue;
     }
     const type =

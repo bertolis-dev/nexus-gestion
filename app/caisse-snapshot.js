@@ -8,11 +8,11 @@
  * recharge normalement et la file est envoyée. Copie effacée à la déconnexion (pas la file des ventes).
  */
 
-import { Workspace } from '../core/workspace.js?v=1641791';
-import { idb } from './caisse-offline.js?v=1641791';
-import * as cloud from './cloud.js?v=1641791';
-import { render } from './render.js?v=1641791';
-import { cloudState, newId, setWs, ui, ws } from './state.js?v=1641791';
+import { Workspace } from '../core/workspace.js?v=bf23008';
+import { idb } from './caisse-offline.js?v=bf23008';
+import * as cloud from './cloud.js?v=bf23008';
+import { render } from './render.js?v=bf23008';
+import { cloudState, newId, setWs, ui, ws } from './state.js?v=bf23008';
 
 const LAST_STRUCTURE_KEY = 'nexus_gestion_last_structure';
 const key = (id) => `poste:${id}`;

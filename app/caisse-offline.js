@@ -6,15 +6,15 @@
  * hors connexion se désactive avec un message clair ; la démonstration simule le serveur localement.
  */
 
-import { OfflineQueue, offlineAllowed, offlineEntry, offlineTrace, provisionalSales } from '../core/pos/offline.js?v=1641791';
-import { unitTtcOf } from '../core/pos/cart.js?v=1641791';
-import * as caisse from './caisse-cloud.js?v=1641791';
-import { isTransient } from './cloud.js?v=1641791';
-import { posRegister } from './caisse-state.js?v=1641791';
-import { render } from './render.js?v=1641791';
-import { cloudState, ui, ws } from './state.js?v=1641791';
-import { save, toast } from './store.js?v=1641791';
-import { serverHas } from './capabilities.js?v=1641791';
+import { OfflineQueue, offlineAllowed, offlineEntry, offlineTrace, provisionalSales } from '../core/pos/offline.js?v=bf23008';
+import { unitTtcOf } from '../core/pos/cart.js?v=bf23008';
+import * as caisse from './caisse-cloud.js?v=bf23008';
+import { isTransient } from './cloud.js?v=bf23008';
+import { posRegister } from './caisse-state.js?v=bf23008';
+import { render } from './render.js?v=bf23008';
+import { cloudState, ui, ws } from './state.js?v=bf23008';
+import { save, toast } from './store.js?v=bf23008';
+import { serverHas } from './capabilities.js?v=bf23008';
 
 const DB = 'nexus-caisse';
 const STORE = 'files';
@@ -148,21 +148,27 @@ export async function queueSale(payments, { lines, saleRef, loyalty }) {
 // ------------------------------------------------------------------ envoi
 
 /**
- * Démonstration : serveur simulé, mêmes refus que la base (pos_finalize_sale) : caisse clôturée, article
- * absent du catalogue, prix ou TVA différents du catalogue ; numéro attribué à l'envoi.
+ * Démonstration : serveur simulé, mêmes règles que la base (pos_finalize_sale, migration 0040) : refus si
+ * la caisse est clôturée ou l'article absent du catalogue ; prix ou TVA changés dans le catalogue depuis
+ * la vente acceptés tels qu'ils figurent sur le ticket remis au client, l'écart étant tracé sur la vente
+ * (offline.priceGaps) ; numéro attribué à l'envoi.
  */
 async function demoSend(e) {
   if (navigator.onLine === false) throw new Error('Failed to fetch');
   const session = ws.pos.sessions.find((s) => s.id === e.sessionId);
   if (!session || session.closedAt) throw new Error('La caisse n’est pas ouverte');
   const franchise = ws.company.vatRegime === 'franchise';
+  const priceGaps = [];
   for (const l of e.lines) {
     const item = (ws.company.catalog || []).find((i) => i.id === l.itemId);
     if (!item) throw new Error(`Article inconnu du catalogue : ${l.label}`);
-    if (unitTtcOf(item, { franchise }) !== l.unitTtc || (franchise ? 0 : item.vatRateBp) !== l.vatRateBp)
-      throw new Error(`Prix ou TVA de « ${item.label} » différent du catalogue : rechargez la caisse`);
+    const catalogUnitTtc = unitTtcOf(item, { franchise });
+    const catalogVatRateBp = franchise ? 0 : item.vatRateBp;
+    if (catalogUnitTtc !== l.unitTtc || catalogVatRateBp !== l.vatRateBp)
+      priceGaps.push({ itemId: item.id, label: item.label, unitTtc: l.unitTtc, catalogUnitTtc, vatRateBp: l.vatRateBp, catalogVatRateBp });
   }
-  const sale = ws.recordSale({ ...e, at: nowIso(), loyaltyRequest: e.loyalty, offline: offlineTrace(e) });
+  const offline = { ...offlineTrace(e), ...(priceGaps.length ? { priceGaps } : {}) };
+  const sale = ws.recordSale({ ...e, at: nowIso(), loyaltyRequest: e.loyalty, offline });
   save();
   return sale;
 }

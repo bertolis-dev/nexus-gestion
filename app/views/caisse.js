@@ -5,18 +5,19 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=1641791';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=1641791';
-import { field, html, raw } from '../html.js?v=1641791';
-import { cloudState, eur, ui, ws } from '../state.js?v=1641791';
-import { badge, icon } from '../ui/common.js?v=1641791';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=1641791';
-import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=1641791';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=1641791';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=1641791';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=1641791';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=1641791';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=1641791';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=bf23008';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=bf23008';
+import { field, html, raw } from '../html.js?v=bf23008';
+import { cloudState, eur, ui, ws } from '../state.js?v=bf23008';
+import { badge, icon } from '../ui/common.js?v=bf23008';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=bf23008';
+import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=bf23008';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=bf23008';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=bf23008';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=bf23008';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=bf23008';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=bf23008';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=bf23008';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -127,7 +128,10 @@ function openForm(reg) {
 function pendingFinalizations(reg) {
   // Une carte déjà comptée dans le paiement en plusieurs fois en cours n'est pas « à finaliser ».
   const counted = new Set((posState().cart.payments || []).map((p) => p.attemptId).filter(Boolean));
-  const todo = (posState().attempts || []).filter((a) => a.registerId === reg.id && a.status === 'succeeded' && !a.saleId && !counted.has(a.id));
+  // Tentative sans montant (ticket à 0,00 €) : rien n'a été débité, rien à finaliser.
+  const todo = (posState().attempts || []).filter(
+    (a) => a.registerId === reg.id && a.status === 'succeeded' && a.amount > 0 && !a.saleId && !counted.has(a.id),
+  );
   if (!todo.length) return '';
   return html`<div class="notice-gold" role="alert" style="margin-bottom:14px">
     <strong>Paiement par carte confirmé, vente non enregistrée</strong> (coupure pendant l’encaissement). Finalisez-la : la carte ne sera pas débitée une
@@ -269,7 +273,9 @@ function cartPanel(reg) {
   const count = lines.reduce((n, l) => n + l.qty, 0);
   // Hors connexion : pas de carte (le terminal exige le réseau) ; sans la migration 0040, aucun encaissement.
   const off = isOffline();
-  const blocked = off && !offlineReady();
+  // Ticket à 0,00 € (remise de 100 %) : aucun paiement possible (core/pos/sale.js, ZERO_TICKET).
+  const zero = lines.length > 0 && !(totals.totalTtc > 0);
+  const blocked = (off && !offlineReady()) || zero;
   return html`<div class="pos-cart">
     <div class="pos-paper">
       <div class="pos-cart-head">
@@ -365,7 +371,7 @@ function cartPanel(reg) {
           type="button"
           class="btn btn-primary pos-big pos-pay-card"
           data-action="pos-card"
-          ${!lines.length || locked || !reg.readerId || off ? raw('disabled') : ''}
+          ${!lines.length || locked || !reg.readerId || off || zero ? raw('disabled') : ''}
         >
           ${icon('card', 20)} Carte
         </button>
@@ -377,16 +383,18 @@ function cartPanel(reg) {
         ${st.cart.payments?.length ? 'Continuer le paiement' : 'Autre paiement (chèque, titre-restaurant, plusieurs moyens)'}
       </button>
       ${
-        blocked
-          ? html`<p class="form-hint pos-offline-hint">${OFFLINE_SERVER_UPDATE}</p>`
-          : off
-            ? html`<p class="form-hint pos-offline-hint">
-                Hors connexion : paiement par carte indisponible (le terminal exige internet). Espèces, chèque et titre-restaurant restent possibles ; le ticket
-                est provisoire jusqu’à l’envoi.
-              </p>`
-            : !reg.readerId
-              ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>`
-              : ''
+        zero
+          ? html`<p class="form-hint pos-zero-hint" role="status">${ZERO_TICKET}</p>`
+          : blocked
+            ? html`<p class="form-hint pos-offline-hint">${OFFLINE_SERVER_UPDATE}</p>`
+            : off
+              ? html`<p class="form-hint pos-offline-hint">
+                  Hors connexion : paiement par carte indisponible (le terminal exige internet). Espèces, chèque et titre-restaurant restent possibles ; le
+                  ticket est provisoire jusqu’à l’envoi.
+                </p>`
+              : !reg.readerId
+                ? html`<p class="form-hint">Aucun terminal associé à cette caisse : paiement carte indisponible (Paramètres › Caisse).</p>`
+                : ''
       }
       <div class="pos-park">
         <button type="button" class="pos-park-btn" data-action="pos-park" ${!lines.length || locked ? raw('disabled') : ''}>

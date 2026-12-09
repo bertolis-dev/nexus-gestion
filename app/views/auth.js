@@ -2,17 +2,17 @@
  * Écran « auth ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { ui } from '../state.js?v=1641791';
-import { brand, icon } from '../ui/common.js?v=1641791';
-import { rememberMe } from '../cloud.js?v=1641791';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { ui } from '../state.js?v=bf23008';
+import { brand, icon } from '../ui/common.js?v=bf23008';
+import { rememberMe } from '../cloud.js?v=bf23008';
 
 // ------------------------------------------------------------------ connexion (même carte que Nexus RH)
 
 export function viewAuth() {
   const a = ui.auth;
   const err = a.error ? html`<p class="login-error" role="alert">${a.error}</p>` : '';
-  const info = a.info ? html`<p class="text-muted">${a.info}</p>` : '';
+  const info = a.info ? html`<p class="text-muted" role="status">${a.info}</p>` : '';
   const busy = a.busy ? raw('disabled') : '';
   const emailField = (autocomplete = 'username') =>
     field('Email', html`<input class="input" type="email" id="f-email" name="email" required autocomplete="${autocomplete}" value="${a.email || ''}" />`, {
@@ -85,6 +85,21 @@ export function viewAuth() {
   return html`<div class="login-card">
     <div class="login-logo">${brand}</div>
     ${body}
+  </div>`;
+}
+
+/**
+ * Session valide, mais le compte n'a pas pu être ouvert (lecture refusée, service en panne) : l'erreur,
+ * « Réessayer » et « Se déconnecter ». Jamais l'assistant de création, qui créerait un doublon.
+ */
+export function viewSessionError() {
+  return html`<div class="login-card">
+    <div class="login-logo">${brand}</div>
+    <h1>Ouverture impossible</h1>
+    <p class="login-error" role="alert">${ui.sessionError}</p>
+    <p class="text-muted">Vos données ne sont pas perdues : réessayez dans un instant, ou reconnectez-vous.</p>
+    <button type="button" class="btn btn-primary" style="width:100%" data-action="session-retry">Réessayer</button>
+    <button type="button" class="btn-link" data-action="sign-out">Se déconnecter</button>
   </div>`;
 }
 

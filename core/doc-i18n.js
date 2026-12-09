@@ -140,5 +140,37 @@ export const docRate = (bp, lang = 'fr') => (lang === 'en' ? `${bp / 100}%` : `$
 /** Quantité : virgule décimale en français, point en anglais. */
 export const docQty = (qty, lang = 'fr') => (lang === 'en' ? String(qty) : String(qty).replace('.', ','));
 
-/** Mentions à imprimer : traduites si la pièce est en anglais (figées à l'émission), sinon le texte français. */
-export const printedMentions = (inv) => (docLang(inv) === 'en' && inv.mentionsEn?.length ? inv.mentionsEn : inv.mentions || []);
+/**
+ * Mentions à imprimer : traduites si la pièce est en anglais (figées à l'émission), sinon le texte
+ * français. Un avoir ne se paie pas : la mention des pénalités de retard, figée sur les avoirs émis
+ * avant sa suppression, n'est pas imprimée.
+ */
+export function printedMentions(inv) {
+  const list = docLang(inv) === 'en' && inv.mentionsEn?.length ? inv.mentionsEn : inv.mentions || [];
+  return inv.type === 'credit' ? list.filter((m) => !/retard de paiement|late payment/i.test(m)) : list;
+}
+
+/** Remise d'une ligne (« Remise 10 % ») : mention obligatoire sur la pièce (C. com. art. L441-9) ; '' sans remise. */
+export const lineDiscount = (line, lang = 'fr') => (line?.discountBp ? docLabels(lang).discount(docRate(line.discountBp, lang)) : '');
+
+/**
+ * Forme juridique et capital de l'émetteur (« EURL au capital de 1 000 € », C. com. art. R123-238) ;
+ * '' si la forme juridique n'est pas renseignée.
+ */
+export function legalFormLine(company, lang = 'fr') {
+  if (!company?.legalForm) return '';
+  if (!company.capital) return company.legalForm;
+  return `${company.legalForm} ${lang === 'en' ? 'with share capital of' : 'au capital de'} ${company.capital}`;
+}
+
+const NATURES = {
+  fr: { biens: 'livraison de biens', services: 'prestation de services', mixte: 'biens et services' },
+  en: { biens: 'supply of goods', services: 'supply of services', mixte: 'goods and services' },
+};
+
+/** Nature des opérations imprimée (« Nature des opérations : prestation de services ») ; '' si inconnue. */
+export function natureLine(nature, lang = 'fr') {
+  const label = (NATURES[lang] || NATURES.fr)[nature];
+  if (!label) return '';
+  return lang === 'en' ? `Nature of transactions: ${label}` : `Nature des opérations : ${label}`;
+}

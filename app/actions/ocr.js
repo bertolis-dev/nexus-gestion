@@ -4,13 +4,13 @@
  * Un PDF qui contient déjà une facture électronique (Factur-X) est lu par son XML, pas par l'OCR.
  */
 
-import { extractInvoice, suggestExpenseCategory } from '../../core/ocr-extract.js?v=1641791';
-import { formatDecimalComma } from '../../core/money.js?v=1641791';
-import { readReceivedInvoices } from '../received-invoices.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { today, ui, ws } from '../state.js?v=1641791';
-import { toast } from '../store.js?v=1641791';
-import { markOf } from '../views/ocr-fill.js?v=1641791';
+import { extractInvoice, suggestExpenseCategory } from '../../core/ocr-extract.js?v=bf23008';
+import { formatDecimalComma } from '../../core/money.js?v=bf23008';
+import { readReceivedInvoices } from '../received-invoices.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { today, ui, ws } from '../state.js?v=bf23008';
+import { toast } from '../store.js?v=bf23008';
+import { markOf } from '../views/ocr-fill.js?v=bf23008';
 
 /** Met à jour la barre de progression sans redessiner l'écran (la saisie en cours n'est pas touchée). */
 function showProgress({ ratio, label }) {
@@ -62,8 +62,9 @@ export function prefill(result, form) {
 /** Lecture d'un fichier choisi : Factur-X d'abord pour un PDF, sinon OCR puis pré-remplissage. */
 export async function readExpenseFile(file) {
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-    const { invoices } = await readReceivedInvoices([file], ws.company.siren).catch(() => ({ invoices: [] }));
+    const { invoices } = await readReceivedInvoices([file], ws.company.siren, ws.purchases).catch(() => ({ invoices: [] }));
     if (invoices.length) {
+      ui.ocr = null;
       [ui.pendingEinvoice, ...ui.pendingEinvoices] = invoices;
       render();
       return toast('Ce PDF contient une facture électronique : ses données ont été lues directement, sans OCR.');
@@ -74,7 +75,7 @@ export async function readExpenseFile(file) {
   render();
   let text;
   try {
-    const { readText } = await import('../ocr.js?v=1641791');
+    const { readText } = await import('../ocr.js?v=bf23008');
     text = await readText(file, showProgress);
   } catch (err) {
     console.warn('Lecture OCR impossible', err);

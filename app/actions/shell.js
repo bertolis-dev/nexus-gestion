@@ -2,15 +2,16 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=1641791';
-import { removeDemo } from '../demo-store.js?v=1641791';
-import { $, render, renderApp } from '../render.js?v=1641791';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=1641791';
-import { download, setTheme, toast } from '../store.js?v=1641791';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=1641791';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=1641791';
-import { dropSnapshots } from '../caisse-snapshot.js?v=1641791';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=1641791';
+import * as cloud from '../cloud.js?v=bf23008';
+import { removeDemo } from '../demo-store.js?v=bf23008';
+import { $, render, renderApp } from '../render.js?v=bf23008';
+import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=bf23008';
+import { download, setTheme, toast } from '../store.js?v=bf23008';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=bf23008';
+import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=bf23008';
+import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=bf23008';
+import { dropSnapshots } from '../caisse-snapshot.js?v=bf23008';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=bf23008';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {
@@ -45,19 +46,36 @@ export const actionsTable = {
     card?.scrollIntoView({ block: 'start' });
     card?.focus({ preventScroll: true });
   },
-  'toggle-nav': async ({ el }) => {
-    const open = $('sidebar-nav').classList.toggle('open');
-    el.setAttribute('aria-expanded', String(open));
-    return;
-  },
+  'toggle-nav': async () => toggleNav(),
+  // Fond assombri sous le menu en feuille (téléphone) : le toucher referme la feuille.
+  'close-nav': async () => closeNav(),
   'user-menu': async ({ el }) => {
     const open = $('user-menu-panel').classList.toggle('open');
     el.setAttribute('aria-expanded', String(open));
     return;
   },
   theme: async ({ el }) => {
-    setTheme(el.dataset.value);
-    return renderApp();
+    const value = el.dataset.value;
+    setTheme(value);
+    renderApp();
+    // Le menu du compte est redessiné : le focus revient sur le thème choisi.
+    document.querySelector(`#user-menu-panel [data-action="theme"][data-value="${CSS.escape(value)}"]`)?.focus();
+  },
+  // Compte impossible à ouvrir (écran d'erreur) : nouvel essai.
+  'session-retry': async () => {
+    Object.assign(ui, { sessionError: null, booting: true, bootMessage: '' });
+    render();
+    try {
+      cloudState.session = await cloud.currentSession();
+      ui.booting = false;
+      if (!cloudState.session) {
+        ui.screen = 'login';
+        return render();
+      }
+      await afterSignIn();
+    } catch (err) {
+      showSessionError(err);
+    }
   },
   /**
    * Mise à jour : les modifications en attente sont d'abord enregistrées, puis les données rechargées
@@ -141,6 +159,7 @@ export const actionsTable = {
   'demo-exit': async () => {
     removeDemo();
     setWs(null);
+    resetCompanyUi();
     ui.demo = false;
     ui.screen = 'landing';
     $('app-shell').dataset.ready = '';
@@ -156,9 +175,8 @@ export const actionsTable = {
   },
   'structure-switch': async () => {
     if (cloudState.status.pending && !confirm('Des modifications ne sont pas encore enregistrées. Changer d’entreprise quand même ?')) return;
-    ui.emails = null;
-    ui.members = null;
     setWs(null);
+    resetCompanyUi();
     ui.picking = true;
     ui.screen = 'login';
     location.hash = '';
@@ -173,17 +191,20 @@ export const actionsTable = {
       )
     )
       return;
-    await cloud.signOut();
+    // Déconnexion demandée : pas de message « session expirée » à l'événement SIGNED_OUT.
+    ui.signingOut = true;
+    try {
+      await cloud.signOut();
+    } finally {
+      ui.signingOut = false;
+    }
     // Copie de la caisse hors connexion effacée (la file des ventes en attente, elle, est gardée).
     await dropSnapshots([cloudState.meta?.structureId, ...(ui.structures || []).map((s) => s.id)].filter(Boolean));
     Object.assign(cloudState, { session: null, meta: null, outbox: null, synced: null, status: { pending: 0, error: null } });
     setWs(null);
-    ui.mfa = null;
-    // Rien de la session précédente ne reste affichable (membres, appareils).
-    ui.security = null;
-    ui.members = null;
-    ui.emails = null;
-    ui.structures = null;
+    // Rien de la session précédente ne reste affichable ni réutilisable (brouillons, membres, appareils).
+    resetCompanyUi();
+    Object.assign(ui, { mfa: null, security: null, structures: null, sessionError: null, sessionExpired: null });
     ui.picking = false;
     ui.ob = freshOnboarding();
     ui.screen = 'login';

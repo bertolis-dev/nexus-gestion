@@ -13,8 +13,8 @@
  * compte|date|montant|libellé|rang pour le CSV), et un ré-import ne crée aucun doublon.
  */
 
-import { parisDateOf } from './dates.js?v=1641791';
-import { parseEuros } from './money.js?v=1641791';
+import { parisDateOf } from './dates.js?v=bf23008';
+import { parseEuros } from './money.js?v=bf23008';
 
 // ------------------------------------------------------------------ outils
 
@@ -328,6 +328,7 @@ function readCsv(text, accountId) {
       if (row.amount) amount = parseEuros(row.amount);
       else if (row.debit || row.credit) amount = (row.credit ? Math.abs(parseEuros(row.credit)) : 0) - (row.debit ? Math.abs(parseEuros(row.debit)) : 0);
       else throw new Error('Montant manquant');
+      nonZero(amount);
       const label = cleanLabel(row.label);
       if (!label) throw new Error('Libellé manquant');
       const base = `${accountId}|${date}|${amount}|${label}`;
@@ -339,6 +340,12 @@ function readCsv(text, accountId) {
     }
   }
   return { format: 'csv', bank, transactions, errors, skipped };
+}
+
+/** Opération à 0 € (frais offerts, ligne d'information) : rien à rapprocher ni à comptabiliser. */
+function nonZero(amount) {
+  if (amount === 0) throw new Error('Montant nul (0 €) : rien à comptabiliser');
+  return amount;
 }
 
 // ------------------------------------------------------------------ OFX
@@ -360,7 +367,7 @@ function readOfx(text, accountId) {
     const b = m[1];
     try {
       const date = toIsoDate(tag(b, 'DTPOSTED'));
-      const amount = parseEuros(tag(b, 'TRNAMT'));
+      const amount = nonZero(parseEuros(tag(b, 'TRNAMT')));
       const label = [tag(b, 'NAME'), tag(b, 'MEMO')].filter(Boolean).map(xmlDecode).join(' ');
       const fitid = tag(b, 'FITID');
       let ids;
@@ -444,7 +451,7 @@ function readCamt(text, accountId) {
       const sign = xmlFirst(entry, 'CdtDbtInd');
       if (sign !== 'CRDT' && sign !== 'DBIT') throw new Error('Sens de l’opération (crédit ou débit) manquant');
       const abs = Math.abs(parseEuros(amt[2].trim()));
-      const amount = sign === 'DBIT' ? -abs : abs;
+      const amount = nonZero(sign === 'DBIT' ? -abs : abs);
       const date = toIsoDate(xmlFirst(entry, 'BookgDt', 'Dt') || xmlFirst(entry, 'BookgDt', 'DtTm') || xmlFirst(entry, 'ValDt', 'Dt'));
       const party = sign === 'DBIT' ? xmlFirst(entry, 'RltdPties', 'Cdtr', 'Nm') : xmlFirst(entry, 'RltdPties', 'Dbtr', 'Nm');
       const remittance = xmlAll(entry, 'Ustrd')
@@ -489,7 +496,7 @@ function readQif(text, accountId) {
       const us = /^(\d{1,2})\/(\d{1,2})'(\d{2}|\d{4})$/.exec((rec.D || '').trim());
       const date = us ? toIsoDate(`${us[2]}/${us[1]}/${us[3].length === 2 ? `20${us[3]}` : us[3]}`) : toIsoDate(rec.D);
       if (!rec.T) throw new Error('Montant manquant');
-      const amount = parseEuros(rec.T);
+      const amount = nonZero(parseEuros(rec.T));
       const label = cleanLabel([rec.P, rec.M].filter(Boolean).join(' '));
       if (!label) throw new Error('Libellé manquant');
       const base = `${accountId}|${date}|${amount}|${label}`;

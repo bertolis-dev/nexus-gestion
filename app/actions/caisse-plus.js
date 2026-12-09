@@ -4,18 +4,19 @@
  * (client associé au ticket, points, remise) et afficheur client (seconde fenêtre).
  */
 
-import { cartTotals, lineTtc } from '../../core/pos/cart.js?v=1641791';
-import { amountDue, paidAmount, partialPayment } from '../../core/pos/payments.js?v=1641791';
-import { applyLoyaltyDiscount, clientByCard, isLoyaltyCard, loyaltyRule, maxRewards, newCardCode } from '../../core/pos/loyalty.js?v=1641791';
-import { parseEuros } from '../../core/money.js?v=1641791';
-import { normalizeBarcode } from '../../core/pos/barcode.js?v=1641791';
-import * as caisse from '../caisse-cloud.js?v=1641791';
-import { cartLocked, posRegister, posState } from '../caisse-state.js?v=1641791';
-import { openDisplayWindow, publish, setDisplayProvider } from '../caisse-display.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { cloudState, ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
-import { finalize, show, startCard } from './caisse.js?v=1641791';
+import { cartTotals, lineTtc } from '../../core/pos/cart.js?v=bf23008';
+import { amountDue, paidAmount, partialPayment } from '../../core/pos/payments.js?v=bf23008';
+import { applyLoyaltyDiscount, clientByCard, isLoyaltyCard, loyaltyRule, maxRewards, newCardCode } from '../../core/pos/loyalty.js?v=bf23008';
+import { parseEuros } from '../../core/money.js?v=bf23008';
+import { normalizeBarcode } from '../../core/pos/barcode.js?v=bf23008';
+import * as caisse from '../caisse-cloud.js?v=bf23008';
+import { cartLocked, posRegister, posState } from '../caisse-state.js?v=bf23008';
+import { openDisplayWindow, publish, setDisplayProvider } from '../caisse-display.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { cloudState, ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
+import { cartLoyalty, finalize, show, startCard } from './caisse.js?v=bf23008';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=bf23008';
 
 const money = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 const rule = () => loyaltyRule(ws.company.posLoyalty);
@@ -88,7 +89,9 @@ export async function loyaltyScan(raw) {
 /** Paiement par carte d'une partie du ticket confirmé : règlement ajouté ; vente enregistrée si tout est payé. */
 export async function onPartialCard(attempt) {
   const st = posState();
-  if (attempt.saleRef && st.cart.id !== attempt.saleRef) st.cart = { id: attempt.saleRef, lines: attempt.cart, payments: [], loyalty: null, label: '' };
+  // Autre ticket (reprise sur un autre poste) : carte de fidélité reprise de la tentative.
+  if (attempt.saleRef && st.cart.id !== attempt.saleRef)
+    st.cart = { id: attempt.saleRef, lines: attempt.cart, payments: [], loyalty: cartLoyalty(attempt.loyalty), label: '' };
   st.cart.payments ||= [];
   if (!st.cart.payments.some((p) => p.attemptId === attempt.id))
     st.cart.payments.push({ method: 'card', amount: attempt.amount, attemptId: attempt.id, paymentIntentId: attempt.paymentIntentId });
@@ -112,12 +115,21 @@ async function settleIfPaid() {
   }
 }
 
-/** Après la vente : « Merci » et monnaie rendue sur l'afficheur client. */
+/** Durée du « Merci » sur l'afficheur client. */
+export const PAID_MS = 15000;
+let paidTimer = null;
+
+/**
+ * Après la vente : « Merci » et monnaie rendue sur l'afficheur client, pendant 15 secondes ; ensuite
+ * l'afficheur revient à l'accueil (ou au ticket suivant) même si personne ne touche la caisse.
+ */
 export function afterSale(sale) {
   const change = sale.payments.reduce((t, p) => t + (p.change || 0), 0);
   const l = sale.loyalty;
   const points = l ? `${l.earned} point${l.earned > 1 ? 's' : ''} gagné${l.earned > 1 ? 's' : ''}${l.used ? `, ${l.used} utilisés` : ''}` : '';
-  posState().displayPaid = { type: 'paid', shop: ws.company.name, total: sale.totals.totalTtc, change, points, until: Date.now() + 15000 };
+  posState().displayPaid = { type: 'paid', shop: ws.company.name, total: sale.totals.totalTtc, change, points, until: Date.now() + PAID_MS };
+  clearTimeout(paidTimer);
+  paidTimer = setTimeout(() => publish(displayState()), PAID_MS + 50);
 }
 
 /** État de l'afficheur client : ticket en cours, ou « Merci » juste après une vente. */
@@ -149,6 +161,7 @@ export const actionsTable = {
   'pos-split': async () => {
     const st = posState();
     if (!st.cart.lines.length || st.card) return;
+    if (!(cartTotals(st.cart.lines).totalTtc > 0)) return toast(ZERO_TICKET, true);
     st.cart.payments ||= [];
     st.split = { method: st.split?.method || 'cash' };
     show();

@@ -4,18 +4,18 @@
  * Sans DOM ni stockage : l'interface (app/) le sérialise, les tests l'utilisent tel quel.
  */
 
-import { buildChart, categoryById } from './pcg.js?v=1641791';
-import { Ledger } from './ledger.js?v=1641791';
-import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=1641791';
-import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=1641791';
-import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=1641791';
+import { buildChart, categoryById } from './pcg.js?v=bf23008';
+import { Ledger } from './ledger.js?v=bf23008';
+import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=bf23008';
+import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=bf23008';
+import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=bf23008';
 export { DEFAULT_BANK_ACCOUNT };
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=1641791';
-import { divRound, splitTtc, sum } from './money.js?v=1641791';
-import { openingEntry } from './fecimport.js?v=1641791';
-import { creditTargetsAsset } from './assets.js?v=1641791';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=1641791';
-import { SCHEMA_VERSION, migrateState } from './schema.js?v=1641791';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=bf23008';
+import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=bf23008';
+import { openingEntry } from './fecimport.js?v=bf23008';
+import { creditTargetsAsset } from './assets.js?v=bf23008';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=bf23008';
+import { SCHEMA_VERSION, migrateState } from './schema.js?v=bf23008';
 
 /** Entrées d'argent sans facture de vente, proposées en langage courant. */
 export const INCOME_CATEGORIES = [
@@ -61,21 +61,21 @@ export function combineEstimates(list) {
 
 export const MAX_BANK_ACCOUNTS = 10;
 
-import { recurringMethods } from './workspace/recurring.js?v=1641791';
-import { vatMethods } from './workspace/vat.js?v=1641791';
-import { receiptVatMethods } from './workspace/receipt-vat.js?v=1641791';
-import { paymentVatMethods } from './workspace/payment-vat.js?v=1641791';
-import { nexusRhMethods } from './workspace/nexusrh.js?v=1641791';
-import { letteringMethods } from './workspace/lettering.js?v=1641791';
-import { closingMethods } from './workspace/closing.js?v=1641791';
-import { pilotageMethods } from './workspace/pilotage.js?v=1641791';
-import { rebillMethods } from './workspace/rebill.js?v=1641791';
-import { creditMethods } from './workspace/credit.js?v=1641791';
-import { emptyPos, posMethods } from './workspace/pos.js?v=1641791';
-import { microMethods } from './workspace/micro.js?v=1641791';
-import { depositMethods } from './deposit.js?v=1641791';
-import { categorizationMethods, learnRule } from './categorization.js?v=1641791';
-import { reminderMethods } from './reminders.js?v=1641791';
+import { recurringMethods } from './workspace/recurring.js?v=bf23008';
+import { vatMethods } from './workspace/vat.js?v=bf23008';
+import { receiptVatMethods } from './workspace/receipt-vat.js?v=bf23008';
+import { paymentVatMethods } from './workspace/payment-vat.js?v=bf23008';
+import { nexusRhMethods } from './workspace/nexusrh.js?v=bf23008';
+import { letteringMethods } from './workspace/lettering.js?v=bf23008';
+import { closingMethods } from './workspace/closing.js?v=bf23008';
+import { pilotageMethods } from './workspace/pilotage.js?v=bf23008';
+import { rebillMethods } from './workspace/rebill.js?v=bf23008';
+import { creditMethods } from './workspace/credit.js?v=bf23008';
+import { emptyPos, posMethods } from './workspace/pos.js?v=bf23008';
+import { microMethods } from './workspace/micro.js?v=bf23008';
+import { depositMethods } from './deposit.js?v=bf23008';
+import { categorizationMethods, learnRule } from './categorization.js?v=bf23008';
+import { reminderMethods } from './reminders.js?v=bf23008';
 
 export class Workspace {
   constructor({ company, state: saved = {}, now, newId } = {}) {
@@ -266,6 +266,7 @@ export class Workspace {
   ) {
     // Fournisseur étranger (autoliquidation) : sa facture ne porte pas de TVA française, le montant
     // saisi est donc déjà le HT — la TVA due est calculée à part par purchaseEntry.
+    if (!(Math.abs(ttc) <= MAX_AMOUNT_CENTS)) throw new Error(TOO_HIGH);
     const foreign = reverseCharge || (supplier.country || 'FR') !== 'FR';
     const line = foreign ? { categoryId, ht: ttc, vatRateBp } : { categoryId, ...ttcLine(ttc, vatRateBp) };
     return this.addPurchaseLines({ supplier, date, number, documentName, type, reverseCharge, lines: [line] }, { force });
@@ -321,6 +322,7 @@ export class Workspace {
   addBankAccount({ label, iban = '', provider = 'manual' }) {
     const name = String(label ?? '').trim();
     if (!name) throw new Error('Donnez un nom à ce compte (par exemple « Qonto » ou « Livret »).');
+    if (name.length > 60) throw new Error('Nom du compte trop long (60 caractères au plus).');
     if (this.bankAccounts.length >= MAX_BANK_ACCOUNTS) throw new Error(`${MAX_BANK_ACCOUNTS} comptes bancaires au plus.`);
     const used = new Set(this.bankAccounts.map((a) => a.glAccount));
     const glAccount = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `512${n}00`).find((a) => !used.has(a));
@@ -406,8 +408,7 @@ export class Workspace {
    * automatique des pièces soldées (§3.4 « lettrage automatique à chaque rapprochement »).
    */
   matchTransaction(txId, allocations) {
-    const tx = this.transactions.find((t) => t.id === txId);
-    if (!tx || tx.status !== 'open') throw new Error('Transaction déjà traitée');
+    const tx = this._openTx(txId);
     const entry = this.ledger.addDraft(settlementEntry(tx, allocations, { bankAccount: this.bankGlOf(tx) }));
     // Rapproché après la déclaration de TVA de son mois : la TVA sur encaissement passe dans la première
     // période non déclarée (elle ne serait sinon déclarée nulle part).
@@ -468,8 +469,7 @@ export class Workspace {
 
   /** Transaction sans facture : dépense ou recette catégorisée directement, signalée sans justificatif. */
   categorizeTransaction(txId, { categoryId, vatRateBp = 0, hasReceipt = false }) {
-    const tx = this.transactions.find((t) => t.id === txId);
-    if (!tx || tx.status !== 'open') throw new Error('Transaction déjà traitée');
+    const tx = this._openTx(txId);
     // Choix retenu pour les prochains mouvements semblables (annulé avec l'opération si elle échoue).
     this.company.categoryRules = learnRule(this.company.categoryRules, tx, { categoryId, vatRateBp });
     const income = INCOME_CATEGORIES.find((c) => c.id === categoryId) || OUTFLOW_CATEGORIES.find((c) => c.id === categoryId);

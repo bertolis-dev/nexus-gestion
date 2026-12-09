@@ -455,7 +455,7 @@ export const ECRANS = {
       {
         q: 'Et si internet coupe pendant la journée ?',
         r: p(
-          'La caisse continue : espèces, chèque et titre-restaurant sont encaissés et gardés sur l’appareil (« Hors connexion : N ventes en attente d’envoi » dans le bandeau), avec un ticket provisoire imprimable. La carte est indisponible. Au retour du réseau, les ventes partent toutes seules et reçoivent leur numéro définitif ; la clôture attend qu’elles soient toutes envoyées. L’écran Caisse s’ouvre même si la page est rechargée pendant la coupure.',
+          'La caisse continue : espèces, chèque et titre-restaurant sont encaissés et gardés sur l’appareil (« Hors connexion : N ventes en attente d’envoi » dans le bandeau), avec un ticket provisoire imprimable. La carte est indisponible. Au retour du réseau, les ventes partent toutes seules et reçoivent leur numéro définitif ; la clôture attend qu’elles soient toutes envoyées. Un prix modifié dans le catalogue entre-temps ne bloque pas l’envoi : la vente garde le prix du ticket remis au client, et l’écart est indiqué sur le ticket. L’écran Caisse s’ouvre même si la page est rechargée pendant la coupure.',
         ),
         mots: 'hors connexion hors ligne coupure internet reseau ticket provisoire attente',
       },

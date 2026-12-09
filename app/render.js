@@ -2,29 +2,29 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { autoBackup } from './backup-folder.js?v=1641791';
-import { html, raw } from './html.js?v=1641791';
-import { ICONS } from './icons.js?v=1641791';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=1641791';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=1641791';
-import { getTheme } from './store.js?v=1641791';
-import { syncStatusHtml } from './sync-ui.js?v=1641791';
-import { LOGO, badge, brand } from './ui/common.js?v=1641791';
-import { viewAuth, viewMfa, viewStructurePicker } from './views/auth.js?v=1641791';
-import { viewBank } from './views/bank.js?v=1641791';
-import { viewClosing } from './views/closing.js?v=1641791';
-import { viewCompta } from './views/compta.js?v=1641791';
-import { viewExpenses } from './views/expenses.js?v=1641791';
-import { viewHome } from './views/home.js?v=1641791';
-import { viewUrssaf } from './views/micro.js?v=1641791';
-import { viewOnboarding } from './views/onboarding.js?v=1641791';
-import { runRecurring, viewSales } from './views/sales.js?v=1641791';
-import { viewSettings } from './views/settings.js?v=1641791';
-import { viewClients } from './views/clients.js?v=1641791';
-import { viewPilotage } from './views/pilotage.js?v=1641791';
-import { viewCaisse } from './views/caisse.js?v=1641791';
-import { focusScan } from './actions/caisse.js?v=1641791';
-import { viewVat } from './views/vat.js?v=1641791';
+import { autoBackup } from './backup-folder.js?v=bf23008';
+import { html, raw } from './html.js?v=bf23008';
+import { ICONS } from './icons.js?v=bf23008';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=bf23008';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=bf23008';
+import { getTheme } from './store.js?v=bf23008';
+import { syncStatusHtml } from './sync-ui.js?v=bf23008';
+import { LOGO, badge, brand } from './ui/common.js?v=bf23008';
+import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=bf23008';
+import { viewBank } from './views/bank.js?v=bf23008';
+import { viewClosing } from './views/closing.js?v=bf23008';
+import { viewCompta } from './views/compta.js?v=bf23008';
+import { viewExpenses } from './views/expenses.js?v=bf23008';
+import { viewHome } from './views/home.js?v=bf23008';
+import { viewUrssaf } from './views/micro.js?v=bf23008';
+import { viewOnboarding } from './views/onboarding.js?v=bf23008';
+import { runRecurring, viewSales } from './views/sales.js?v=bf23008';
+import { viewSettings } from './views/settings.js?v=bf23008';
+import { viewClients } from './views/clients.js?v=bf23008';
+import { viewPilotage } from './views/pilotage.js?v=bf23008';
+import { viewCaisse } from './views/caisse.js?v=bf23008';
+import { focusScan } from './actions/caisse.js?v=bf23008';
+import { viewVat } from './views/vat.js?v=bf23008';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -37,6 +37,29 @@ export function show(rootId) {
   $('app-shell').style.display = rootId === 'app-shell' ? 'flex' : 'none';
 }
 
+/**
+ * Écrans du cadre de connexion (connexion, double authentification, choix ou création d'entreprise) :
+ * titre de l'onglet mis à jour ; focus sur le contrôle demandé (ui.focusTarget), sinon, à chaque
+ * changement d'écran, sur le premier champ (ou le titre), pour les utilisateurs du clavier et des lecteurs d'écran.
+ */
+function showLogin(view, key) {
+  show('login-root');
+  const root = $('login-root');
+  root.innerHTML = view.s;
+  const h1 = root.querySelector('h1');
+  document.title = h1 ? `${h1.textContent.trim()} · Nexus Gestion` : LANDING_TITLE;
+  const target = ui.focusTarget;
+  ui.focusTarget = null;
+  let el = target ? root.querySelector(target) : null;
+  if (!el && ui.lastLoginScreen !== key) {
+    const fields = [...root.querySelectorAll('[autofocus], input:not([type="hidden"]):not([type="radio"]), input[type="radio"]:checked, select, textarea')];
+    el = fields.find((f) => !f.disabled) || h1;
+    if (el === h1 && h1) h1.tabIndex = -1;
+  }
+  ui.lastLoginScreen = key;
+  el?.focus({ preventScroll: el === h1 });
+}
+
 export function render() {
   if (ui.booting) {
     show('login-root');
@@ -45,28 +68,25 @@ export function render() {
       <p class="text-muted" role="status">${ui.bootMessage || 'Chargement…'}</p>
       ${ui.bootMessage ? html`<button type="button" class="btn btn-secondary" data-action="demo">Voir la démonstration en attendant</button>` : ''}
     </div>`.s;
+    ui.lastLoginScreen = 'booting';
     return;
   }
-  if (ui.auth.view === 'new-password' && cloudState.session) {
-    show('login-root');
-    $('login-root').innerHTML = viewAuth().s;
-    return;
-  }
-  if (ws && (ui.demo || cloudState.session) && !ui.mfa) {
+  if (ui.auth.view === 'new-password' && cloudState.session) return showLogin(viewAuth(), 'auth:new-password');
+  if (ws && (ui.demo || cloudState.session) && !ui.mfa && !ui.sessionError) {
     ui.screen = 'app';
+    ui.lastLoginScreen = null;
     show('app-shell');
     return renderApp();
   }
   if (cloudState.session) {
-    show('login-root');
-    $('login-root').innerHTML = (ui.mfa ? viewMfa() : ui.picking ? viewStructurePicker() : viewOnboarding()).s;
-    return;
+    // Compte impossible à ouvrir : l'erreur et « Réessayer », jamais l'assistant (doublon d'entreprise).
+    if (ui.sessionError) return showLogin(viewSessionError(), 'session-error');
+    if (ui.mfa) return showLogin(viewMfa(), `mfa:${ui.mfa.step}`);
+    if (ui.picking) return showLogin(viewStructurePicker(), 'picker');
+    return showLogin(viewOnboarding(), `onboarding:${ui.ob.step}`);
   }
-  if (ui.screen === 'login') {
-    show('login-root');
-    $('login-root').innerHTML = viewAuth().s;
-    return;
-  }
+  if (ui.screen === 'login') return showLogin(viewAuth(), `auth:${ui.auth.view}`);
+  ui.lastLoginScreen = null;
   if (!features) {
     loadFeatures().then(() => render());
     return;
@@ -108,7 +128,8 @@ export const isMicro = () => ws.company.taxRegime?.startsWith('micro');
 export function navItems() {
   const items = [
     { key: 'accueil', label: 'Accueil', icon: 'home' },
-    { key: 'ventes', label: 'Factures', icon: 'receipt' },
+    // Factures : onglet Factures explicitement (après le menu « Devis », #/ventes rouvrirait les devis).
+    { key: 'ventes', label: 'Factures', icon: 'receipt', href: '#/ventes/factures' },
     // Devis : entrée à part dans le menu (même écran que les factures, onglet « Devis »).
     { key: 'devis', label: 'Devis', icon: 'document', href: '#/ventes/devis' },
     // Module Caisse (ventes au comptoir), activé dans Paramètres › Caisse.
@@ -161,6 +182,9 @@ function navActive(item, name, arg) {
   return item.key === 'ventes' && tab !== 'devis';
 }
 
+/** Rôle affiché dans le menu du compte (rôle réel dans l'entreprise ouverte). */
+const ROLE_LABELS = { dirigeant: 'Dirigeant', expert: 'Expert-comptable', collaborateur: 'Collaborateur' };
+
 export function initials(name) {
   return (name || 'N')
     .split(/\s+/)
@@ -182,7 +206,8 @@ export function renderApp() {
         <div class="sidebar-logo">
           ${LOGO}<span class="logo-text">Nexus <span class="brand-suffix">Gestion</span></span>
         </div>
-        <nav id="sidebar-nav"></nav>
+        <div id="nav-backdrop" class="nav-backdrop" data-action="close-nav" hidden></div>
+        <nav id="sidebar-nav" aria-label="Menu principal"></nav>
         <div id="sidebar-nav-pinned"></div>
       </aside>
       <div id="main-column">
@@ -250,12 +275,13 @@ export function renderApp() {
         </button>`,
   )}`.s;
   $('sidebar-nav').classList.remove('open');
+  $('nav-backdrop').hidden = true;
   $('mobile-tabbar').innerHTML = mobileTabbar(name, arg).s;
   $('sidebar-nav-pinned').innerHTML = syncStatusHtml().s;
   $('btn-user-menu').textContent = initials(ws.company.name);
   $('user-menu-panel').innerHTML = html` <div class="user-menu-header">
       <div class="user-menu-name">${ws.company.name}</div>
-      ${badge(ui.demo ? 'Démonstration' : 'Dirigeant', 'primary')}
+      ${ui.demo ? badge('Démonstration', 'primary') : ROLE_LABELS[cloudState.role] ? badge(ROLE_LABELS[cloudState.role], 'primary') : ''}
       <span class="text-muted" style="font-size:12px;">${cloudState.session?.user?.email || ''}</span>
     </div>
     <div class="theme-toggle-group" role="group" aria-label="Thème de l'application">

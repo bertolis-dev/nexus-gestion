@@ -5,7 +5,7 @@
  * part). Jours au format AAAA-MM-JJ, à l'heure de Paris (parisDate).
  */
 
-import { divRound, sum } from '../money.js?v=1641791';
+import { divRound, sum } from '../money.js?v=bf23008';
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
@@ -57,7 +57,8 @@ export function posStats(sales = [], returns = [], { from, to, mode = 'live' }) 
   for (const r of back) for (const l of r.lines) add(l, -1);
   const byHour = Array.from({ length: 24 }, (_, hour) => ({ hour, tickets: 0, ttc: 0 }));
   for (const s of mine) {
-    const h = byHour[parisHour(s.at)];
+    // Vente hors connexion : heure de la vente sur le poste, pas l'heure d'envoi.
+    const h = byHour[parisHour(s.localAt || s.at)];
     h.tickets++;
     h.ttc += s.totals.totalTtc;
   }

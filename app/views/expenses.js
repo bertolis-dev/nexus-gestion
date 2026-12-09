@@ -2,22 +2,22 @@
  * Écran « expenses ».
  */
 
-import { VAT_RATES_BP } from '../../core/invoices.js?v=1641791';
-import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=1641791';
-import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { isMicro, render } from '../render.js?v=1641791';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=1641791';
-import { toast } from '../store.js?v=1641791';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=1641791';
-import { preparePhoto } from '../ui/photo.js?v=1641791';
-import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=1641791';
-import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=1641791';
-import { viewAssets } from './assets.js?v=1641791';
-import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=1641791';
-import { viewMileage } from './pilotage.js?v=1641791';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=bf23008';
+import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=bf23008';
+import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { isMicro, render } from '../render.js?v=bf23008';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=bf23008';
+import { toast } from '../store.js?v=bf23008';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=bf23008';
+import { preparePhoto } from '../ui/photo.js?v=bf23008';
+import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=bf23008';
+import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=bf23008';
+import { viewAssets } from './assets.js?v=bf23008';
+import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=bf23008';
+import { viewMileage } from './pilotage.js?v=bf23008';
 
 // ------------------------------------------------------------------ dépenses (§3.3)
 
@@ -279,6 +279,8 @@ export function receiptCell(p) {
   if (p.receiptUrl) return html`<a class="btn-link" href="${p.receiptUrl}" target="_blank" rel="noopener">Voir le justificatif (Nexus RH)</a>`;
   if (p.externalRef?.startsWith('nexus-rh:') && p.documentName) return badge('Justificatif dans Nexus RH', 'info');
   if (ui.demo && p.documentName) return badge('Justificatif joint', 'info');
+  // Indemnité kilométrique : calculée par Nexus d'après le trajet, aucune pièce à fournir.
+  if (p.lines?.[0]?.mileage) return '';
   return badge('Sans justificatif');
 }
 

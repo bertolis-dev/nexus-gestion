@@ -3,19 +3,19 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=1641791';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=1641791';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=1641791';
-import { field, html, opt, raw } from '../html.js?v=1641791';
-import { ICONS } from '../icons.js?v=1641791';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=1641791';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=1641791';
-import { viewInvoiceForm } from './invoice-form.js?v=1641791';
-import { viewInvoice } from './sales-doc.js?v=1641791';
-import { depositCard } from './deposit.js?v=1641791';
-import { viewTime } from './pilotage.js?v=1641791';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=bf23008';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=bf23008';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=bf23008';
+import { field, html, opt, raw } from '../html.js?v=bf23008';
+import { ICONS } from '../icons.js?v=bf23008';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=bf23008';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=bf23008';
+import { viewInvoiceForm } from './invoice-form.js?v=bf23008';
+import { viewInvoice } from './sales-doc.js?v=bf23008';
+import { depositCard } from './deposit.js?v=bf23008';
+import { viewTime } from './pilotage.js?v=bf23008';
 
 export { viewInvoice };
 
@@ -214,7 +214,7 @@ export function viewRecurring() {
   const rows = ws.recurring.map((t) => {
     const ht = t.lines.reduce((s, l) => s + lineHt(l), 0);
     return html`<tr>
-      <td>${t.client.name}</td>
+      <td>${ws.recurringClient(t)?.name || ''}</td>
       <td>${t.lines[0].label}</td>
       <td class="num">${eur(ht)} HT</td>
       <td>${FREQUENCIES[t.frequency].label}</td>

@@ -2,21 +2,23 @@
  * Actions de l'écran « Clients ».
  */
 
-import { importClientsCsv } from '../../core/clients.js?v=1641791';
-import { decodeStatement } from '../../core/bank-import.js?v=1641791';
-import { isValidSiren } from '../../core/invoices.js?v=1641791';
-import { lookupSiren } from '../company-lookup.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
+import { COUNTRY_ERROR, countryCode, importClientsCsv } from '../../core/clients.js?v=bf23008';
+import { decodeStatement } from '../../core/bank-import.js?v=bf23008';
+import { isValidSiren } from '../../core/invoices.js?v=bf23008';
+import { lookupSiren } from '../company-lookup.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
 
 /** Enregistrement de la fiche (création ou modification). */
 export function clientSubmit(f) {
   const name = (f.name || '').trim();
   const siren = (f.siren || '').replace(/\s/g, '');
   const email = (f.email || '').trim();
-  const country = ((f.country || 'FR').trim() || 'FR').toUpperCase().slice(0, 2);
+  // Code ISO 3166-1 alpha-2 vérifié : « ZZ » ou « F » seraient classés hors UE (TVA supprimée sans prévenir).
+  const country = countryCode(f.country);
   if (!name) return toast('Indiquez le nom du client.', true);
+  if (!country) return toast(COUNTRY_ERROR(f.country), true);
   if (siren && !isValidSiren(siren)) return toast('Ce SIREN ne semble pas valide : vérifiez les 9 chiffres.', true);
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Cette adresse e-mail ne semble pas valide.', true);
   const data = {

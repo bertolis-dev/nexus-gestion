@@ -4,8 +4,8 @@
  * contrôlés), pas par la file d'envoi ; leurs écritures comptables, elles, suivent la file habituelle.
  */
 
-import * as cloud from './cloud.js?v=1641791';
-import { parisDate } from '../core/pos/sale.js?v=1641791';
+import * as cloud from './cloud.js?v=bf23008';
+import { parisDate } from '../core/pos/sale.js?v=bf23008';
 
 const missing = (err) => ['42P01', 'PGRST205', 'PGRST202', '42883'].includes(err?.code);
 
@@ -68,6 +68,7 @@ export const attemptFromRow = (r) => ({
   paymentIntentId: r.payment_intent_id,
   error: r.error,
   saleId: r.sale_id,
+  loyalty: r.loyalty || null,
 });
 
 /** Données de caisse du dossier ; vide si la migration 0037 n'est pas appliquée. */
@@ -117,9 +118,13 @@ export const finalizeSale = async ({ id, sessionId, lines, payments, loyalty = n
       ...(localAt ? { p_local_at: localAt, p_offline: offline } : {}),
     }),
   );
-/** Paiement par carte du ticket, ou d'une partie (`amount`, paiement en plusieurs fois). */
-export const cardStart = async (registerId, saleRef, lines, amount = null) =>
-  attemptFromRow(await cloud.rpc('pos_card_start', { p_register: registerId, p_sale_ref: saleRef, p_cart: lines, p_amount: amount }));
+/**
+ * Paiement par carte du ticket, ou d'une partie (`amount`, paiement en plusieurs fois). La carte de
+ * fidélité du ticket (`loyalty` : { card, clientId, rewards }) est gardée avec la tentative : un autre
+ * poste qui reprend la carte débitée la retrouve.
+ */
+export const cardStart = async (registerId, saleRef, lines, amount = null, loyalty = null) =>
+  attemptFromRow(await cloud.rpc('pos_card_start', { p_register: registerId, p_sale_ref: saleRef, p_cart: lines, p_amount: amount, p_loyalty: loyalty }));
 /** Solde de points d'une carte de fidélité, sur tous les tickets du dossier. */
 export const loyaltyBalance = (structureId, card, mode = 'live') => cloud.rpc('pos_loyalty_balance', { p_structure: structureId, p_card: card, p_mode: mode });
 export const cardStatus = async (attemptId) => attemptFromRow(await cloud.rpc('pos_card_status', { p_attempt: attemptId }));

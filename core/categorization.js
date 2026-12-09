@@ -58,4 +58,12 @@ export const categorizationMethods = {
     const tx = this.transactions.find((t) => t.id === txId);
     return tx ? suggestCategory(this.company.categoryRules, tx) : null;
   },
+
+  /** Mouvement à traiter (rapprochement, catégorisation) ; un mouvement à 0 € n'a rien à comptabiliser. */
+  _openTx(txId) {
+    const tx = this.transactions.find((t) => t.id === txId);
+    if (!tx || tx.status !== 'open') throw new Error('Transaction déjà traitée');
+    if (!tx.amount) throw new Error('Mouvement à 0 € : rien à comptabiliser, ignorez-le.');
+    return tx;
+  },
 };

@@ -2,21 +2,21 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=1641791';
-import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=1641791';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=1641791';
-import { lookupSiren } from '../company-lookup.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=1641791';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=1641791';
-import { explainEmailError } from '../email-errors.js?v=1641791';
-import { download, save, toast, whenSaved } from '../store.js?v=1641791';
-import { isUnconfirmed } from '../sync-ui.js?v=1641791';
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=1641791';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=1641791';
-import { depositCandidates } from '../../core/deposit.js?v=1641791';
-import { createZip } from '../../core/zip.js?v=1641791';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=bf23008';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=bf23008';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=bf23008';
+import { lookupSiren } from '../company-lookup.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=bf23008';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=bf23008';
+import { explainEmailError } from '../email-errors.js?v=bf23008';
+import { download, save, toast, whenSaved } from '../store.js?v=bf23008';
+import { isUnconfirmed } from '../sync-ui.js?v=bf23008';
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=bf23008';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=bf23008';
+import { depositCandidates } from '../../core/deposit.js?v=bf23008';
+import { createZip } from '../../core/zip.js?v=bf23008';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la
@@ -207,6 +207,9 @@ export const actionsTable = {
     return;
   },
   'credit-note': async ({ id }) => {
+    // Acompte déjà déduit, facture déjà entièrement créditée : refusé avant de créer un brouillon impossible à émettre.
+    const blocker = ws.book.creditBlocker(ws.book.get(id));
+    if (blocker) return toast(blocker, true);
     const draft = ws.book.createCreditNote(id, { issueDate: today() });
     save();
     location.hash = `#/ventes/modifier-${draft.id}`;

@@ -2,12 +2,12 @@
  * Écran « micro ».
  */
 
-import { ESTIMATE_MISSING_LABELS, incomeDeclaration, receiptsBook } from '../../core/micro.js?v=1641791';
-import { formatDecimalComma } from '../../core/money.js?v=1641791';
-import { field, html, opt } from '../html.js?v=1641791';
-import { isMicro } from '../render.js?v=1641791';
-import { eur, frDate, today, ui, ws } from '../state.js?v=1641791';
-import { badge, icon, viewHeader } from '../ui/common.js?v=1641791';
+import { ESTIMATE_MISSING_LABELS, incomeDeclaration, receiptsBook } from '../../core/micro.js?v=bf23008';
+import { formatDecimalComma } from '../../core/money.js?v=bf23008';
+import { field, html, opt } from '../html.js?v=bf23008';
+import { isMicro } from '../render.js?v=bf23008';
+import { eur, frDate, today, ui, ws } from '../state.js?v=bf23008';
+import { badge, icon, viewHeader } from '../ui/common.js?v=bf23008';
 
 // ------------------------------------------------------------------ micro-entrepreneur
 
@@ -64,7 +64,15 @@ export function urssafCard(year) {
                     ${badge(...URSSAF_STATUS[p.status])}${p.record?.paidAt ? html` <span class="text-muted" style="font-size:12px">le ${frDate(p.record.paidAt)}</span>` : ''}
                   </td>
                   <td class="num text-muted" data-label="Cotisations estimées">${eur(p.estimate.total)}</td>
-                  <td class="num" data-label="Cotisations URSSAF">${p.record ? eur(p.record.contributions) : '—'}</td>
+                  <td class="num" data-label="Cotisations URSSAF">
+                    ${
+                      !p.record
+                        ? '—'
+                        : p.record.from < p.from || p.record.to > p.to
+                          ? html`<span class="text-muted">Déclarées du ${frDate(p.record.from)} au ${frDate(p.record.to)}</span>`
+                          : eur(p.record.contributions)
+                    }
+                  </td>
                   <td class="num cards-action">
                     ${p.status === 'a-declarer' || p.status === 'en-retard' ? html`<button class="btn btn-primary btn-sm" data-action="urssaf-declare-open" data-from="${p.from}">Déclarer</button>` : ''}
                   </td>

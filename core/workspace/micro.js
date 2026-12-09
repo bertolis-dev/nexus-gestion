@@ -3,8 +3,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum } from '../money.js?v=1641791';
-import { isCommercial, lineHt } from '../invoices.js?v=1641791';
+import { divRound, sum } from '../money.js?v=bf23008';
+import { isCommercial, lineHt } from '../invoices.js?v=bf23008';
 import {
   ACTIVITY_TYPES,
   acreReminder,
@@ -17,11 +17,11 @@ import {
   urssafDeadline,
   urssafDeclaration,
   vatFranchiseMessage,
-} from '../micro.js?v=1641791';
-import { combineEstimates } from '../workspace.js?v=1641791';
-import { dueReminderLevel } from '../reminders.js?v=1641791';
-import { cashForecast } from '../forecast.js?v=1641791';
-import { fiscalTodo } from '../fiscal-calendar.js?v=1641791';
+} from '../micro.js?v=bf23008';
+import { combineEstimates } from '../workspace.js?v=bf23008';
+import { dueReminderLevel } from '../reminders.js?v=bf23008';
+import { cashForecast } from '../forecast.js?v=bf23008';
+import { fiscalTodo } from '../fiscal-calendar.js?v=bf23008';
 
 export const microMethods = {
   /** Liste « À faire » classée par urgence (§5). */
@@ -95,12 +95,15 @@ export const microMethods = {
   /** Périodes de l'année avec leur montant, leur échéance et leur état (à déclarer, déclarée, payée). */
   urssafPeriods(year, today) {
     const receipts = this.microReceipts();
-    // Rien avant le premier exercice tenu dans Nexus (les périodes antérieures ont été déclarées ailleurs).
-    const since = this.archives?.[0]?.fiscalYear.start || this.company.fiscalYear.start;
+    // Rien avant le premier exercice tenu dans Nexus (les périodes antérieures ont été déclarées ailleurs)
+    // ni avant le début d'activité (aucune déclaration n'était due).
+    const firstYear = this.archives?.[0]?.fiscalYear.start || this.company.fiscalYear.start;
+    const activityStart = this.company.activityStart || '';
+    const since = activityStart > firstYear ? activityStart : firstYear;
     return declarationPeriods(year, this.company.urssafFrequency || 'trimestrielle')
       .filter((p) => p.to >= since)
       .map((p) => {
-        const record = this.urssafDeclarations.find((r) => r.from === p.from);
+        const record = this._urssafRecordFor(p);
         const deadline = urssafDeadline(p);
         const status =
           record && !record.contributions
@@ -129,9 +132,41 @@ export const microMethods = {
       });
   },
 
+  /**
+   * Déclaration couvrant la période, même après un changement de rythme : un mois compris dans un
+   * trimestre déclaré l'est aussi ; un trimestre entièrement déclaré mois par mois aussi (montants
+   * additionnés, payé quand tous les mois le sont). null si la période n'est pas (entièrement) déclarée.
+   */
+  _urssafRecordFor(p) {
+    const covering = this.urssafDeclarations.find((r) => r.from <= p.from && r.to >= p.to);
+    if (covering) return covering;
+    const parts = this.urssafDeclarations.filter((r) => r.from >= p.from && r.to <= p.to).sort((a, b) => a.from.localeCompare(b.from));
+    let next = p.from;
+    for (const r of parts) {
+      if (r.from > next) return null;
+      if (r.to >= next) next = new Date(Date.parse(`${r.to}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    }
+    if (!parts.length || next <= p.to) return null;
+    const paid = parts.every((r) => r.paidAt);
+    return {
+      from: p.from,
+      to: p.to,
+      turnover: parts.reduce((a, r) => a + (r.turnover || 0), 0),
+      contributions: parts.reduce((a, r) => a + (r.contributions || 0), 0),
+      declaredAt: parts.at(-1).declaredAt,
+      paidAt: paid
+        ? parts
+            .map((r) => r.paidAt)
+            .sort()
+            .at(-1)
+        : null,
+      parts,
+    };
+  },
+
   /** Enregistre la déclaration faite sur autoentrepreneur.urssaf.fr (chiffre d'affaires et cotisations calculées par l'URSSAF). */
   recordUrssafDeclaration({ from, to, turnover, contributions, date }) {
-    if (this.urssafDeclarations.some((r) => r.from === from)) throw new Error('Cette période a déjà été déclarée.');
+    if (this.urssafDeclarations.some((r) => r.from <= to && r.to >= from)) throw new Error('Cette période a déjà été déclarée.');
     if (!Number.isSafeInteger(contributions) || contributions < 0) throw new Error('Le montant des cotisations est invalide.');
     const record = { from, to, turnover, contributions, declaredAt: date, paidAt: null, txId: null };
     this.company.urssafDeclarations = [...this.urssafDeclarations, record];
@@ -174,7 +209,7 @@ export const microMethods = {
 
   todo(today) {
     const items = [];
-    const open = this.transactions.filter((t) => t.status === 'open');
+    const open = this.transactions.filter((t) => t.status === 'open' && t.amount);
     if (open.length) items.push({ urgency: 2, kind: 'bank', view: 'banque', text: `${open.length} transaction${open.length > 1 ? 's' : ''} à justifier` });
     const late = this.receivables(today).filter((r) => r.outstanding > 0 && r.lateDays > 0);
     // Relance proposée à J+3, J+15 et J+30 (core/reminders.js) ; une relance envoyée ne revient pas.
@@ -230,7 +265,9 @@ export const microMethods = {
     const monthName = (m) => new Date(Date.UTC(2000, m, 1)).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' });
     const of = (name) => (/^[aeiouyh]/i.test(name) ? `d’${name}` : `de ${name}`);
     if (this.company.vatRegime === 'reel-simplifie') {
-      if (month === 6 || month === 11) return [{ urgency: 2, kind: 'vat', view: 'tva', text: `Acompte de TVA de ${monthName(month)} à payer (CA12)` }];
+      // Acompte annoncé seulement s'il est dû (TVA de l'année précédente ≥ 1 000 €) et pas encore payé.
+      if ((month === 6 || month === 11) && this.vatAdvanceToPay(y, month + 1) > 0)
+        return [{ urgency: 2, kind: 'vat', view: 'tva', text: `Acompte de TVA de ${monthName(month)} à payer (CA12)` }];
       if (month >= 2 && month <= 4)
         return [{ urgency: 2, kind: 'vat', view: 'tva', text: `Déclaration annuelle de TVA (CA12) de ${y - 1} à déposer début mai` }];
       return [];

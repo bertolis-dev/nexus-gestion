@@ -2,17 +2,17 @@
  * Carte de fidélité de la caisse. Règle réglée par le dirigeant (Paramètres › Caisse) : X points par
  * euro payé, remise de Y € pour Z points. Les points ne sont stockés nulle part en double : le solde
  * d'une carte se déduit des ventes de caisse (chaque ticket porte les points gagnés et utilisés, figés
- * et chaînés avec la vente), les retours retirant les points gagnés au prorata du montant rendu. La
- * base refait le même calcul avant d'accepter une remise (migration 0037).
+ * et chaînés avec la vente), les retours retirant les points gagnés et rendant les points utilisés au
+ * prorata du montant rendu. La base refait le même calcul avant d'accepter une remise (migration 0037).
  *
  * La remise fidélité est une réduction commerciale sur le ticket (pas un moyen de paiement) : elle est
  * répartie sur les lignes (loyaltyCents) au prorata de leur montant, ce qui réduit la TVA de chaque taux
  * et permet les retours au prorata.
  */
 
-import { divRound, sum } from '../money.js?v=1641791';
-import { gtinCheckOk } from './barcode.js?v=1641791';
-import { lineTtc } from './cart.js?v=1641791';
+import { divRound, sum } from '../money.js?v=bf23008';
+import { gtinCheckOk } from './barcode.js?v=bf23008';
+import { lineTtc } from './cart.js?v=bf23008';
 
 export class LoyaltyError extends Error {}
 
@@ -70,16 +70,22 @@ export const earnedPoints = (paidTtc, rule) => Math.max(0, Math.floor((paidTtc *
 const refundedOf = (sale, returns) => sum(returns.filter((r) => r.saleId === sale.id && r.refund?.status !== 'failed').map((r) => r.totals.totalTtc));
 
 /**
- * Points d'un ticket : gagnés (réduits au prorata du montant rendu, arrondi inférieur) et utilisés.
+ * Points d'un ticket : gagnés (réduits au prorata du montant rendu, arrondi inférieur) et utilisés
+ * (rendus au prorata du montant rendu, arrondi inférieur : un retour complet rend tous les points de
+ * la remise fidélité). Le remboursement d'un retour exclut déjà la part de remise fidélité des articles
+ * rendus (partialTtc) ; sans ces points rendus, le client perdrait la remise sur des articles rapportés.
+ * La part de remise d'une ligne étant proportionnelle à son montant payé, le prorata du montant payé
+ * rendu est celui de la remise rendue.
  * @returns {{ earned: number, used: number }}
  */
 export function salePoints(sale, returns = []) {
   const l = sale.loyalty;
   if (!l) return { earned: 0, used: 0 };
   const total = sale.totals.totalTtc;
-  const kept = Math.max(0, total - refundedOf(sale, returns));
-  const earned = total > 0 ? Math.floor((l.earned * kept) / total) : 0;
-  return { earned, used: l.used || 0 };
+  const back = Math.min(total, refundedOf(sale, returns));
+  const earned = total > 0 ? Math.floor((l.earned * (total - back)) / total) : 0;
+  const used = (l.used || 0) - (total > 0 ? Math.floor(((l.used || 0) * back) / total) : 0);
+  return { earned, used };
 }
 
 /** Solde de points d'une carte d'après les tickets (même mode : les tickets de test restent à part). */

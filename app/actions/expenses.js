@@ -2,14 +2,14 @@
  * Écran « expenses ».
  */
 
-import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=1641791';
-import { parseEuros } from '../../core/money.js?v=1641791';
-import * as cloud from '../cloud.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { eur, ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
-import { attachReceipt } from '../views/expenses.js?v=1641791';
-import { saveNexusRhImport } from '../views/nexusrh-import.js?v=1641791';
+import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=bf23008';
+import { MAX_AMOUNT_CENTS, TOO_HIGH, parseEuros } from '../../core/money.js?v=bf23008';
+import * as cloud from '../cloud.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { eur, ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
+import { attachReceipt } from '../views/expenses.js?v=bf23008';
+import { saveNexusRhImport } from '../views/nexusrh-import.js?v=bf23008';
 
 /**
  * Dépense enregistrée depuis le formulaire. Ventilation lue sur la pièce (plusieurs taux de TVA) :
@@ -42,7 +42,9 @@ export function purchaseSubmit(form, fd, f) {
     };
     if (form.querySelector('[name="vatOnDebits"]')) data.supplier.vatOnDebits = fd.has('vatOnDebits');
     if (!data.supplier.name) throw new Error('Indiquez le fournisseur.');
+    if (!data.date) throw new Error('Indiquez la date de la facture.');
     if (data.ttc <= 0) throw new Error('Le montant doit être positif.');
+    if (!Number.isSafeInteger(data.ttc) || data.ttc > MAX_AMOUNT_CENTS) throw new Error(TOO_HIGH);
     const split = fd.has('ocrSplit') && ocr?.vatLines.length > 1 && !data.reverseCharge ? ocr.vatLines : null;
     if (split && split.reduce((s, l) => s + l.base + l.vat, 0) !== data.ttc)
       throw new Error('Le montant TTC ne correspond plus à la ventilation par taux lue sur la pièce : corrigez le montant ou décochez la ventilation.');

@@ -4,19 +4,22 @@
  * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=1641791';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=1641791';
-import { saveCatalogItem } from '../../core/catalog.js?v=1641791';
-import { parseEuros } from '../../core/money.js?v=1641791';
-import * as caisse from '../caisse-cloud.js?v=1641791';
-import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=1641791';
-import { render } from '../render.js?v=1641791';
-import { cloudState, ui, ws } from '../state.js?v=1641791';
-import { save, toast } from '../store.js?v=1641791';
-import { searchCatalog } from '../views/caisse.js?v=1641791';
-import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=1641791';
-import { keepSnapshot } from '../caisse-snapshot.js?v=1641791';
-import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=1641791';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=bf23008';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=bf23008';
+import { saveCatalogItem } from '../../core/catalog.js?v=bf23008';
+import { parseEuros } from '../../core/money.js?v=bf23008';
+import * as caisse from '../caisse-cloud.js?v=bf23008';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=bf23008';
+import { render } from '../render.js?v=bf23008';
+import { cloudState, ui, ws } from '../state.js?v=bf23008';
+import { save, toast } from '../store.js?v=bf23008';
+import { searchCatalog } from '../views/caisse.js?v=bf23008';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=bf23008';
+import { keepSnapshot } from '../caisse-snapshot.js?v=bf23008';
+import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=bf23008';
+import { submitReturn } from './caisse-retour.js?v=bf23008';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=bf23008';
+import { pendingCloseMessage } from '../../core/workspace/pos.js?v=bf23008';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();
@@ -75,14 +78,17 @@ export function resetCart() {
   st.fid = null;
 }
 
-/** Vente confirmée par la base (ou locale en démonstration) puis écriture comptable par la file habituelle. */
-export async function finalize(payments, { lines, saleRef } = {}) {
+/**
+ * Vente confirmée par la base (ou locale en démonstration) puis écriture comptable par la file habituelle.
+ * `loyalty` : carte de fidélité gardée avec une tentative carte reprise (sinon celle du panier en cours).
+ */
+export async function finalize(payments, { lines, saleRef, loyalty } = {}) {
   const st = posState();
   const reg = posRegister();
   const session = ws.currentSession(reg.id);
   const theLines = lines || st.cart.lines;
   const id = saleRef || st.cart.id;
-  const fid = loyaltyRequest(id);
+  const fid = loyalty !== undefined ? loyalty : loyaltyRequest(id);
   // Hors connexion (ou coupure pendant l'envoi) : vente en file, ticket provisoire (caisse-offline.js).
   if (shouldQueue(payments)) return afterQueued(await queueSale(payments, { lines: theLines, saleRef: id, loyalty: fid }));
   let sale;
@@ -146,8 +152,18 @@ async function poll(id) {
   if (st.card?.id === id && st.card.status === 'succeeded') await afterCardSuccess(st.card);
 }
 
+/** Carte de fidélité d'une tentative : gardée avec elle (base), sinon celle du panier s'il s'agit du même ticket. */
+const attemptLoyalty = (attempt) => attempt.loyalty || (attempt.saleRef === posState().cart.id ? loyaltyRequest() : null);
+
 async function afterCardSuccess(attempt) {
   const st = posState();
+  // Tentative sans montant (ticket à 0,00 €, ancienne démonstration) : rien n'a été débité, rien à finaliser.
+  if (!(attempt.amount > 0)) {
+    st.attempts = (st.attempts || []).filter((a) => a.id !== attempt.id);
+    st.card = null;
+    toast(ZERO_TICKET, true);
+    return show();
+  }
   if (!st.attempts.some((a) => a.id === attempt.id)) st.attempts.push(attempt);
   // Carte pour une partie du ticket : règlement ajouté, le reste se paie dans « Autre paiement ».
   if (attempt.amount < cartTotals(attempt.cart || st.cart.lines).totalTtc) return onPartialCard(attempt);
@@ -155,6 +171,7 @@ async function afterCardSuccess(attempt) {
     await finalize([{ method: 'card', amount: attempt.amount, attemptId: attempt.id, paymentIntentId: attempt.paymentIntentId }], {
       lines: attempt.cart || st.cart.lines,
       saleRef: attempt.saleRef,
+      loyalty: attemptLoyalty(attempt),
     });
   } catch (err) {
     // Carte débitée, vente pas encore enregistrée : le bandeau « Finaliser » la reprend sans réencaisser.
@@ -171,10 +188,18 @@ export function resumeCardAttempt() {
   if (!reg || st.card) return;
   const open = (st.attempts || []).find((a) => a.registerId === reg.id && ['pending', 'unknown'].includes(a.status));
   if (!open) return;
-  // Même panier (rechargement sur ce poste) : règlements déjà reçus et carte de fidélité gardés.
-  if (st.cart.id !== open.saleRef) st.cart = { ...newCart(open.saleRef), lines: open.cart };
+  // Même panier (rechargement sur ce poste) : règlements déjà reçus et carte de fidélité gardés. Autre
+  // poste : la carte de fidélité est reprise de la tentative (la remise fidélité des lignes l'exige).
+  if (st.cart.id !== open.saleRef) st.cart = { ...newCart(open.saleRef), lines: open.cart, loyalty: cartLoyalty(open.loyalty) };
   st.card = open;
   if (open.status === 'pending') poll(open.id);
+}
+
+/** Carte de fidélité d'une tentative remise sur le panier (nom du client retrouvé, solde inconnu ici). */
+export function cartLoyalty(l) {
+  if (!l?.card) return null;
+  const client = ws.clients.find((c) => c.id === l.clientId);
+  return { card: l.card, clientId: l.clientId || null, name: client?.name || `Carte ${l.card}`, balance: 0, rewards: l.rewards || 0 };
 }
 
 /**
@@ -187,6 +212,7 @@ export async function startCard(ctx, partialAmount = posState().card?.partialAmo
   if (st.card && !['failed', 'canceled'].includes(st.card.status)) return; // double clic : tentative déjà en cours
   if (isOffline()) return toast('Hors connexion : le paiement par carte exige le réseau. Encaissez en espèces, chèque ou titre-restaurant.', true);
   const amount = partialAmount ?? cartTotals(st.cart.lines).totalTtc;
+  if (!(amount > 0)) return toast(ZERO_TICKET, true);
   const extra = { partialAmount };
   st.card = { status: 'starting', amount, ...extra };
   render();
@@ -199,13 +225,14 @@ export async function startCard(ctx, partialAmount = posState().card?.partialAmo
       amount,
       paymentIntentId: `pi_demo${Date.now()}`,
       cart: structuredClone(st.cart.lines),
+      loyalty: loyaltyRequest(),
       ...extra,
     };
     return render();
   }
   st.cancelRequested = false;
   try {
-    st.card = { ...(await caisse.cardStart(reg.id, st.cart.id, st.cart.lines, partialAmount)), ...extra };
+    st.card = { ...(await caisse.cardStart(reg.id, st.cart.id, st.cart.lines, partialAmount, loyaltyRequest())), ...extra };
   } catch (err) {
     st.card = { status: 'failed', amount, error: err.message, ...extra };
     return render();
@@ -286,6 +313,7 @@ export const actionsTable = {
     show();
   },
   'pos-cash': async () => {
+    if (!(cartTotals(posState().cart.lines).totalTtc > 0)) return toast(ZERO_TICKET, true);
     posState().cash = { text: '', given: null };
     show();
   },
@@ -403,6 +431,7 @@ export async function caisseSubmit(kind, f, fd, form) {
   if (kind === 'pos-cash') {
     const st = posState();
     const total = cartTotals(st.cart.lines).totalTtc;
+    if (!(total > 0)) return toast(ZERO_TICKET, true) || true;
     const given = cents(f.given);
     if (!Number.isSafeInteger(given) || given < total) return toast('Somme remise insuffisante.', true) || true;
     if (cashStatus(given, total).tooHigh) return toast('Somme remise anormalement élevée : vérifiez le montant saisi.', true) || true;
@@ -435,7 +464,7 @@ export async function caisseSubmit(kind, f, fd, form) {
     const counted = cents(f.counted);
     if (!isPosManager()) return toast('La clôture est faite par le responsable.', true) || true;
     if (!Number.isSafeInteger(counted) || counted < 0) return toast('Montant compté illisible.', true) || true;
-    if (waitingSales().length) return toast('Ventes hors connexion en attente d’envoi : la clôture attend leur enregistrement par le serveur.', true) || true;
+    if (waitingSales().length) return toast(pendingCloseMessage(waitingSales()), true) || true;
     const waiting = parkedCarts().length + (posState().cart.lines.length ? 1 : 0);
     if (
       !confirm(
@@ -454,48 +483,7 @@ export async function caisseSubmit(kind, f, fd, form) {
     render();
     return true;
   }
-  if (kind === 'pos-return') {
-    const saleId = form.dataset.id;
-    const sale = ws.posSale(saleId);
-    ui.posReturn = { saleId, values: { ...f, resell: sale.lines.map((_, i) => fd.has(`resell-${i}`)) } };
-    const raw = sale.lines.map((_, i) => String(f[`qty-${i}`] || '').trim());
-    const bad = raw.findIndex((v) => v && !(Number(v.replace(',', '.')) > 0));
-    if (bad >= 0) {
-      ui.posReturn.error = `« ${sale.lines[bad].label} » : quantité illisible (un nombre positif, exemple : 1).`;
-      render();
-      return true;
-    }
-    const wanted = sale.lines
-      .map((_, i) => ({ lineIndex: i, qty: Number((raw[i] || '0').replace(',', '.')), resellable: fd.has(`resell-${i}`) }))
-      .filter((w) => w.qty);
-    if (!isPosManager()) {
-      ui.posReturn.error = 'Les retours sont faits par le responsable.';
-      render();
-      return true;
-    }
-    try {
-      const id = newSaleRef();
-      let row = null;
-      if (!ui.demo) row = await caisse.recordReturn({ id, saleId, wanted, reason: f.reason, refundMethod: f.method });
-      const ret = ws.recordReturn(saleId, { id, number: row?.number, at: row?.at || nowIso(), user: user(), reason: f.reason, wanted, refundMethod: f.method });
-      if (ret.refund.method === 'card') {
-        if (ui.demo) ws.completeRefund(ret.id, { status: 'done', refundId: `re_demo${Date.now()}` });
-        else {
-          const r = await caisse.refundStart(ret.id);
-          if (r.refund_status !== 'pending') ws.completeRefund(ret.id, { status: r.refund_status, refundId: r.refund_id });
-        }
-      }
-      ui.posReturn = null;
-      save();
-      toast(
-        ret.refund.status === 'pending' ? `Retour ${ret.number} enregistré : remboursement carte en cours chez Stripe.` : `Retour ${ret.number} enregistré.`,
-      );
-    } catch (err) {
-      ui.posReturn.error = err.message;
-    }
-    render();
-    return true;
-  }
+  if (kind === 'pos-return') return submitReturn(f, fd, form);
   if (kind === 'pos-invoice') {
     try {
       const draft = ws.invoiceFromSale(form.dataset.id, f.clientId, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }));

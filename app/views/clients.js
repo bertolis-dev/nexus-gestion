@@ -3,13 +3,13 @@
  * factures et devis, habitudes de paiement), création, et import depuis un tableur.
  */
 
-import { clientDocuments, clientSummary } from '../../core/clients.js?v=1641791';
-import { DOC_TITLES } from './sales.js?v=1641791';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=1641791';
-import { field, html, opt } from '../html.js?v=1641791';
-import { eur, frDate, today, ui, ws } from '../state.js?v=1641791';
-import { badge, viewHeader } from '../ui/common.js?v=1641791';
-import { clientPortalCard } from './pilotage.js?v=1641791';
+import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=bf23008';
+import { DOC_TITLES } from './sales.js?v=bf23008';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=bf23008';
+import { field, html, opt } from '../html.js?v=bf23008';
+import { eur, frDate, today, ui, ws } from '../state.js?v=bf23008';
+import { badge, viewHeader } from '../ui/common.js?v=bf23008';
+import { clientPortalCard } from './pilotage.js?v=bf23008';
 
 const days = (n) => (n === null ? '—' : `${n} jour${n > 1 ? 's' : ''}`);
 
@@ -76,11 +76,7 @@ function clientList() {
                 <tbody>
                   ${rows.map(
                     (r) =>
-                      html`<tr
-                        class="clickable-row"
-                        data-href="#/clients/${r.client.id}"
-                        data-search="${`${r.client.name} ${r.client.email || ''} ${r.client.siren || ''}`.toLowerCase()}"
-                      >
+                      html`<tr class="clickable-row" data-href="#/clients/${r.client.id}" data-search="${clientSearchText(r.client)}">
                         <td class="cards-full">
                           <a href="#/clients/${r.client.id}" class="client-name">${r.client.name}</a>
                           <div class="text-muted" style="font-size:12.5px">
@@ -199,14 +195,26 @@ function clientDetail(c) {
                 </thead>
                 <tbody>
                   ${docs.map((i) => {
-                    const due = i.status === 'issued' && i.type !== 'quote' ? ws.book.outstanding(i) : 0;
+                    const { due, state } = documentStatus(ws.book, i);
+                    // Avoir en négatif (il diminue ce que le client doit) ; facture annulée par avoir : pas « Payée ».
+                    const total = (i.type === 'credit' ? -1 : 1) * (i.totals?.totalTtc || 0);
                     return html`<tr class="clickable-row" data-href="#/ventes/${i.id}">
                       <td class="mono" data-label="N°"><a class="doc-link" href="#/ventes/${i.id}">${i.number || 'Brouillon'}</a></td>
                       <td data-label="Document">${(DOC_TITLES[i.type] || 'FACTURE').toLowerCase().replace(/^./, (x) => x.toUpperCase())}</td>
                       <td data-label="Date">${frDate(i.issueDate)}</td>
-                      <td class="num" data-label="Total TTC">${eur(i.totals?.totalTtc || 0)}</td>
+                      <td class="num" data-label="Total TTC">${eur(total)}</td>
                       <td class="num" data-label="Reste dû">
-                        ${due > 0 ? html`${eur(due)}${i.dueDate && i.dueDate < today() ? html` ${badge('En retard', 'warning')}` : ''}` : i.status === 'issued' && i.type === 'invoice' ? badge('Payée', 'success') : '—'}
+                        ${
+                          state === 'due'
+                            ? html`${eur(due)}${i.dueDate && i.dueDate < today() ? html` ${badge('En retard', 'warning')}` : ''}`
+                            : state === 'refund'
+                              ? html`${eur(due)} ${badge('À rembourser', 'warning')}`
+                              : state === 'credited'
+                                ? badge('Annulée par avoir')
+                                : state === 'paid'
+                                  ? badge('Payée', 'success')
+                                  : '—'
+                        }
                       </td>
                     </tr>`;
                   })}
@@ -279,7 +287,8 @@ function clientForm(c) {
 
 /** Nombre de clients affichés après filtrage (recherche instantanée, sans redessiner l'écran). */
 export function filterClients(query) {
-  const q = query.trim().toLowerCase();
+  // Sans accents, casse, espaces ni ponctuation (« societe » trouve « Société », « 552 100 554 » le SIREN).
+  const q = searchText(query);
   let shown = 0;
   for (const tr of document.querySelectorAll('.clients-table tbody tr')) {
     const ok = !q || tr.dataset.search.includes(q);

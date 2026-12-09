@@ -2,12 +2,12 @@
  * Écran « site ».
  */
 
-import { seedDemo } from '../demo.js?v=1641791';
-import { promptInstall } from '../pwa.js?v=1641791';
-import { $, render } from '../render.js?v=1641791';
-import { closeLightbox, openLightbox } from '../site/landing.js?v=1641791';
-import { ui } from '../state.js?v=1641791';
-import { toast } from '../store.js?v=1641791';
+import { seedDemo } from '../demo.js?v=bf23008';
+import { promptInstall } from '../pwa.js?v=bf23008';
+import { $, render } from '../render.js?v=bf23008';
+import { closeLightbox, openLightbox } from '../site/landing.js?v=bf23008';
+import { ui } from '../state.js?v=bf23008';
+import { toast } from '../store.js?v=bf23008';
 
 /** Actions « site » : data-action → fonction. */
 export const actionsTable = {
@@ -25,7 +25,7 @@ export const actionsTable = {
     return;
   },
   lightbox: async ({ el }) => {
-    return openLightbox(el.dataset.src, el.getAttribute('alt') || '');
+    return openLightbox(el.dataset.src, el.dataset.alt || el.getAttribute('alt') || '', el);
   },
   'lightbox-close': async () => {
     return closeLightbox();
@@ -45,12 +45,20 @@ export const actionsTable = {
     el.setAttribute('aria-label', input.type === 'text' ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
     return;
   },
-  'landing-menu': async () => {
-    return $('landing-nav-links').classList.toggle('open');
+  'landing-menu': async ({ el }) => {
+    const open = $('landing-nav-links').classList.toggle('open');
+    el.setAttribute('aria-expanded', String(open));
   },
-  faq: async ({ el, index }) => {
+  // Questions fréquentes : une seule réponse ouverte ; attribut hidden et aria-expanded tenus à jour.
+  faq: async ({ index }) => {
     ui.faqOpen = ui.faqOpen === index ? null : index;
-    return el.closest('.landing-faq-item').classList.toggle('landing-faq-item-open');
+    for (const q of document.querySelectorAll('.landing-faq-question[data-action="faq"]')) {
+      const open = q.dataset.index === ui.faqOpen;
+      q.setAttribute('aria-expanded', String(open));
+      q.closest('.landing-faq-item')?.classList.toggle('landing-faq-item-open', open);
+      const answer = document.getElementById(q.getAttribute('aria-controls'));
+      if (answer) answer.hidden = !open;
+    }
   },
   install: async () => {
     if (!promptInstall()) toast('Ouvrez le menu ⋮ de votre navigateur puis « Installer Nexus Gestion ».');
