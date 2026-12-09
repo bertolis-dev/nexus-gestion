@@ -19,7 +19,7 @@
  * module reste testable sans réseau.
  */
 
-import { isValidSiren } from '../invoices.js?v=f4cf54a';
+import { isValidSiren } from '../invoices.js?v=1641791';
 
 export const URSSAF_SPACE_URL = 'https://www.autoentrepreneur.urssaf.fr/portail/accueil.html';
 export const URSSAF_CREATE_SPACE_URL = 'https://www.autoentrepreneur.urssaf.fr/portail/accueil/creer-votre-compte-etape-1.html';

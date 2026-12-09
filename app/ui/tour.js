@@ -4,7 +4,7 @@
  * Lancée seule à la première ouverture d'un compte sur cet appareil, relancée depuis le guide.
  */
 
-import { html } from '../html.js?v=f4cf54a';
+import { html } from '../html.js?v=1641791';
 
 const VUE_PREFIX = 'nexus_gestion_visite_vue_';
 

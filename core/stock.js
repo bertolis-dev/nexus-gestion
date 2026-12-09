@@ -5,8 +5,8 @@
  * caisse (rapprochées par l'identifiant de l'article).
  */
 
-import { sum } from './money.js?v=f4cf54a';
-import { isCommercial } from './invoices.js?v=f4cf54a';
+import { sum } from './money.js?v=1641791';
+import { isCommercial } from './invoices.js?v=1641791';
 
 const key = (label) =>
   String(label || '')

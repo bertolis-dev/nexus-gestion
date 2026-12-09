@@ -1,4 +1,4 @@
-import { divRound } from './money.js?v=f4cf54a';
+import { divRound } from './money.js?v=1641791';
 /**
  * Réception des factures électroniques fournisseurs (§2 : obligatoire depuis le 1er septembre 2026 ;
  * §3.3 « récupération automatique des factures électroniques »). En attendant le raccordement à la

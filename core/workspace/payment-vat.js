@@ -4,8 +4,8 @@
  * Méthode installée sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum } from '../money.js?v=f4cf54a';
-import { purchaseEntry } from '../purchases.js?v=f4cf54a';
+import { divRound, sum } from '../money.js?v=1641791';
+import { purchaseEntry } from '../purchases.js?v=1641791';
 
 const dayBefore = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
 const dayAfter = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);

@@ -2,15 +2,15 @@
  * Écran « settings ».
  */
 
-import * as cloud from '../cloud.js?v=f4cf54a';
-import { render } from '../render.js?v=f4cf54a';
-import { cloudState, frDate, today, ui, ws } from '../state.js?v=f4cf54a';
-import { download, save, toast } from '../store.js?v=f4cf54a';
-import { forgetRule } from '../../core/categorization.js?v=f4cf54a';
-import { explainEmailError } from '../email-errors.js?v=f4cf54a';
-import { refreshEmailStatus } from '../sync-ui.js?v=f4cf54a';
-import { removeCatalogItem, saveCatalogItem } from '../../core/catalog.js?v=f4cf54a';
-import { readPrice } from '../views/invoice-form.js?v=f4cf54a';
+import * as cloud from '../cloud.js?v=1641791';
+import { render } from '../render.js?v=1641791';
+import { cloudState, frDate, today, ui, ws } from '../state.js?v=1641791';
+import { download, save, toast } from '../store.js?v=1641791';
+import { forgetRule } from '../../core/categorization.js?v=1641791';
+import { explainEmailError } from '../email-errors.js?v=1641791';
+import { refreshEmailStatus } from '../sync-ui.js?v=1641791';
+import { removeCatalogItem, saveCatalogItem } from '../../core/catalog.js?v=1641791';
+import { readPrice } from '../views/invoice-form.js?v=1641791';
 
 /** Ajout au catalogue (formulaire de Paramètres > Prestations et articles). */
 export function catalogSubmit(f, form) {

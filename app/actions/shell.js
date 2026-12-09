@@ -2,15 +2,15 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=f4cf54a';
-import { removeDemo } from '../demo-store.js?v=f4cf54a';
-import { $, render, renderApp } from '../render.js?v=f4cf54a';
-import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=f4cf54a';
-import { download, setTheme, toast } from '../store.js?v=f4cf54a';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=f4cf54a';
-import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=f4cf54a';
-import { dropSnapshots } from '../caisse-snapshot.js?v=f4cf54a';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=f4cf54a';
+import * as cloud from '../cloud.js?v=1641791';
+import { removeDemo } from '../demo-store.js?v=1641791';
+import { $, render, renderApp } from '../render.js?v=1641791';
+import { cloudState, freshOnboarding, setWs, today, ui, ws } from '../state.js?v=1641791';
+import { download, setTheme, toast } from '../store.js?v=1641791';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=1641791';
+import { openStructure, openStructureAndShow, refreshEmailStatus } from '../sync-ui.js?v=1641791';
+import { dropSnapshots } from '../caisse-snapshot.js?v=1641791';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=1641791';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {

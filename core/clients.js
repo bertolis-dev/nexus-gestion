@@ -4,9 +4,9 @@
  * logiciel de facturation).
  */
 
-import { parseCsv } from './bank-import.js?v=f4cf54a';
-import { isCommercial, isValidSiren } from './invoices.js?v=f4cf54a';
-import { shiftMonth } from './stats.js?v=f4cf54a';
+import { parseCsv } from './bank-import.js?v=1641791';
+import { isCommercial, isValidSiren } from './invoices.js?v=1641791';
+import { shiftMonth } from './stats.js?v=1641791';
 
 const DAY = 86400000;
 

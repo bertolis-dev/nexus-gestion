@@ -9,23 +9,58 @@
  * nombre d'écritures validées), l'état est rechargé depuis la base, qui fait foi.
  */
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=f4cf54a';
-import { stateFromRows, refusedUpdate } from '../core/sync.js?v=f4cf54a';
-import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=f4cf54a';
-import { ACCOUNTS } from '../core/pcg.js?v=f4cf54a';
-import { mfaState, canRemoveFactor } from '../core/mfa.js?v=f4cf54a';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=1641791';
+import { stateFromRows, refusedUpdate } from '../core/sync.js?v=1641791';
+import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=1641791';
+import { ACCOUNTS } from '../core/pcg.js?v=1641791';
+import { mfaState, canRemoveFactor } from '../core/mfa.js?v=1641791';
 
 // supabase-js (copie locale, app/vendor/) n'est chargé qu'en mode connecté : la démonstration et
 // le site public ne téléchargent pas ces 220 Ko.
 let client = null;
 const authListeners = [];
+
+/**
+ * « Rester connecté » (case de l'écran de connexion, cochée par défaut) : la session est gardée dans le
+ * navigateur (localStorage) et renouvelée automatiquement, sans limite de durée, jusqu'à « Se déconnecter ».
+ * Décochée, elle ne vit que le temps de l'onglet (sessionStorage) : utile sur un ordinateur partagé.
+ */
+const REMEMBER_KEY = 'nexus-rester-connecte';
+export function rememberMe() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+const safe = (fn) => {
+  try {
+    return fn();
+  } catch {
+    return null;
+  }
+};
+const setRememberMe = (on) => safe(() => localStorage.setItem(REMEMBER_KEY, on ? '1' : '0'));
+const authStorage = {
+  getItem: (k) => safe(() => localStorage.getItem(k)) ?? safe(() => sessionStorage.getItem(k)),
+  setItem: (k, v) => {
+    const [keep, drop] = rememberMe() ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+    safe(() => keep.setItem(k, v));
+    safe(() => drop.removeItem(k));
+  },
+  removeItem: (k) => {
+    safe(() => localStorage.removeItem(k));
+    safe(() => sessionStorage.removeItem(k));
+  },
+};
+
 async function connect() {
   if (!client) {
-    const { createClient } = await import('./vendor/supabase.js?v=f4cf54a');
+    const { createClient } = await import('./vendor/supabase.js?v=1641791');
     // Session gardée dans le navigateur et renouvelée automatiquement : on reste connecté d'une visite
     // à l'autre, jusqu'à « Se déconnecter » (comme Nexus RH).
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage },
     });
     for (const cb of authListeners) client.auth.onAuthStateChange(cb);
   }
@@ -35,7 +70,8 @@ async function connect() {
 /** Une session est enregistrée dans ce navigateur (l'utilisateur ne s'est pas déconnecté). */
 export function hasStoredSession() {
   try {
-    return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
+    const has = (store) => Object.keys(store).some((k) => /^sb-.+-auth-token$/.test(k));
+    return has(localStorage) || has(sessionStorage);
   } catch {
     return false;
   }
@@ -98,7 +134,8 @@ export async function signUp(email, password) {
   const supabase = await connect();
   return check(await supabase.auth.signUp({ email, password, options: { emailRedirectTo: siteBase() } }));
 }
-export async function signIn(email, password) {
+export async function signIn(email, password, remember = true) {
+  setRememberMe(remember);
   const supabase = await connect();
   return check(await supabase.auth.signInWithPassword({ email, password }));
 }
@@ -234,7 +271,7 @@ export async function loadStructure(structureId) {
   const [structure, banks, entries, invoices, counters, settlements, clients, purchases, transactions, recurring, documents, events] = await Promise.all([
     supabase.from('structures').select('*').eq('id', structureId).single().then(check),
     supabase.from('bank_accounts').select('*').eq('structure_id', structureId).order('created_at').then(check),
-    all(() => eq('entries', '*, entry_lines(*)')().eq('fiscal_year_id', fiscalYear.id).order('seq')),
+    all(() => eq('entries', '*, entry_lines!entry_lines_entry_same_structure(*)')().eq('fiscal_year_id', fiscalYear.id).order('seq')),
     all(() => eq('invoices')().order('created_at')),
     supabase.from('invoice_counters').select('*').eq('structure_id', structureId).then(check),
     all(() => eq('settlements')().order('created_at')),
@@ -289,7 +326,14 @@ export async function closedFiscalYears(structureId) {
 /** Écritures d'un exercice (lecture seule, pagination PostgREST). */
 export async function fiscalYearEntries(structureId, fiscalYearId) {
   const supabase = await connect();
-  return all(() => supabase.from('entries').select('*, entry_lines(*)').eq('structure_id', structureId).eq('fiscal_year_id', fiscalYearId).order('seq'));
+  return all(() =>
+    supabase
+      .from('entries')
+      .select('*, entry_lines!entry_lines_entry_same_structure(*)')
+      .eq('structure_id', structureId)
+      .eq('fiscal_year_id', fiscalYearId)
+      .order('seq'),
+  );
 }
 
 // ------------------------------------------------------------------ clôture et membres

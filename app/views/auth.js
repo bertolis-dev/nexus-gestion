@@ -2,9 +2,10 @@
  * Écran « auth ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=f4cf54a';
-import { ui } from '../state.js?v=f4cf54a';
-import { brand, icon } from '../ui/common.js?v=f4cf54a';
+import { field, html, opt, raw } from '../html.js?v=1641791';
+import { ui } from '../state.js?v=1641791';
+import { brand, icon } from '../ui/common.js?v=1641791';
+import { rememberMe } from '../cloud.js?v=1641791';
 
 // ------------------------------------------------------------------ connexion (même carte que Nexus RH)
 
@@ -69,7 +70,12 @@ export function viewAuth() {
   } else {
     body = html`<h1>Connexion</h1>
       <form data-form="login">
-        ${emailField()}${passwordField('Mot de passe', 'current-password')}${err}${info}
+        ${emailField()}${passwordField('Mot de passe', 'current-password')}
+        <label class="form-field-checkbox remember-me"
+          ><input type="checkbox" name="remember" ${rememberMe() ? raw('checked') : ''} /><span
+            >Rester connecté sur cet appareil<small class="text-muted"> — décochez sur un ordinateur partagé</small></span
+          ></label
+        >${err}${info}
         <button type="submit" class="btn btn-primary" style="width:100%" ${busy}>${a.busy ? 'Connexion…' : 'Se connecter'}</button>
       </form>
       ${link('forgot', 'Mot de passe oublié ?')} ${link('signup', 'Créer mon entreprise')} ${link('resend', "Vous n'avez pas reçu l'email de confirmation ?")}

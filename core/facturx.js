@@ -7,8 +7,8 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=f4cf54a';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, printedMentions } from './doc-i18n.js?v=f4cf54a';
+import { issuerName } from './invoices.js?v=1641791';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, printedMentions } from './doc-i18n.js?v=1641791';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';

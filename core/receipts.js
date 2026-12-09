@@ -10,8 +10,8 @@
  * facture non encaissée, il réduit la TVA restant en attente.
  */
 
-import { divRound, sum } from './money.js?v=f4cf54a';
-import { vatSplit } from './invoices.js?v=f4cf54a';
+import { divRound, sum } from './money.js?v=1641791';
+import { vatSplit } from './invoices.js?v=1641791';
 
 /**
  * Une part de la TVA est-elle exigible à l'encaissement ? (prestations sans option pour les débits,

@@ -5,18 +5,18 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=f4cf54a';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=f4cf54a';
-import { field, html, raw } from '../html.js?v=f4cf54a';
-import { cloudState, eur, ui, ws } from '../state.js?v=f4cf54a';
-import { badge, icon } from '../ui/common.js?v=f4cf54a';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=f4cf54a';
-import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=f4cf54a';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=f4cf54a';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=f4cf54a';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=f4cf54a';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=f4cf54a';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=f4cf54a';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=1641791';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=1641791';
+import { field, html, raw } from '../html.js?v=1641791';
+import { cloudState, eur, ui, ws } from '../state.js?v=1641791';
+import { badge, icon } from '../ui/common.js?v=1641791';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=1641791';
+import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=1641791';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=1641791';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=1641791';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=1641791';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=1641791';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=1641791';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
