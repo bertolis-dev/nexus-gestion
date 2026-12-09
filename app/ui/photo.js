@@ -4,7 +4,7 @@
  * telle quelle : aucun justificatif n'est perdu.
  */
 
-import { photoPlan } from '../../core/photo.js?v=bf23008';
+import { photoPlan } from '../../core/photo.js?v=e5d40c4';
 
 export async function preparePhoto(file) {
   if (!file || !/^image\//.test(file.type)) return file;

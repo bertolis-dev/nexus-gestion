@@ -3,13 +3,13 @@
  * factures et devis, habitudes de paiement), création, et import depuis un tableur.
  */
 
-import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=bf23008';
-import { DOC_TITLES } from './sales.js?v=bf23008';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=bf23008';
-import { field, html, opt } from '../html.js?v=bf23008';
-import { eur, frDate, today, ui, ws } from '../state.js?v=bf23008';
-import { badge, viewHeader } from '../ui/common.js?v=bf23008';
-import { clientPortalCard } from './pilotage.js?v=bf23008';
+import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=e5d40c4';
+import { DOC_TITLES } from './sales.js?v=e5d40c4';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=e5d40c4';
+import { field, html, opt } from '../html.js?v=e5d40c4';
+import { eur, frDate, today, ui, ws } from '../state.js?v=e5d40c4';
+import { badge, viewHeader } from '../ui/common.js?v=e5d40c4';
+import { clientPortalCard } from './pilotage.js?v=e5d40c4';
 
 const days = (n) => (n === null ? '—' : `${n} jour${n > 1 ? 's' : ''}`);
 

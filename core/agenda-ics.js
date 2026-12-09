@@ -6,7 +6,7 @@
  * sont stables d'un export à l'autre : réimporter le fichier met l'agenda à jour sans doublon.
  */
 
-import { fiscalCalendar } from './fiscal-calendar.js?v=bf23008';
+import { fiscalCalendar } from './fiscal-calendar.js?v=e5d40c4';
 
 const pad = (n) => String(n).padStart(2, '0');
 const endOfMonth = (y, m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);

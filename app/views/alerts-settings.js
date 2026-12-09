@@ -4,12 +4,12 @@
  * envoyé par la base comme les relances automatiques (migration 0040). Aperçu du récapitulatif.
  */
 
-import { alertSettings } from '../../core/alerts.js?v=bf23008';
-import { field, html, raw } from '../html.js?v=bf23008';
-import { cloudState, ui, ws } from '../state.js?v=bf23008';
-import { badge } from '../ui/common.js?v=bf23008';
-import { SERVER_UPDATE_0040, serverHas } from '../capabilities.js?v=bf23008';
-import { localPreview } from '../actions/alerts.js?v=bf23008';
+import { alertSettings } from '../../core/alerts.js?v=e5d40c4';
+import { field, html, raw } from '../html.js?v=e5d40c4';
+import { cloudState, ui, ws } from '../state.js?v=e5d40c4';
+import { badge } from '../ui/common.js?v=e5d40c4';
+import { SERVER_UPDATE_0040, serverHas } from '../capabilities.js?v=e5d40c4';
+import { localPreview } from '../actions/alerts.js?v=e5d40c4';
 
 const amount = (c) => (Number.isSafeInteger(c) && c ? (c / 100).toFixed(2).replace('.', ',') : '');
 const ownerOnly = () => !ui.demo && Boolean(cloudState.role) && cloudState.role !== 'dirigeant';

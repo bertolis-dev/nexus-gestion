@@ -3,11 +3,11 @@
  * dialogues de paiement (Tab gardé dans le dialogue, Échap pour annuler).
  */
 
-import { posState } from '../caisse-state.js?v=bf23008';
-import { toast } from '../store.js?v=bf23008';
-import { actionsTable as base, caisseSubmit } from './caisse.js?v=bf23008';
-import { actionsTable as plus } from './caisse-plus.js?v=bf23008';
-import { inventoryScan } from './caisse-tools.js?v=bf23008';
+import { posState } from '../caisse-state.js?v=e5d40c4';
+import { toast } from '../store.js?v=e5d40c4';
+import { actionsTable as base, caisseSubmit } from './caisse.js?v=e5d40c4';
+import { actionsTable as plus } from './caisse-plus.js?v=e5d40c4';
+import { inventoryScan } from './caisse-tools.js?v=e5d40c4';
 
 // Lu au moment de la touche (imports croisés entre modules de la caisse).
 const run = (name) => (base[name] || plus[name])?.();

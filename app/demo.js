@@ -2,14 +2,14 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=bf23008';
-import { Workspace } from '../core/workspace.js?v=bf23008';
-import { createDeliveryFromOrder } from '../core/orders.js?v=bf23008';
-import { vatNumberFromSiren } from '../core/company.js?v=bf23008';
-import { render } from './render.js?v=bf23008';
-import { frDate, setWs, today, ui, ws } from './state.js?v=bf23008';
-import { save, toast } from './store.js?v=bf23008';
-import { resetDemoQueue } from './caisse-offline.js?v=bf23008';
+import { parseBankCsv } from '../core/bank.js?v=e5d40c4';
+import { Workspace } from '../core/workspace.js?v=e5d40c4';
+import { createDeliveryFromOrder } from '../core/orders.js?v=e5d40c4';
+import { vatNumberFromSiren } from '../core/company.js?v=e5d40c4';
+import { render } from './render.js?v=e5d40c4';
+import { frDate, setWs, today, ui, ws } from './state.js?v=e5d40c4';
+import { save, toast } from './store.js?v=e5d40c4';
+import { resetDemoQueue } from './caisse-offline.js?v=e5d40c4';
 
 // ------------------------------------------------------------------ démonstration
 

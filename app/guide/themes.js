@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=bf23008';
+import { capture, etapes, p } from './screens.js?v=e5d40c4';
 
 export const THEMES = [
   {

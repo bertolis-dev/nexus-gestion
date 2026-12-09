@@ -3703,3 +3703,69 @@ body:not(.pos-fullscreen) #main-column {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Saisie des lignes (factures, devis) : désignation large, petites colonnes resserrées, tout tient dans la carte. */
+@media (min-width: 721px) {
+  .lines-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .lines-table th:nth-child(1) {
+    width: auto;
+  }
+  .lines-table th:nth-child(2) {
+    width: 78px;
+  }
+  .lines-table th:nth-child(3) {
+    width: 128px;
+  }
+  .lines-table th:nth-child(4) {
+    width: 86px;
+  }
+  .lines-table th:nth-last-child(3):not(:nth-child(-n + 4)) {
+    width: 92px;
+  }
+  .lines-table th:nth-last-child(2) {
+    width: 124px;
+  }
+  .lines-table th:last-child {
+    width: 44px;
+  }
+  .lines-table .input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+/* Première section d'un formulaire : pas de filet au-dessus. */
+form.card > .form-section:first-child,
+form.card > .issues-box + .form-section {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Aperçu d'une facture ou d'un devis sur téléphone : toutes les colonnes tiennent dans la largeur,
+   les montants restent sur une ligne, seule la désignation passe à la ligne. */
+@media (max-width: 600px) {
+  .doc-lines th,
+  .doc-lines td {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .doc-lines th {
+    font-size: 10px;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+  .doc-lines td.num {
+    white-space: nowrap;
+  }
+  .doc-lines td:first-child {
+    overflow-wrap: anywhere;
+  }
+}
+form.card > .form-section:first-child > .form-subsection-title,
+form.card > .issues-box + .form-section > .form-subsection-title {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

@@ -2,18 +2,18 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=bf23008';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=bf23008';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=bf23008';
-import { parseEuros } from '../../core/money.js?v=bf23008';
-import { field, html, opt, raw } from '../html.js?v=bf23008';
-import { ICONS } from '../icons.js?v=bf23008';
-import { issueLink } from '../render.js?v=bf23008';
-import { eur, pct, today, ui, ws } from '../state.js?v=bf23008';
-import { save } from '../store.js?v=bf23008';
-import { viewHeader } from '../ui/common.js?v=bf23008';
-import { NEW_DOC_ROUTES } from './sales.js?v=bf23008';
-import { rebillNotice } from './rebill.js?v=bf23008';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=e5d40c4';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=e5d40c4';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=e5d40c4';
+import { parseEuros } from '../../core/money.js?v=e5d40c4';
+import { field, html, opt, raw } from '../html.js?v=e5d40c4';
+import { ICONS } from '../icons.js?v=e5d40c4';
+import { issueLink } from '../render.js?v=e5d40c4';
+import { eur, pct, today, ui, ws } from '../state.js?v=e5d40c4';
+import { save } from '../store.js?v=e5d40c4';
+import { viewHeader } from '../ui/common.js?v=e5d40c4';
+import { NEW_DOC_ROUTES } from './sales.js?v=e5d40c4';
+import { rebillNotice } from './rebill.js?v=e5d40c4';
 
 export function emptyLine() {
   return {
@@ -184,7 +184,13 @@ export function viewInvoiceForm(arg) {
   const deposits = draftAvailableDeposits();
   const commercial = ['quote', 'order', 'delivery'].includes(d.type);
   const lang = d.lang || draftClient()?.lang || 'fr';
-  return html` <button class="btn-link no-print" data-href="#/ventes">← Retour aux factures</button>
+  const back =
+    d.type === 'quote'
+      ? ['#/ventes/devis', '← Retour aux devis']
+      : commercial
+        ? ['#/ventes/commandes', '← Retour aux commandes']
+        : ['#/ventes/factures', '← Retour aux factures'];
+  return html` <button class="btn-link no-print" data-href="${back[0]}">${back[1]}</button>
     ${viewHeader(title, HINTS[d.type] || 'Le numéro est attribué à l’émission. Une facture émise ne se modifie plus.')} ${rebillNotice(d)}
     <form class="card" data-form="invoice" novalidate style="display:flex;flex-direction:column;gap:16px">
       ${

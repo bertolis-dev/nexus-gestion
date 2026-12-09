@@ -3,7 +3,7 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { sum } from '../money.js?v=bf23008';
+import { sum } from '../money.js?v=e5d40c4';
 import {
   allocationEntry,
   balanceSheet,
@@ -16,10 +16,10 @@ import {
   inventoryEntry,
   nextYearOpening,
   resultEntry,
-} from '../closing.js?v=bf23008';
-import { nextFiscalYear } from '../dates.js?v=bf23008';
-import { Workspace } from '../workspace.js?v=bf23008';
-import { isCommercial } from '../invoices.js?v=bf23008';
+} from '../closing.js?v=e5d40c4';
+import { nextFiscalYear } from '../dates.js?v=e5d40c4';
+import { Workspace } from '../workspace.js?v=e5d40c4';
+import { isCommercial } from '../invoices.js?v=e5d40c4';
 
 export const closingMethods = {
   addInventory(item) {

@@ -10,9 +10,9 @@
  * et permet les retours au prorata.
  */
 
-import { divRound, sum } from '../money.js?v=bf23008';
-import { gtinCheckOk } from './barcode.js?v=bf23008';
-import { lineTtc } from './cart.js?v=bf23008';
+import { divRound, sum } from '../money.js?v=e5d40c4';
+import { gtinCheckOk } from './barcode.js?v=e5d40c4';
+import { lineTtc } from './cart.js?v=e5d40c4';
 
 export class LoyaltyError extends Error {}
 

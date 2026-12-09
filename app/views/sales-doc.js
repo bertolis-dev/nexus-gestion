@@ -3,19 +3,19 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=bf23008';
-import { docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=bf23008';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=bf23008';
-import { invoicePaymentQr } from '../../core/epc.js?v=bf23008';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=bf23008';
-import { html } from '../html.js?v=bf23008';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=bf23008';
-import { isUnconfirmed } from '../sync-ui.js?v=bf23008';
-import { badge, viewHeader } from '../ui/common.js?v=bf23008';
-import { qrSvg } from '../ui/qr.js?v=bf23008';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=bf23008';
-import { lifecycleCard } from './expenses.js?v=bf23008';
-import { rebillNotice } from './rebill.js?v=bf23008';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=e5d40c4';
+import { docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=e5d40c4';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=e5d40c4';
+import { invoicePaymentQr } from '../../core/epc.js?v=e5d40c4';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=e5d40c4';
+import { html } from '../html.js?v=e5d40c4';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=e5d40c4';
+import { isUnconfirmed } from '../sync-ui.js?v=e5d40c4';
+import { badge, viewHeader } from '../ui/common.js?v=e5d40c4';
+import { qrSvg } from '../ui/qr.js?v=e5d40c4';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=e5d40c4';
+import { lifecycleCard } from './expenses.js?v=e5d40c4';
+import { rebillNotice } from './rebill.js?v=e5d40c4';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {
@@ -227,7 +227,7 @@ export function viewInvoice(id) {
         <span style="color:#5f6673">${party}</span><br /><strong>${c.name}</strong
         ><br />${c.address || ''}${c.siren ? html`<br />SIREN ${c.siren}` : ''}${c.vatNumber ? html`<br />${L.vatNo} ${c.vatNumber}` : ''}
       </div>
-      <table class="table">
+      <table class="table doc-lines">
         <thead>
           <tr>
             <th>${L.label}</th>

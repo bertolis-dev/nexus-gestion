@@ -2,29 +2,29 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { autoBackup } from './backup-folder.js?v=bf23008';
-import { html, raw } from './html.js?v=bf23008';
-import { ICONS } from './icons.js?v=bf23008';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=bf23008';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=bf23008';
-import { getTheme } from './store.js?v=bf23008';
-import { syncStatusHtml } from './sync-ui.js?v=bf23008';
-import { LOGO, badge, brand } from './ui/common.js?v=bf23008';
-import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=bf23008';
-import { viewBank } from './views/bank.js?v=bf23008';
-import { viewClosing } from './views/closing.js?v=bf23008';
-import { viewCompta } from './views/compta.js?v=bf23008';
-import { viewExpenses } from './views/expenses.js?v=bf23008';
-import { viewHome } from './views/home.js?v=bf23008';
-import { viewUrssaf } from './views/micro.js?v=bf23008';
-import { viewOnboarding } from './views/onboarding.js?v=bf23008';
-import { runRecurring, viewSales } from './views/sales.js?v=bf23008';
-import { viewSettings } from './views/settings.js?v=bf23008';
-import { viewClients } from './views/clients.js?v=bf23008';
-import { viewPilotage } from './views/pilotage.js?v=bf23008';
-import { viewCaisse } from './views/caisse.js?v=bf23008';
-import { focusScan } from './actions/caisse.js?v=bf23008';
-import { viewVat } from './views/vat.js?v=bf23008';
+import { autoBackup } from './backup-folder.js?v=e5d40c4';
+import { html, raw } from './html.js?v=e5d40c4';
+import { ICONS } from './icons.js?v=e5d40c4';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=e5d40c4';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=e5d40c4';
+import { getTheme } from './store.js?v=e5d40c4';
+import { syncStatusHtml } from './sync-ui.js?v=e5d40c4';
+import { LOGO, badge, brand } from './ui/common.js?v=e5d40c4';
+import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=e5d40c4';
+import { viewBank } from './views/bank.js?v=e5d40c4';
+import { viewClosing } from './views/closing.js?v=e5d40c4';
+import { viewCompta } from './views/compta.js?v=e5d40c4';
+import { viewExpenses } from './views/expenses.js?v=e5d40c4';
+import { viewHome } from './views/home.js?v=e5d40c4';
+import { viewUrssaf } from './views/micro.js?v=e5d40c4';
+import { viewOnboarding } from './views/onboarding.js?v=e5d40c4';
+import { runRecurring, viewSales } from './views/sales.js?v=e5d40c4';
+import { viewSettings } from './views/settings.js?v=e5d40c4';
+import { viewClients } from './views/clients.js?v=e5d40c4';
+import { viewPilotage } from './views/pilotage.js?v=e5d40c4';
+import { viewCaisse } from './views/caisse.js?v=e5d40c4';
+import { focusScan } from './actions/caisse.js?v=e5d40c4';
+import { viewVat } from './views/vat.js?v=e5d40c4';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -177,7 +177,10 @@ function mobileTabbar(name, arg) {
 function navActive(item, name, arg) {
   if (name !== 'ventes') return name === item.key;
   // Le menu est dessiné avant l'écran : l'onglet demandé dans l'adresse (#/ventes/devis) prime.
-  const tab = ['factures', 'devis', 'commandes'].includes(arg) ? arg : ui.salesTab;
+  // Une pièce ouverte (#/ventes/<id>, création ou modification) : son type décide (un devis allume « Devis »).
+  const doc = arg && !['factures', 'devis', 'commandes'].includes(arg) ? ws.book.invoices.find((i) => i.id === arg) : null;
+  const quoteForm = arg === 'nouveau-devis' || (arg?.startsWith('modifier-') && ws.book.invoices.find((i) => `modifier-${i.id}` === arg)?.type === 'quote');
+  const tab = ['factures', 'devis', 'commandes'].includes(arg) ? arg : doc ? (doc.type === 'quote' ? 'devis' : 'factures') : quoteForm ? 'devis' : ui.salesTab;
   if (item.key === 'devis') return tab === 'devis';
   return item.key === 'ventes' && tab !== 'devis';
 }

@@ -7,8 +7,8 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=bf23008';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from './doc-i18n.js?v=bf23008';
+import { issuerName } from './invoices.js?v=e5d40c4';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from './doc-i18n.js?v=e5d40c4';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -236,8 +236,8 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const t = invoice.totals || {};
   const rows = [[L.totalHt, money(t.totalHt || 0)]];
   if (!exempt) for (const r of t.vatBreakdown || []) rows.push([L.vatOn(rate(r.rateBp), money(r.base)), money(r.vat)]);
-  rows.push([L.totalTtc, money(t.totalTtc || 0)]);
-  if (t.depositsDeducted) rows.push([L.depositsPaid, money(-t.depositsDeducted)]);
+  // Sans acompte déduit, le total TTC n'est écrit qu'une fois : en gras, sur la dernière ligne.
+  if (t.depositsDeducted) rows.push([L.totalTtc, money(t.totalTtc || 0)], [L.depositsPaid, money(-t.depositsDeducted)]);
   if (noPrices) y -= 10;
   else {
     ensure(rows.length * 15 + 40);
@@ -250,7 +250,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     page.drawRectangle({ x: cols.price - 60, y: y + 6, width: right - (cols.price - 60), height: 1.5, color: color(GOLD) });
     y -= 10;
     const net = t.netToPay ?? t.totalTtc ?? 0;
-    const netLabel = { credit: L.creditAmount, quote: L.totalAmount, order: L.totalAmount }[invoice.type] || L.netToPay;
+    const netLabel = { credit: L.creditAmount, quote: L.totalTtc, order: L.totalTtc }[invoice.type] || L.netToPay;
     text(netLabel, cols.price - 60, y, { size: 12, font: bold, c: NAVY });
     text(money(net), cols.total, y, { size: 12, font: bold, c: NAVY, align: 'right' });
     y -= 30;
@@ -289,6 +289,20 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     ensure(lines.length * 11 + 4);
     lines.forEach((l, i) => text(l, M, y - i * 11, { size: 8.5, c: MUTED }));
     y -= lines.length * 11 + 4;
+  }
+
+  // ---- devis : zone « Bon pour accord » à remplir par le client (date, nom, signature).
+  if (invoice.type === 'quote' && !noPrices) {
+    const bw = 250;
+    const bh = 86;
+    ensure(bh + 20);
+    y -= 10;
+    const bx = right - bw;
+    page.drawRectangle({ x: bx, y: y - bh, width: bw, height: bh, borderColor: color(NAVY), borderWidth: 0.8 });
+    text(L.acceptTitle, bx + 12, y - 18, { size: 10.5, font: bold, c: NAVY });
+    text(L.acceptDate, bx + 12, y - 38, { size: 8.5, c: MUTED });
+    text(L.acceptSign, bx + 12, y - 56, { size: 8.5, c: MUTED });
+    y -= bh + 12;
   }
 
   // ---- pied de page (toutes les pages)

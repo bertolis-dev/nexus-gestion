@@ -6,10 +6,10 @@
  * l'adresse : il n'est envoyé qu'aux fonctions quote_signature / sign_quote, jamais dans un journal.
  */
 
-import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=bf23008';
-import { html } from './html.js?v=bf23008';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=bf23008';
-import { issuerName, lineHt } from '../core/invoices.js?v=bf23008';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=e5d40c4';
+import { html } from './html.js?v=e5d40c4';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=e5d40c4';
+import { issuerName, lineHt } from '../core/invoices.js?v=e5d40c4';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -194,7 +194,7 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=bf23008');
+    const { invoicePdf } = await import('./facturx-ui.js?v=e5d40c4');
     const bytes = await invoicePdf(q, q.issuer, {});
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });
