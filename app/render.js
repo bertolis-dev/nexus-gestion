@@ -2,29 +2,29 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { autoBackup } from './backup-folder.js?v=e5d40c4';
-import { html, raw } from './html.js?v=e5d40c4';
-import { ICONS } from './icons.js?v=e5d40c4';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=e5d40c4';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=e5d40c4';
-import { getTheme } from './store.js?v=e5d40c4';
-import { syncStatusHtml } from './sync-ui.js?v=e5d40c4';
-import { LOGO, badge, brand } from './ui/common.js?v=e5d40c4';
-import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=e5d40c4';
-import { viewBank } from './views/bank.js?v=e5d40c4';
-import { viewClosing } from './views/closing.js?v=e5d40c4';
-import { viewCompta } from './views/compta.js?v=e5d40c4';
-import { viewExpenses } from './views/expenses.js?v=e5d40c4';
-import { viewHome } from './views/home.js?v=e5d40c4';
-import { viewUrssaf } from './views/micro.js?v=e5d40c4';
-import { viewOnboarding } from './views/onboarding.js?v=e5d40c4';
-import { runRecurring, viewSales } from './views/sales.js?v=e5d40c4';
-import { viewSettings } from './views/settings.js?v=e5d40c4';
-import { viewClients } from './views/clients.js?v=e5d40c4';
-import { viewPilotage } from './views/pilotage.js?v=e5d40c4';
-import { viewCaisse } from './views/caisse.js?v=e5d40c4';
-import { focusScan } from './actions/caisse.js?v=e5d40c4';
-import { viewVat } from './views/vat.js?v=e5d40c4';
+import { autoBackup } from './backup-folder.js?v=ec7637b';
+import { html, raw } from './html.js?v=ec7637b';
+import { ICONS } from './icons.js?v=ec7637b';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=ec7637b';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=ec7637b';
+import { getTheme } from './store.js?v=ec7637b';
+import { syncStatusHtml } from './sync-ui.js?v=ec7637b';
+import { LOGO, badge, brand } from './ui/common.js?v=ec7637b';
+import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=ec7637b';
+import { viewBank } from './views/bank.js?v=ec7637b';
+import { viewClosing } from './views/closing.js?v=ec7637b';
+import { viewCompta } from './views/compta.js?v=ec7637b';
+import { viewExpenses } from './views/expenses.js?v=ec7637b';
+import { viewHome } from './views/home.js?v=ec7637b';
+import { viewUrssaf } from './views/micro.js?v=ec7637b';
+import { viewOnboarding } from './views/onboarding.js?v=ec7637b';
+import { runRecurring, viewSales } from './views/sales.js?v=ec7637b';
+import { viewSettings } from './views/settings.js?v=ec7637b';
+import { viewClients } from './views/clients.js?v=ec7637b';
+import { viewPilotage } from './views/pilotage.js?v=ec7637b';
+import { viewCaisse } from './views/caisse.js?v=ec7637b';
+import { focusScan } from './actions/caisse.js?v=ec7637b';
+import { viewVat } from './views/vat.js?v=ec7637b';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -178,9 +178,16 @@ function navActive(item, name, arg) {
   if (name !== 'ventes') return name === item.key;
   // Le menu est dessiné avant l'écran : l'onglet demandé dans l'adresse (#/ventes/devis) prime.
   // Une pièce ouverte (#/ventes/<id>, création ou modification) : son type décide (un devis allume « Devis »).
-  const doc = arg && !['factures', 'devis', 'commandes'].includes(arg) ? ws.book.invoices.find((i) => i.id === arg) : null;
-  const quoteForm = arg === 'nouveau-devis' || (arg?.startsWith('modifier-') && ws.book.invoices.find((i) => `modifier-${i.id}` === arg)?.type === 'quote');
-  const tab = ['factures', 'devis', 'commandes'].includes(arg) ? arg : doc ? (doc.type === 'quote' ? 'devis' : 'factures') : quoteForm ? 'devis' : ui.salesTab;
+  const created = {
+    nouvelle: 'factures',
+    'nouvel-acompte': 'factures',
+    'nouveau-devis': 'devis',
+    'nouveau-bon-commande': 'commandes',
+    'nouveau-bon-livraison': 'commandes',
+  };
+  const id = arg?.startsWith('modifier-') ? arg.slice(9) : arg;
+  const doc = id && !created[id] ? ws.book.invoices.find((i) => i.id === id) : null;
+  const tab = ['factures', 'devis', 'commandes'].includes(arg) ? arg : created[arg] || (doc ? (doc.type === 'quote' ? 'devis' : 'factures') : ui.salesTab);
   if (item.key === 'devis') return tab === 'devis';
   return item.key === 'ventes' && tab !== 'devis';
 }

@@ -3,15 +3,15 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=e5d40c4';
-import { returnedByLine } from '../../core/pos/sale.js?v=e5d40c4';
-import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=e5d40c4';
-import { field, html, opt, raw } from '../html.js?v=e5d40c4';
-import { eur, ui, ws } from '../state.js?v=e5d40c4';
-import { badge, icon, viewHeader } from '../ui/common.js?v=e5d40c4';
-import { isPosManager, posRegister } from '../caisse-state.js?v=e5d40c4';
-import { waitingSales } from '../caisse-offline.js?v=e5d40c4';
-import { pendingCloseMessage } from '../../core/workspace/pos.js?v=e5d40c4';
+import { issuerName } from '../../core/invoices.js?v=ec7637b';
+import { returnedByLine } from '../../core/pos/sale.js?v=ec7637b';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=ec7637b';
+import { field, html, opt, raw } from '../html.js?v=ec7637b';
+import { eur, ui, ws } from '../state.js?v=ec7637b';
+import { badge, icon, viewHeader } from '../ui/common.js?v=ec7637b';
+import { isPosManager, posRegister } from '../caisse-state.js?v=ec7637b';
+import { waitingSales } from '../caisse-offline.js?v=ec7637b';
+import { pendingCloseMessage } from '../../core/workspace/pos.js?v=ec7637b';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -25,81 +25,82 @@ export function viewTicket(id) {
   const cash = sale.payments.filter((p) => p.method === 'cash' && p.given);
   const fid = sale.loyalty;
   const inv = sale.invoiceId ? ws.book.invoices.find((i) => i.id === sale.invoiceId) : null;
-  return html` <div class="pos-ticket-layout">
-    <article class="pos-ticket print-area" aria-label="Ticket ${sale.number}">
-      ${sale.mode === 'test' ? html`<p class="pos-ticket-test">TICKET DE TEST — SANS VALEUR</p>` : ''}
-      <p class="pos-ticket-head">
-        <strong>${issuerName(c)}</strong><br />${c.address || ''}<br />SIREN ${c.siren}${c.vatNumber ? html`<br />TVA ${c.vatNumber}` : ''}
-      </p>
-      <p>
-        Ticket <strong>${sale.number}</strong
-        ><br />${time(sale.localAt || sale.at)}${sale.localAt ? html`<br />Vente hors connexion (réf. ${sale.id.slice(0, 8)}), enregistrée le ${time(sale.at)}` : ''}
-      </p>
-      ${priceGaps(sale)}
-      <table class="pos-ticket-lines">
-        <tbody>
-          ${sale.lines.map(
-            (l) =>
-              html`<tr>
-                <td>
-                  ${l.label}<br /><span
-                    >${qtyTxt(l.qty)} ×
-                    ${eur(l.unitTtc)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}${l.loyaltyCents ? ` − ${eur(l.loyaltyCents)} fidélité` : ''}</span
-                  >
-                </td>
-                <td class="num">${eur(l.ttc)}</td>
-              </tr>`,
-          )}
-        </tbody>
-      </table>
-      <p class="pos-ticket-total">TOTAL TTC <strong>${eur(sale.totals.totalTtc)}</strong></p>
-      <table class="pos-ticket-vat">
-        <thead>
-          <tr>
-            <th>TVA</th>
-            <th class="num">HT</th>
-            <th class="num">TVA</th>
-            <th class="num">TTC</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${sale.totals.byRate.map(
-            (r) =>
-              html`<tr>
-                <td>${pctTxt(r.rateBp)}</td>
-                <td class="num">${eur(r.ht)}</td>
-                <td class="num">${eur(r.vat)}</td>
-                <td class="num">${eur(r.ttc)}</td>
-              </tr>`,
-          )}
-        </tbody>
-      </table>
-      <p>
-        ${sale.payments.map((p) => html`${PAY_LABELS[p.method] || p.method} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
-        ${cash.map((p) => html`Espèces remises : ${eur(p.given)} · Rendu : ${eur(p.given - p.amount)}<br />`)}
-      </p>
-      ${
-        fid
-          ? html`<p>
-              Carte de fidélité <span class="mono">${fid.card}</span
-              ><br />${fid.discount ? html`Remise fidélité : −${eur(fid.discount)} (${fid.used} points)<br />` : ''}Points gagnés : ${fid.earned}
-            </p>`
-          : ''
-      }
-      ${returns.length ? html`<p>${returns.map((r) => html`Retour ${r.number} du ${time(r.at)} : −${eur(r.totals.totalTtc)}${r.refund.status !== 'done' ? ` (${r.refund.status === 'pending' ? 'remboursement en attente' : 'remboursement refusé'})` : ''}<br />`)}</p>` : ''}
-      <p class="pos-ticket-foot">Merci de votre visite</p>
-    </article>
-    <div class="no-print" style="display:flex;flex-direction:column;gap:12px;min-width:0">
-      <div class="card">
-        <h2 style="margin-top:0">Actions</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" data-action="print">${icon('printer', 14)} Imprimer le ticket</button>
-          ${inv ? html`<a class="btn btn-secondary" href="#/ventes/${inv.status === 'draft' ? `modifier-${inv.id}` : inv.id}">Voir la facture ${inv.number || '(brouillon)'}</a>` : ''}
+  return html`${viewHeader(`Ticket ${sale.number}`, time(sale.at))}
+    <div class="pos-ticket-layout">
+      <article class="pos-ticket print-area" aria-label="Ticket ${sale.number}">
+        ${sale.mode === 'test' ? html`<p class="pos-ticket-test">TICKET DE TEST — SANS VALEUR</p>` : ''}
+        <p class="pos-ticket-head">
+          <strong>${issuerName(c)}</strong><br />${c.address || ''}<br />SIREN ${c.siren}${c.vatNumber ? html`<br />TVA ${c.vatNumber}` : ''}
+        </p>
+        <p>
+          Ticket <strong>${sale.number}</strong
+          ><br />${time(sale.localAt || sale.at)}${sale.localAt ? html`<br />Vente hors connexion (réf. ${sale.id.slice(0, 8)}), enregistrée le ${time(sale.at)}` : ''}
+        </p>
+        ${priceGaps(sale)}
+        <table class="pos-ticket-lines">
+          <tbody>
+            ${sale.lines.map(
+              (l) =>
+                html`<tr>
+                  <td>
+                    ${l.label}<br /><span
+                      >${qtyTxt(l.qty)} ×
+                      ${eur(l.unitTtc)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}${l.loyaltyCents ? ` − ${eur(l.loyaltyCents)} fidélité` : ''}</span
+                    >
+                  </td>
+                  <td class="num">${eur(l.ttc)}</td>
+                </tr>`,
+            )}
+          </tbody>
+        </table>
+        <p class="pos-ticket-total">TOTAL TTC <strong>${eur(sale.totals.totalTtc)}</strong></p>
+        <table class="pos-ticket-vat">
+          <thead>
+            <tr>
+              <th>TVA</th>
+              <th class="num">HT</th>
+              <th class="num">TVA</th>
+              <th class="num">TTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sale.totals.byRate.map(
+              (r) =>
+                html`<tr>
+                  <td>${pctTxt(r.rateBp)}</td>
+                  <td class="num">${eur(r.ht)}</td>
+                  <td class="num">${eur(r.vat)}</td>
+                  <td class="num">${eur(r.ttc)}</td>
+                </tr>`,
+            )}
+          </tbody>
+        </table>
+        <p>
+          ${sale.payments.map((p) => html`${PAY_LABELS[p.method] || p.method} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
+          ${cash.map((p) => html`Espèces remises : ${eur(p.given)} · Rendu : ${eur(p.given - p.amount)}<br />`)}
+        </p>
+        ${
+          fid
+            ? html`<p>
+                Carte de fidélité <span class="mono">${fid.card}</span
+                ><br />${fid.discount ? html`Remise fidélité : −${eur(fid.discount)} (${fid.used} points)<br />` : ''}Points gagnés : ${fid.earned}
+              </p>`
+            : ''
+        }
+        ${returns.length ? html`<p>${returns.map((r) => html`Retour ${r.number} du ${time(r.at)} : −${eur(r.totals.totalTtc)}${r.refund.status !== 'done' ? ` (${r.refund.status === 'pending' ? 'remboursement en attente' : 'remboursement refusé'})` : ''}<br />`)}</p>` : ''}
+        <p class="pos-ticket-foot">Merci de votre visite</p>
+      </article>
+      <div class="no-print" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card">
+          <h2 style="margin-top:0">Actions</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" data-action="print">${icon('printer', 14)} Imprimer le ticket</button>
+            ${inv ? html`<a class="btn btn-secondary" href="#/ventes/${inv.status === 'draft' ? `modifier-${inv.id}` : inv.id}">Voir la facture ${inv.number || '(brouillon)'}</a>` : ''}
+          </div>
         </div>
+        ${!inv && sale.mode === 'live' ? invoiceCard(sale) : ''} ${isPosManager() ? returnCard(sale, returns) : ''}
       </div>
-      ${!inv && sale.mode === 'live' ? invoiceCard(sale) : ''} ${isPosManager() ? returnCard(sale, returns) : ''}
-    </div>
-  </div>`;
+    </div>`;
 }
 
 /** Vente hors connexion enregistrée au prix du ticket alors que le catalogue avait changé : écart affiché. */

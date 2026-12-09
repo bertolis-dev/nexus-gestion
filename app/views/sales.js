@@ -3,19 +3,19 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=e5d40c4';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=e5d40c4';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=e5d40c4';
-import { field, html, opt, raw } from '../html.js?v=e5d40c4';
-import { ICONS } from '../icons.js?v=e5d40c4';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=e5d40c4';
-import { save, toast } from '../store.js?v=e5d40c4';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=e5d40c4';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=e5d40c4';
-import { viewInvoiceForm } from './invoice-form.js?v=e5d40c4';
-import { viewInvoice } from './sales-doc.js?v=e5d40c4';
-import { depositCard } from './deposit.js?v=e5d40c4';
-import { viewTime } from './pilotage.js?v=e5d40c4';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=ec7637b';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=ec7637b';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=ec7637b';
+import { field, html, opt, raw } from '../html.js?v=ec7637b';
+import { ICONS } from '../icons.js?v=ec7637b';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=ec7637b';
+import { save, toast } from '../store.js?v=ec7637b';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=ec7637b';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=ec7637b';
+import { viewInvoiceForm } from './invoice-form.js?v=ec7637b';
+import { viewInvoice } from './sales-doc.js?v=ec7637b';
+import { depositCard } from './deposit.js?v=ec7637b';
+import { viewTime } from './pilotage.js?v=ec7637b';
 
 export { viewInvoice };
 
@@ -144,8 +144,13 @@ export function viewSales(arg) {
     return html`<div class="badge-row">${i.type === 'deposit' ? badge('Acompte', 'primary') : ''}${badge(...STATUS[rec.get(i.id).bucket])}</div>`;
   };
   const empty = EMPTY[tab];
-  return html` ${viewHeader('Factures', 'Ce que mes clients me doivent, et ce qu’ils ont réglé.', actions)}
-    <div class="kpi-grid">
+  const head = quotesTab
+    ? viewHeader('Devis', 'Vos propositions chiffrées : un devis accepté devient une facture en un clic.', actions)
+    : ordersTab
+      ? viewHeader('Commandes et livraisons', 'Bons de commande et bons de livraison, transformables en facture.', actions)
+      : viewHeader('Factures', 'Ce que mes clients me doivent, et ce qu’ils ont réglé.', actions);
+  return html` ${head}
+    <div class="kpi-grid" ${tab === 'factures' ? '' : raw('hidden')}>
       ${[
         ['a-echoir', 'À échoir', 'hourglass'],
         ['0-30', 'En retard (0–30 j)', 'bell'],

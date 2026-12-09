@@ -85,6 +85,9 @@ export function removeDemo() {
   return enqueue(async () => {
     try {
       localStorage.removeItem(LEGACY_KEY);
+      // Caisse de démonstration : panier, paniers en attente, inventaire en cours, écran client.
+      for (const k of Object.keys(localStorage))
+        if ((k.startsWith('nexus_caisse_') && k.endsWith('_demo')) || k === 'nexus_caisse_afficheur') localStorage.removeItem(k);
     } catch {}
     try {
       await run('readwrite', (s) => s.delete(KEY));

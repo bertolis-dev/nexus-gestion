@@ -3,8 +3,8 @@
  * clos). Séparé de core/sync.js (état → opérations) ; réexporté par lui.
  */
 
-import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=e5d40c4';
-import { parisDateOf } from './dates.js?v=e5d40c4';
+import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=ec7637b';
+import { parisDateOf } from './dates.js?v=ec7637b';
 
 // ------------------------------------------------------------------ lignes → état
 

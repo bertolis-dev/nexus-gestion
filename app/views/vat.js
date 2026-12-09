@@ -2,11 +2,11 @@
  * Écran « vat ».
  */
 
-import { html, raw } from '../html.js?v=e5d40c4';
-import { ICONS } from '../icons.js?v=e5d40c4';
-import { eur, frDate, today, ui, ws } from '../state.js?v=e5d40c4';
-import { viewHeader } from '../ui/common.js?v=e5d40c4';
-import { franchiseBanner, thresholdCard } from './micro.js?v=e5d40c4';
+import { html, raw } from '../html.js?v=ec7637b';
+import { ICONS } from '../icons.js?v=ec7637b';
+import { eur, frDate, today, ui, ws } from '../state.js?v=ec7637b';
+import { viewHeader } from '../ui/common.js?v=ec7637b';
+import { franchiseBanner, thresholdCard } from './micro.js?v=ec7637b';
 
 // ------------------------------------------------------------------ TVA (§3.6)
 
@@ -181,7 +181,7 @@ export function viewCa3(months) {
     <div class="kpi-grid">
       <div class="kpi-card kpi-card-hero">
         <div class="kpi-icon">${raw(ICONS.percent)}</div>
-        <div class="kpi-value">${eur(boxes['28'] || -(boxes['25'] || 0))}</div>
+        <div class="kpi-value">${eur(boxes['28'] || boxes['25'] || 0)}</div>
         <div class="kpi-label">
           ${record ? (boxes['28'] ? 'TVA payée' : 'Crédit de TVA') : vatDueLabel(boxes['28'] || 0, boxes['25'] || 0, ws.vatDeadline(selected))} —
           ${selected.label}

@@ -2,16 +2,16 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=e5d40c4';
-import { removeDemo } from '../demo-store.js?v=e5d40c4';
-import { $, render, renderApp } from '../render.js?v=e5d40c4';
-import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=e5d40c4';
-import { download, setTheme, toast } from '../store.js?v=e5d40c4';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=e5d40c4';
-import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=e5d40c4';
-import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=e5d40c4';
-import { dropSnapshots } from '../caisse-snapshot.js?v=e5d40c4';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=e5d40c4';
+import * as cloud from '../cloud.js?v=ec7637b';
+import { removeDemo } from '../demo-store.js?v=ec7637b';
+import { $, render, renderApp } from '../render.js?v=ec7637b';
+import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=ec7637b';
+import { download, setTheme, toast } from '../store.js?v=ec7637b';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=ec7637b';
+import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=ec7637b';
+import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=ec7637b';
+import { dropSnapshots } from '../caisse-snapshot.js?v=ec7637b';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=ec7637b';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {
@@ -164,7 +164,14 @@ export const actionsTable = {
     ui.screen = 'landing';
     $('app-shell').dataset.ready = '';
     location.hash = '';
-    return render();
+    render();
+    // Focus sur le titre de la page d'accueil publique (pas laissé sur le corps de page).
+    requestAnimationFrame(() => {
+      const h = document.querySelector('#landing-root h1');
+      if (!h) return;
+      h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: true });
+    });
   },
   'structure-open': async ({ id }) => {
     try {

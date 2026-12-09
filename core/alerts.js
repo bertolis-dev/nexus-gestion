@@ -15,9 +15,9 @@
  * Mêmes sections et mêmes phrases que courriel.message_alertes (aperçu identique à l'e-mail).
  */
 
-import { fiscalCalendar } from './fiscal-calendar.js?v=e5d40c4';
-import { urssafDeadlines, vatDeadlines } from './agenda-ics.js?v=e5d40c4';
-import { parseEuros } from './money.js?v=e5d40c4';
+import { fiscalCalendar } from './fiscal-calendar.js?v=ec7637b';
+import { urssafDeadlines, vatDeadlines } from './agenda-ics.js?v=ec7637b';
+import { parseEuros } from './money.js?v=ec7637b';
 
 export class AlertError extends Error {}
 

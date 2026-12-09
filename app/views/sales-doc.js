@@ -3,19 +3,19 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=e5d40c4';
-import { docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=e5d40c4';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=e5d40c4';
-import { invoicePaymentQr } from '../../core/epc.js?v=e5d40c4';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=e5d40c4';
-import { html } from '../html.js?v=e5d40c4';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=e5d40c4';
-import { isUnconfirmed } from '../sync-ui.js?v=e5d40c4';
-import { badge, viewHeader } from '../ui/common.js?v=e5d40c4';
-import { qrSvg } from '../ui/qr.js?v=e5d40c4';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=e5d40c4';
-import { lifecycleCard } from './expenses.js?v=e5d40c4';
-import { rebillNotice } from './rebill.js?v=e5d40c4';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, issuerName, lineHt } from '../../core/invoices.js?v=ec7637b';
+import { docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=ec7637b';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=ec7637b';
+import { invoicePaymentQr } from '../../core/epc.js?v=ec7637b';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=ec7637b';
+import { html } from '../html.js?v=ec7637b';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=ec7637b';
+import { isUnconfirmed } from '../sync-ui.js?v=ec7637b';
+import { badge, viewHeader } from '../ui/common.js?v=ec7637b';
+import { qrSvg } from '../ui/qr.js?v=ec7637b';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=ec7637b';
+import { lifecycleCard } from './expenses.js?v=ec7637b';
+import { rebillNotice } from './rebill.js?v=ec7637b';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {
@@ -158,7 +158,9 @@ export function viewInvoice(id) {
               ? `Reste dû : ${eur(outstanding)}`
               : inv.type === 'credit'
                 ? `Avoir sur la facture ${inv.creditOf}`
-                : 'Payée intégralement';
+                : ws.book.creditBlocker(inv)?.includes('entièrement annulée')
+                  ? 'Annulée par avoir'
+                  : 'Payée intégralement';
   const ordersOk = serverReady('orders');
   const actions = html` ${!issued ? html`<button class="btn btn-primary" data-action="invoice-issue-existing" data-id="${inv.id}">Émettre</button>${commercial ? '' : html`<button class="btn btn-gold" data-action="invoice-issue-send" data-id="${inv.id}">Émettre et envoyer</button>`}<button class="btn btn-secondary" data-href="#/ventes/modifier-${inv.id}">Modifier</button><button class="btn btn-secondary" data-action="invoice-delete" data-id="${inv.id}">Supprimer</button>` : ''}
   ${quote && issued && !invoicedFrom ? html`<button class="btn btn-gold" data-action="quote-convert" data-id="${inv.id}">Transformer en facture</button>` : ''}
@@ -176,7 +178,7 @@ export function viewInvoice(id) {
         : html`<a class="btn btn-gold" href="${mailto}" data-action="reminder-send" data-id="${inv.id}" data-index="${reminderLevel}">Relancer le client</a>`
       : ''
   }
-  ${issued && inv.type !== 'credit' && !commercial ? html`<button class="btn btn-secondary" data-action="credit-note" data-id="${inv.id}">Créer un avoir</button>` : ''}`;
+  ${issued && inv.type !== 'credit' && !commercial && !ws.book.creditBlocker(inv) ? html`<button class="btn btn-secondary" data-action="credit-note" data-id="${inv.id}">Créer un avoir</button>` : ''}`;
   const historyNote = history.length
     ? html`<p class="text-muted no-print" style="margin:-6px 0 14px">
         Relances envoyées : ${history.map((h) => `${REMINDER_STEPS[h.level - 1]?.label.toLowerCase() || 'relance'} le ${frDate(h.date)}`).join(', ')}.

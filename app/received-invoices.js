@@ -3,11 +3,11 @@
  * extrait) ou archive ZIP contenant ces fichiers. pdf-lib n'est chargé que pour un PDF.
  */
 
-import { purchaseLinesFrom, readIncomingInvoice } from '../core/einvoice-in.js?v=e5d40c4';
-import { MAX_AMOUNT_CENTS, TOO_HIGH } from '../core/money.js?v=e5d40c4';
-import { findDuplicates } from '../core/purchases.js?v=e5d40c4';
-import { extractFacturXml } from '../core/facturx.js?v=e5d40c4';
-import { readZip } from '../core/zip.js?v=e5d40c4';
+import { purchaseLinesFrom, readIncomingInvoice } from '../core/einvoice-in.js?v=ec7637b';
+import { MAX_AMOUNT_CENTS, TOO_HIGH } from '../core/money.js?v=ec7637b';
+import { findDuplicates } from '../core/purchases.js?v=ec7637b';
+import { extractFacturXml } from '../core/facturx.js?v=ec7637b';
+import { readZip } from '../core/zip.js?v=ec7637b';
 
 /** Décompression « deflate » native du navigateur. */
 async function inflateRaw(bytes) {
@@ -22,7 +22,7 @@ async function xmlOf(name, bytes) {
   // Erreurs internes de la lecture du PDF (« Cannot read properties of undefined… ») : message clair.
   let xml;
   try {
-    xml = await extractFacturXml(bytes, await import('./vendor/pdf-lib.js?v=e5d40c4'));
+    xml = await extractFacturXml(bytes, await import('./vendor/pdf-lib.js?v=ec7637b'));
   } catch (err) {
     // PDF valide sans facture jointe : le message de core/facturx.js est déjà clair.
     throw new Error(/^Ce PDF ne contient/.test(err?.message || '') ? err.message : UNREADABLE_PDF, { cause: err });

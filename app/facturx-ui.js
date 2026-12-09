@@ -3,10 +3,10 @@
  * app/vendor/, 1,4 Mo) chargés seulement à la première facture téléchargée ou envoyée.
  */
 
-import { buildFacturXPdf } from '../core/facturx.js?v=e5d40c4';
-import { buildCii } from '../core/einvoice.js?v=e5d40c4';
-import { invoicePaymentQr } from '../core/epc.js?v=e5d40c4';
-import { isCommercial } from '../core/invoices.js?v=e5d40c4';
+import { buildFacturXPdf } from '../core/facturx.js?v=ec7637b';
+import { buildCii } from '../core/einvoice.js?v=ec7637b';
+import { invoicePaymentQr } from '../core/epc.js?v=ec7637b';
+import { isCommercial } from '../core/invoices.js?v=ec7637b';
 
 let assets = null;
 const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
@@ -14,7 +14,7 @@ const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer
 async function loadAssets() {
   if (!assets) {
     const [lib, regular, bold, icc] = await Promise.all([
-      import('./vendor/pdf-lib.js?v=e5d40c4'),
+      import('./vendor/pdf-lib.js?v=ec7637b'),
       bytes('vendor/fonts/manrope-400.ttf'),
       bytes('vendor/fonts/manrope-700.ttf'),
       bytes('vendor/srgb.icc'),
@@ -36,7 +36,7 @@ export const pdfFileName = (inv) => `${FILE_PREFIX[inv.type] || 'facture'}-${inv
 /** PDF/A-3 Factur-X de la facture émise, avec le logo actuel de l'entreprise et le QR code de virement. */
 export async function invoicePdf(inv, company, { outstanding, attachments = [] } = {}) {
   const payload = invoicePaymentQr(inv, inv.issuer || company, outstanding);
-  const paymentQr = payload ? (await import('./vendor/qrcode.js?v=e5d40c4')).qrMatrix(payload) : null;
+  const paymentQr = payload ? (await import('./vendor/qrcode.js?v=ec7637b')).qrMatrix(payload) : null;
   // Devis, bon de commande ou de livraison : PDF simple, sans facture électronique jointe (pas de Factur-X).
   return buildFacturXPdf({
     ...(await loadAssets()),

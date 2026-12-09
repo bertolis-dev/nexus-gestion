@@ -11,9 +11,9 @@
  * été trouvé. Les montants sont en centimes, les taux en points de base (2000 = 20 %).
  */
 
-import { isValidSiren } from './invoices.js?v=e5d40c4';
-import { divRound } from './money.js?v=e5d40c4';
-import { merchantKey, suggestCategory } from './categorization.js?v=e5d40c4';
+import { isValidSiren } from './invoices.js?v=ec7637b';
+import { divRound } from './money.js?v=ec7637b';
+import { merchantKey, suggestCategory } from './categorization.js?v=ec7637b';
 
 /** Taux de TVA français reconnus. */
 export const OCR_VAT_RATES = [2000, 1000, 550, 210];

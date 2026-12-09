@@ -2,9 +2,9 @@
  * Préférences, thème, enregistrement (démonstration ou base), notifications, erreurs inattendues.
  */
 
-import { Workspace } from '../core/workspace.js?v=e5d40c4';
-import { getDemo, setDemo } from './demo-store.js?v=e5d40c4';
-import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=e5d40c4';
+import { Workspace } from '../core/workspace.js?v=ec7637b';
+import { getDemo, setDemo } from './demo-store.js?v=ec7637b';
+import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=ec7637b';
 
 // ------------------------------------------------------------------ préférences, thème, stockage
 
@@ -62,6 +62,8 @@ export function save() {
     setDemo(ws.toJSON()).catch(() => toast('Enregistrement local impossible (stockage plein ou bloqué).', true));
     return;
   }
+  // Sans file d'envoi (aucune entreprise ouverte) : rien à envoyer.
+  if (!cloudState.outbox) return;
   if (cloudState.outbox.hasNewer()) {
     toast('Une version plus récente de Nexus Gestion est ouverte dans un autre onglet : rechargez cette page avant de continuer.', true);
   }

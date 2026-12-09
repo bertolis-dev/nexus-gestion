@@ -4,10 +4,10 @@
  * validées (il ne peut contenir que des écritures définitives) ; sinon la check-list le signale.
  */
 
-import { closingChecklist, fiscalYearLabel } from './closing.js?v=e5d40c4';
-import { generalLedgerCsv, trialBalanceCsv } from './exports.js?v=e5d40c4';
-import { encodeLatin9, exportFEC } from './reports.js?v=e5d40c4';
-import { createZip } from './zip.js?v=e5d40c4';
+import { closingChecklist, fiscalYearLabel } from './closing.js?v=ec7637b';
+import { generalLedgerCsv, trialBalanceCsv } from './exports.js?v=ec7637b';
+import { encodeLatin9, exportFEC } from './reports.js?v=ec7637b';
+import { createZip } from './zip.js?v=ec7637b';
 
 const utf8 = (s) => new TextEncoder().encode(s);
 const frDate = (iso) => iso.split('-').reverse().join('/');

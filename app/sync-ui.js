@@ -2,23 +2,23 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=e5d40c4';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=e5d40c4';
-import { Workspace } from '../core/workspace.js?v=e5d40c4';
-import * as cloud from './cloud.js?v=e5d40c4';
-import { html } from './html.js?v=e5d40c4';
-import { render } from './render.js?v=e5d40c4';
-import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=e5d40c4';
-import { save, toast } from './store.js?v=e5d40c4';
-import { loadPos, refundStart } from './caisse-cloud.js?v=e5d40c4';
-import { posState } from './caisse-state.js?v=e5d40c4';
-import { resumeCardAttempt } from './actions/caisse.js?v=e5d40c4';
-import { loadVentesCapabilities } from './ventes-server.js?v=e5d40c4';
-import { loadCapabilities } from './capabilities.js?v=e5d40c4';
-import { refreshPending } from './caisse-offline.js?v=e5d40c4';
-import { keepSnapshot } from './caisse-snapshot.js?v=e5d40c4';
-import { refreshAlertDeadlines } from './actions/alerts.js?v=e5d40c4';
-import { startTour } from './ui/tour.js?v=e5d40c4';
+import { pickStructure } from '../core/company.js?v=ec7637b';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=ec7637b';
+import { Workspace } from '../core/workspace.js?v=ec7637b';
+import * as cloud from './cloud.js?v=ec7637b';
+import { html } from './html.js?v=ec7637b';
+import { render } from './render.js?v=ec7637b';
+import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=ec7637b';
+import { save, toast } from './store.js?v=ec7637b';
+import { loadPos, refundStart } from './caisse-cloud.js?v=ec7637b';
+import { posState } from './caisse-state.js?v=ec7637b';
+import { resumeCardAttempt } from './actions/caisse.js?v=ec7637b';
+import { loadVentesCapabilities } from './ventes-server.js?v=ec7637b';
+import { loadCapabilities } from './capabilities.js?v=ec7637b';
+import { refreshPending } from './caisse-offline.js?v=ec7637b';
+import { keepSnapshot } from './caisse-snapshot.js?v=ec7637b';
+import { refreshAlertDeadlines } from './actions/alerts.js?v=ec7637b';
+import { startTour } from './ui/tour.js?v=ec7637b';
 
 // ------------------------------------------------------------------ synchronisation
 
@@ -95,7 +95,7 @@ export async function openStructure(structureId) {
   await loadVentesCapabilities();
   // Caisse sans internet et alertes par e-mail : seulement si la base a la migration 0040.
   await loadCapabilities(structureId);
-  cloudState.outbox = new cloud.Outbox({ key: `${cloud.OUTBOX_PREFIX}${structureId}`, onStatus: onSyncStatus, onResult: onSyncResult });
+  cloudState.outbox = ownOutbox(structureId);
   setWs(new Workspace({ company: state.company, state, newId }));
   ws.archives = await lastClosedYear(structureId, state.company);
   cloudState.synced = JSON.parse(JSON.stringify(ws));
@@ -105,6 +105,41 @@ export async function openStructure(structureId) {
   }
   await openPos(structureId);
   refreshAlertDeadlines();
+}
+
+/**
+ * File d'envoi de l'entreprise, rangée dans le navigateur avec le compte qui l'a remplie : des modifications
+ * restées d'un autre compte (session expirée puis autre connexion sur cet appareil, ordinateur partagé) ne
+ * sont jamais envoyées au nom de celui qui se connecte ; elles sont écartées et l'utilisateur est prévenu.
+ */
+function ownOutbox(structureId) {
+  const key = `${cloud.OUTBOX_PREFIX}${structureId}`;
+  const ownerKey = `nexus-file-envoi-compte-${structureId}`;
+  const me = cloudState.session?.user?.id || '';
+  const open = () => new cloud.Outbox({ key, onStatus: onSyncStatus, onResult: onSyncResult });
+  const owner = (() => {
+    try {
+      return localStorage.getItem(ownerKey);
+    } catch {
+      return null;
+    }
+  })();
+  let box = open();
+  if (box.queue.length && owner && me && owner !== me) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Stockage inaccessible : la file restera en mémoire seulement.
+    }
+    box = open();
+    setTimeout(() => toast('Des modifications non envoyées d’un autre compte ont été écartées sur cet appareil.', true), 0);
+  }
+  try {
+    if (me) localStorage.setItem(ownerKey, me);
+  } catch {
+    // Stockage inaccessible : sans marque de compte, la file reste celle de cet onglet.
+  }
+  return box;
 }
 
 /** Caisse : ventes, retours, sessions et terminaux lus en base ; écritures manquantes repassées. */
@@ -252,9 +287,11 @@ export function handleAuthEvent(event, session) {
   }
   if (event !== 'SIGNED_OUT' || !previous || ui.signingOut || ui.demo) return;
   ui.sessionExpired = { userId: previous.user?.id || null };
-  // L'envoi s'arrête (il serait refusé sans session) ; la file, elle, reste dans le stockage du navigateur.
-  cloudState.outbox = null;
+  // La file d'envoi est gardée (une action déjà lancée peut encore y ajouter une modification) : ses envois
+  // échouent sans session et elle repart, rangée dans le navigateur, après reconnexion du même compte.
+  // Rien en attente (déconnexion demandée dans un autre onglet, qui a vidé la file) : message adapté.
+  const info = cloud.pendingEverywhere() > 0 ? SESSION_EXPIRED_MESSAGE : 'Vous avez été déconnecté. Reconnectez-vous pour continuer.';
   Object.assign(ui, { mfa: null, picking: false, sessionError: null, booting: false, screen: 'login' });
-  ui.auth = { view: 'login', error: '', info: SESSION_EXPIRED_MESSAGE, busy: false, email: previous.user?.email || ui.auth.email };
+  ui.auth = { view: 'login', error: '', info, busy: false, email: previous.user?.email || ui.auth.email };
   render();
 }
