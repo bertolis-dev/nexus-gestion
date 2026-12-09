@@ -73,8 +73,11 @@ export function entryPayload(e, meta) {
   };
 }
 
-/** Champs des brouillons de vente ajoutés par la langue du document et les bons (gardés dans `extra`). */
-export const DRAFT_SALES_KEYS = ['lang', 'orderRef', 'deliveryRefs', 'clientRef', 'orderDirection'];
+/**
+ * Champs des brouillons de vente ajoutés par la langue du document, les bons et le devis complet
+ * (description de la prestation, délai d'exécution, vente hors établissement) : gardés dans `extra`.
+ */
+export const DRAFT_SALES_KEYS = ['lang', 'orderRef', 'deliveryRefs', 'clientRef', 'orderDirection', 'description', 'executionDelay', 'offPremises'];
 
 export function invoiceDraftRow(inv, meta) {
   return {
@@ -101,6 +104,8 @@ export function invoiceDraftRow(inv, meta) {
           .filter((k) => inv[k])
           .map((k) => [k, inv[k]]),
       ),
+      // CGV jointes ou non : choix fait sur la pièce (false compris), sinon réglage de l'entreprise.
+      ...(typeof inv.attachTerms === 'boolean' ? { attachTerms: inv.attachTerms } : {}),
     },
   };
 }
@@ -352,7 +357,7 @@ export function planSync(before, after, meta) {
   return ops;
 }
 
-export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=ec7637b';
+export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=1dc2b5f';
 
 export function applySyncResult(ws, op, result) {
   if (op.kind !== 'rpc' || op.fn !== 'save_draft_entry' || !result || typeof result !== 'object' || result.seq == null) return false;

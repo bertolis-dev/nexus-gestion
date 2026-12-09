@@ -12,9 +12,9 @@
  * le validateur de la PA retenue.
  */
 
-import { tradeZone } from './countries.js?v=ec7637b';
-import { isCommercial, lineHt, issuerName } from './invoices.js?v=ec7637b';
-import { sum, vatFromHt } from './money.js?v=ec7637b';
+import { tradeZone } from './countries.js?v=1dc2b5f';
+import { isCommercial, lineHt, issuerName } from './invoices.js?v=1dc2b5f';
+import { sum, vatFromHt } from './money.js?v=1dc2b5f';
 
 const NS = {
   rsm: 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
@@ -146,7 +146,7 @@ export function buildCii(inv) {
     return `
     <ram:IncludedSupplyChainTradeLineItem>
       <ram:AssociatedDocumentLineDocument><ram:LineID>${i + 1}</ram:LineID></ram:AssociatedDocumentLineDocument>
-      <ram:SpecifiedTradeProduct><ram:Name>${xmlEscape(l.label)}</ram:Name></ram:SpecifiedTradeProduct>
+      <ram:SpecifiedTradeProduct><ram:Name>${xmlEscape(l.label)}</ram:Name>${String(l.description || '').trim() ? `<ram:Description>${xmlEscape(l.description.trim().slice(0, 1000))}</ram:Description>` : ''}</ram:SpecifiedTradeProduct>
       <ram:SpecifiedLineTradeAgreement>
         <ram:NetPriceProductTradePrice><ram:ChargeAmount>${amount(l.unitPrice)}</ram:ChargeAmount></ram:NetPriceProductTradePrice>
       </ram:SpecifiedLineTradeAgreement>

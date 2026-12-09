@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=ec7637b';
+import { capture, etapes, p } from './screens.js?v=1dc2b5f';
 
 export const THEMES = [
   {
@@ -67,6 +67,24 @@ export const THEMES = [
           capture('devis-detail', 'Fiche d’un devis avec le bouton Transformer en facture') +
           p(
             'Créez un devis avec le bouton <strong>Créer un devis</strong> de l’écran Factures. Quand le client l’accepte, ouvrez-le et cliquez sur <strong>Transformer en facture</strong> : un brouillon de facture reprend les mêmes lignes.',
+          ),
+      },
+      {
+        id: 'f-devis-mentions',
+        q: 'Quelles mentions mettre sur un devis ?',
+        vue: 'ventes',
+        mots: 'mentions obligatoires devis legal validite paiement assurance retractation gratuit ei rcs rm siren',
+        r:
+          p(
+            'Nexus imprime automatiquement votre identité (nom, « EI » accolé au nom d’un entrepreneur individuel, adresse, SIREN et immatriculation RCS ou RM / RNE), le client, la date, la durée de validité, le détail chiffré (quantités, prix unitaires, total HT, TVA ou mention de franchise, TTC) et la zone « Bon pour accord ».',
+          ) +
+          etapes(
+            'Paramètres › Mon entreprise : adresse en trois champs (rue, code postal, ville) et immatriculation.',
+            'Paramètres › Conditions de vente : conditions de paiement, acompte, devis gratuit ou payant, frais de déplacement, assurance professionnelle si vous êtes artisan du bâtiment, CGV.',
+            'Sur le devis : date de début ou délai d’exécution ; pour un particulier démarché chez lui, « Vente hors établissement » ajoute l’information sur le droit de rétractation de 14 jours et le formulaire.',
+          ) +
+          p(
+            'Avant l’émission, un encadré signale ce qui manque pour votre profil, sans bloquer. Ces repères ne prétendent pas à l’exhaustivité : faites relire vos documents par un professionnel en cas de doute.',
           ),
       },
       {
@@ -191,7 +209,7 @@ export const THEMES = [
         mots: 'espace client devis accepter en ligne signature bon pour accord portail',
         r:
           etapes(
-            'Émettez le devis (Factures → Devis), ouvrez-le et cliquez sur <strong>Envoyer pour signature</strong> : copiez le lien ou préparez l’e-mail (le lien ne montre que ce devis).',
+            'Émettez le devis (Factures → Devis), ouvrez-le et cliquez sur <strong>Envoyer au client</strong> (e-mail avec le PDF et le lien) ou <strong>Envoyer pour signature</strong> : copiez le lien ou préparez l’e-mail (le lien ne montre que ce devis).',
             'Le client ouvre le lien, lit le devis, tape son nom et clique sur <strong>Bon pour accord</strong> : son nom, la date, l’heure et l’empreinte du devis accepté sont enregistrés.',
             'Autre possibilité : sur la fiche du client, carte <strong>Espace client</strong>, un lien vers tous ses documents, où il accepte aussi ses devis.',
           ) +

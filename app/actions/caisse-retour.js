@@ -5,11 +5,11 @@
  * identifiant : la base, pos_record_return, et l'application rendent alors le même retour, jamais deux).
  */
 
-import * as caisse from '../caisse-cloud.js?v=ec7637b';
-import { isPosManager, newSaleRef } from '../caisse-state.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { cloudState, ui, ws } from '../state.js?v=ec7637b';
-import { save, toast } from '../store.js?v=ec7637b';
+import * as caisse from '../caisse-cloud.js?v=1dc2b5f';
+import { isPosManager, newSaleRef } from '../caisse-state.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { cloudState, ui, ws } from '../state.js?v=1dc2b5f';
+import { save, toast } from '../store.js?v=1dc2b5f';
 
 const nowIso = () => new Date().toISOString();
 const user = () => cloudState.session?.user?.id || 'demo';

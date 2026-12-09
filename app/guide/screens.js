@@ -76,6 +76,27 @@ export const ECRANS = {
         mots: 'devis accepte signe bon pour accord en ligne signature',
       },
       {
+        q: 'Comment marquer un devis accepté ou refusé, et l’envoyer au client ?',
+        r: p(
+          'Sur la fiche d’un devis émis : <strong>Envoyer au client</strong> part par e-mail avec le PDF (conditions générales comprises) et le lien pour l’accepter en ligne ; sans envoi par Nexus, votre messagerie s’ouvre, PDF à joindre. Le client a répondu par téléphone ou sur papier ? <strong>Marquer comme accepté</strong> ou <strong>Marquer comme refusé</strong>, avec la date et un motif facultatif ; <strong>Annuler le marquage</strong> le remet en attente. La liste des devis affiche le statut (en attente, accepté, refusé, expiré, facturé) et se filtre par statut ; l’historique des envois et marquages reste sur le devis.',
+        ),
+        mots: 'devis accepte refuse marquer statut envoyer email client expire facture filtre historique',
+      },
+      {
+        q: 'Comment décrire la prestation sur un devis ou une facture ?',
+        r: p(
+          'Dans le formulaire, rubrique Document : <strong>Description de la prestation / objet du devis</strong>, sur plusieurs lignes. Sous chaque désignation, une <strong>description détaillée</strong> facultative. Elles s’impriment sur l’aperçu et le PDF (sur plusieurs pages si besoin), sur la page de signature en ligne, et sont reprises quand le devis devient une facture.',
+        ),
+        mots: 'description detail prestation objet ligne texte devis facture',
+      },
+      {
+        q: 'Comment joindre mes conditions générales de vente ?',
+        r: p(
+          'Paramètres › <strong>Conditions de vente</strong> : rédigez vos CGV (ou partez du modèle, à adapter et à faire relire), puis cochez « Les joindre à mes devis » et, si vous le souhaitez, « à mes factures ». Elles s’impriment sur une page à part à la fin du PDF, avec la mention « Conditions générales de vente jointes » en page 1 ; en ligne, le client les accepte avec le devis. Au même endroit : conditions de paiement, acompte, devis gratuit ou payant, frais de déplacement et assurance des artisans du bâtiment.',
+        ),
+        mots: 'cgv conditions generales vente joindre devis facture acompte assurance decennale deplacement gratuit',
+      },
+      {
         q: 'Comment faire une facture ou un devis en anglais ?',
         r: p(
           'Sur la fiche du client, choisissez <strong>Langue des factures et devis : Anglais</strong> ; chaque pièce peut aussi changer de langue dans le formulaire (rubrique Document). Libellés, montants et mentions légales sont traduits (autoliquidation, franchise de TVA, pénalités de retard). La pièce reste une facture française : les mentions en français sont conservées dans la facture électronique.',

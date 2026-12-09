@@ -4,18 +4,19 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=ec7637b';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=ec7637b';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=ec7637b';
-import { tradeZone } from './countries.js?v=ec7637b';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=ec7637b';
-import { addDays } from './dates.js?v=ec7637b';
-import { legalMentions } from './mentions.js?v=ec7637b';
-import { vatSplit } from './invoice-vat.js?v=ec7637b';
-import { docLang } from './doc-i18n.js?v=ec7637b';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=1dc2b5f';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=1dc2b5f';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=1dc2b5f';
+import { tradeZone } from './countries.js?v=1dc2b5f';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=1dc2b5f';
+import { addDays } from './dates.js?v=1dc2b5f';
+import { legalMentions } from './mentions.js?v=1dc2b5f';
+import { salesTerms, termsAttached } from './quote-terms.js?v=1dc2b5f';
+import { vatSplit } from './invoice-vat.js?v=1dc2b5f';
+import { docLang } from './doc-i18n.js?v=1dc2b5f';
 
-export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=ec7637b';
-export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=ec7637b';
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=1dc2b5f';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=1dc2b5f';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 
@@ -310,12 +311,16 @@ export class InvoiceBook {
         catalog: undefined,
         autoReminders: undefined,
         ...{ timeEntries: undefined, stockMoves: undefined, budget: undefined, vatReturns: undefined, urssafDeclarations: undefined, toRebill: undefined },
+        salesTerms: undefined,
       }),
       operationNature: operationNature(draft.lines),
       mentions: legalMentions(draft, this.company),
       // Document en anglais : mentions traduites figées avec la pièce (le texte français reste la référence).
       ...(docLang(draft) === 'en' ? { mentionsEn: legalMentions(draft, this.company, { lang: 'en' }) } : {}),
       totals,
+      // Conditions générales de vente jointes : texte figé avec la pièce (imprimé en fin de PDF, couvert
+      // par l'empreinte du devis signé en ligne).
+      ...(termsAttached(draft, this.company) ? { terms: salesTerms(this.company).cgv } : {}),
     };
     if (issued.deposits?.length) this.#checkDeposits(issued);
     if (ledger && !isCommercial(issued) && !issued.saleId) {
@@ -378,6 +383,8 @@ export class InvoiceBook {
       dueDate,
       quoteRef: q.number,
       ...(q.lang ? { lang: q.lang } : {}),
+      // Description de la prestation reprise ; les descriptions détaillées suivent les lignes.
+      ...(q.description ? { description: q.description } : {}),
     });
   }
 

@@ -4,12 +4,12 @@
  * Actions et formulaire dans le même fichier.
  */
 
-import { field, html, opt, raw } from '../html.js?v=ec7637b';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=ec7637b';
-import { badge } from '../ui/common.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { save, toast } from '../store.js?v=ec7637b';
-import { parseEuros, sum } from '../../core/money.js?v=ec7637b';
+import { field, html, opt, raw } from '../html.js?v=1dc2b5f';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=1dc2b5f';
+import { badge } from '../ui/common.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { save, toast } from '../store.js?v=1dc2b5f';
+import { parseEuros, sum } from '../../core/money.js?v=1dc2b5f';
 
 /** Pièce justificative enregistrée pour la dépense (ou pour son paiement en banque). */
 export function hasReceipt(p) {

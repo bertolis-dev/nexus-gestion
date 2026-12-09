@@ -7,8 +7,10 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=ec7637b';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from './doc-i18n.js?v=ec7637b';
+import { issuerName } from './invoices.js?v=1dc2b5f';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from './doc-i18n.js?v=1dc2b5f';
+import { identificationLine, issuerNameParts } from './company-identity.js?v=1dc2b5f';
+import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=1dc2b5f';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -106,11 +108,23 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
       .map((ch) => (ch === '\n' || font.embedder?.font?.hasGlyphForCodePoint?.(ch.codePointAt(0)) !== false ? ch : '?'))
       .join('');
   const width = (text, size, font = regular) => font.widthOfTextAtSize(clean(font, text), size);
+  // Retour à la ligne dans une largeur donnée ; un mot plus long que la ligne est coupé.
   const wrap = (text, size, max, font = regular) => {
     const out = [];
+    const split = (word) => {
+      const parts = [];
+      let cur = '';
+      for (const ch of word) {
+        if (cur && font.widthOfTextAtSize(cur + ch, size) > max) {
+          parts.push(cur);
+          cur = ch;
+        } else cur += ch;
+      }
+      return [...parts, cur];
+    };
     for (const para of clean(font, text).split('\n')) {
       let line = '';
-      for (const word of para.split(/\s+/)) {
+      for (const word of para.split(/\s+/).flatMap((w) => (font.widthOfTextAtSize(w, size) > max ? split(w) : [w]))) {
         const next = line ? `${line} ${word}` : word;
         if (line && font.widthOfTextAtSize(next, size) > max) {
           out.push(line);
@@ -124,6 +138,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
 
   let page;
   let y;
+  let inTable = false; // en-tête du tableau des lignes répété sur chaque nouvelle page du tableau
   const pages = [];
   const newPage = () => {
     page = doc.addPage(A4);
@@ -139,7 +154,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const ensure = (h) => {
     if (y - h < M + 40) {
       newPage();
-      tableHeader();
+      if (inTable) tableHeader();
     }
   };
 
@@ -152,16 +167,24 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     page.drawImage(logoImg, { x: M, y: y - logoImg.height * scale + 4, width: logoImg.width * scale, height: logoImg.height * scale });
     x0 = M + logoImg.width * scale + 12;
   }
-  text(issuerName(issuer), x0, y - 14, { size: 14, font: bold, c: NAVY });
-  // Forme juridique et capital (« EURL au capital de 1 000 € », C. com. art. R123-238), puis RCS.
-  const issuerLines = [
-    issuer.address,
-    issuer.siren ? `SIREN ${issuer.siren}` : '',
-    issuer.vatNumber ? `${L.vatNo} ${issuer.vatNumber}` : '',
-    [legalFormLine(issuer, lang), issuer.registration].filter(Boolean).join(' · '),
-  ].filter(Boolean);
-  issuerLines.forEach((l, i) => text(l, x0, y - 30 - i * 12, { size: 9, c: MUTED }));
   const right = A4[0] - M;
+  // Nom (retour à la ligne avant le titre du document) ; entrepreneur individuel : « EI » accolé au
+  // nom, plus petit et gris (C. com. art. L526-22), jamais sur une ligne seule.
+  const parts = issuerNameParts(issuer);
+  const nameMax = Math.max(right - x0 - width(L.titles[type], 22, bold) - 16, 120);
+  const nameLines = wrap(parts.name, 14, nameMax, bold);
+  nameLines.forEach((l, i) => text(l, x0, y - 14 - i * 16, { size: 14, font: bold, c: NAVY }));
+  if (parts.suffix) text(parts.suffix, x0 + width(nameLines.at(-1), 14, bold) + 4, y - 14 - (nameLines.length - 1) * 16, { size: 9, c: MUTED });
+  const nameShift = (nameLines.length - 1) * 16;
+  // Adresse, SIREN et immatriculation (« RCS Lyon 732 829 320 », « SIREN … · RM 77 », C. com. art.
+  // R123-237), TVA, puis forme juridique et capital (« EURL au capital de 1 000 € », art. R123-238).
+  const issuerLines = [
+    ...(issuer.address ? wrap(issuer.address, 9, Math.max(nameMax, 200)) : []),
+    identificationLine(issuer, lang),
+    issuer.vatNumber ? `${L.vatNo} ${issuer.vatNumber}` : '',
+    legalFormLine(issuer, lang),
+  ].filter(Boolean);
+  issuerLines.forEach((l, i) => text(l, x0, y - 30 - nameShift - i * 12, { size: 9, c: MUTED }));
   text(L.titles[type], right, y - 18, { size: 22, font: bold, c: NAVY, align: 'right' });
   text(`${L.number} ${invoice.number}`, right, y - 36, { size: 11, font: bold, align: 'right' });
   text(`${L.date}${colon} ${frDate(invoice.issueDate)}`, right, y - 50, { size: 9.5, c: MUTED, align: 'right' });
@@ -175,28 +198,50 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     noPrices || ['quote', 'order'].includes(invoice.type) ? '' : natureLine(invoice.operationNature, lang),
   ].filter(Boolean);
   headLines.forEach((l, i) => text(l, right, y - 63 - i * 13, { size: 9.5, c: MUTED, align: 'right' }));
-  y -= Math.max(40 + issuerLines.length * 12, 73 + headLines.length * 13, 86);
+  y -= Math.max(40 + nameShift + issuerLines.length * 12, 73 + headLines.length * 13, 86);
   page.drawRectangle({ x: M, y, width: 64, height: 3, color: color(GOLD) });
   y -= 22;
 
   // ---- client et livraison
   const partyLabel = { delivery: L.recipient, order: L.client, quote: L.client }[invoice.type] || L.billedTo;
   text(partyLabel, M, y, { size: 9, font: bold, c: MUTED });
-  const clientLines = [
+  // Deux colonnes de largeur bornée : un nom ou une adresse longs passent à la ligne dans la colonne
+  // du client, sans jamais chevaucher le bloc « Livraison ».
+  const hasDelivery = Boolean(invoice.deliveryDate || invoice.deliveryAddress);
+  const half = A4[0] / 2;
+  const clientMax = hasDelivery ? half - M - 16 : right - M;
+  const clientRows = [
     client.name,
     client.address,
     client.country && client.country !== 'FR' ? client.country : '',
     client.siren ? `SIREN ${client.siren}` : '',
     client.vatNumber ? `${L.vatNo} ${client.vatNumber}` : '',
-  ].filter(Boolean);
-  clientLines.forEach((l, i) => text(l, M, y - 14 - i * 13, { size: 10, font: i === 0 ? bold : regular }));
-  if (invoice.deliveryDate || invoice.deliveryAddress) {
-    text(L.delivery, A4[0] / 2, y, { size: 9, font: bold, c: MUTED });
-    [invoice.deliveryDate ? L.deliveryOn(frDate(invoice.deliveryDate)) : '', invoice.deliveryAddress || '']
+  ]
+    .filter(Boolean)
+    .flatMap((l, i) => wrap(l, 10, clientMax, i === 0 ? bold : regular).map((t) => ({ t, font: i === 0 ? bold : regular })));
+  clientRows.forEach((r, i) => text(r.t, M, y - 14 - i * 13, { size: 10, font: r.font }));
+  let deliveryRows = [];
+  if (hasDelivery) {
+    text(L.delivery, half, y, { size: 9, font: bold, c: MUTED });
+    deliveryRows = [invoice.deliveryDate ? L.deliveryOn(frDate(invoice.deliveryDate)) : '', invoice.deliveryAddress || '']
       .filter(Boolean)
-      .forEach((l, i) => text(l, A4[0] / 2, y - 14 - i * 13, { size: 10 }));
+      .flatMap((l) => wrap(l, 10, right - half));
+    deliveryRows.forEach((l, i) => text(l, half, y - 14 - i * 13, { size: 10 }));
   }
-  y -= 20 + clientLines.length * 13;
+  y -= 20 + Math.max(clientRows.length, deliveryRows.length) * 13;
+
+  // ---- description de la prestation / objet du document (texte libre, plusieurs paragraphes)
+  if (String(invoice.description || '').trim()) {
+    ensure(40);
+    text(L.descriptionTitle, M, y, { size: 9, font: bold, c: MUTED });
+    y -= 14;
+    for (const l of wrap(invoice.description.trim(), 9.5, right - M)) {
+      ensure(12);
+      text(l, M, y, { size: 9.5 });
+      y -= 12;
+    }
+    y -= 10;
+  }
 
   // ---- lignes
   const cols = { label: M + 8, qty: 365, price: 440, vat: 482, total: right - 8 };
@@ -212,13 +257,17 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     if (!noPrices) text(L.totalHt, cols.total, y - 13.5, { ...h, align: 'right' });
     y -= 34;
   }
+  ensure(80);
+  inTable = true;
   tableHeader();
   for (const l of invoice.lines || []) {
     const labelLines = wrap(l.label, 9.5, cols.qty - cols.label - 50);
     // Remise de la ligne : mention obligatoire (C. com. art. L.441-9), sous la désignation.
     if (l.discountBp && !noPrices) labelLines.push(lineDiscount(l, lang));
+    // Description détaillée sous la désignation : toute la largeur du tableau, page suivante si besoin.
+    const descLines = String(l.description || '').trim() ? wrap(l.description.trim(), 8.5, right - 8 - cols.label) : [];
     const h = labelLines.length * 12 + 8;
-    ensure(h);
+    ensure(h + (descLines.length ? 11 : 0));
     labelLines.forEach((t, i) => text(t, cols.label, y - i * 12, { size: 9.5 }));
     const qtyMilli = Math.round(Number(l.qty) * 1000);
     const gross = Math.round((qtyMilli * l.unitPrice) / 1000);
@@ -228,10 +277,20 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     if (!exempt) text(rate(l.vatRateBp), cols.vat, y, { size: 9.5, align: 'right' });
     if (!noPrices) text(money(ht), cols.total, y, { size: 9.5, align: 'right' });
     y -= h;
+    if (descLines.length) {
+      y += 3;
+      for (const d of descLines) {
+        ensure(11);
+        text(d, cols.label, y, { size: 8.5, c: MUTED });
+        y -= 11;
+      }
+      y -= 3;
+    }
     // Filet entre deux lignes : sous les jambages de la ligne écrite, au-dessus de la suivante.
     page.drawLine({ start: { x: M, y: y + 11 }, end: { x: right, y: y + 11 }, thickness: 0.5, color: color([0.84, 0.855, 0.878]) });
   }
 
+  inTable = false;
   // ---- totaux
   const t = invoice.totals || {};
   const rows = [[L.totalHt, money(t.totalHt || 0)]];
@@ -303,6 +362,30 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     text(L.acceptDate, bx + 12, y - 38, { size: 8.5, c: MUTED });
     text(L.acceptSign, bx + 12, y - 56, { size: 8.5, c: MUTED });
     y -= bh + 12;
+  }
+
+  // ---- conditions générales de vente jointes (texte figé à l'émission), sur une page à part
+  const longText = (title, subtitle, body) => {
+    text(title, M, y - 14, { size: 13, font: bold, c: NAVY });
+    if (subtitle) text(subtitle, M, y - 30, { size: 8.5, c: MUTED });
+    y -= subtitle ? 48 : 34;
+    for (const l of wrap(body, 8.5, right - M)) {
+      ensure(11);
+      text(l, M, y, { size: 8.5 });
+      y -= 11;
+    }
+  };
+  if (String(invoice.terms || '').trim() && !noPrices) {
+    newPage();
+    longText(L.termsTitle, L.termsOf(invoice.number), invoice.terms.trim());
+  }
+  // ---- vente hors établissement à un particulier : formulaire type de rétractation (C. consom. R221-1)
+  if (invoice.type === 'quote' && offPremises(invoice)) {
+    const form = (WITHDRAWAL_FORM[lang] || WITHDRAWAL_FORM.fr).replace('{entreprise}', issuerName(issuer)).replace('{adresse}', issuer.address || '');
+    if (pages.length === 1 || y < 300) newPage();
+    else y -= 24;
+    const [formTitle, ...rest] = form.split('\n');
+    longText(formTitle, '', rest.join('\n'));
   }
 
   // ---- pied de page (toutes les pages)

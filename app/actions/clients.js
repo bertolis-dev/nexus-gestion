@@ -2,13 +2,14 @@
  * Actions de l'écran « Clients ».
  */
 
-import { COUNTRY_ERROR, countryCode, importClientsCsv } from '../../core/clients.js?v=ec7637b';
-import { decodeStatement } from '../../core/bank-import.js?v=ec7637b';
-import { isValidSiren } from '../../core/invoices.js?v=ec7637b';
-import { lookupSiren } from '../company-lookup.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { ui, ws } from '../state.js?v=ec7637b';
-import { save, toast } from '../store.js?v=ec7637b';
+import { COUNTRY_ERROR, countryCode, importClientsCsv } from '../../core/clients.js?v=1dc2b5f';
+import { decodeStatement } from '../../core/bank-import.js?v=1dc2b5f';
+import { isValidSiren } from '../../core/invoices.js?v=1dc2b5f';
+import { addressParts, addressProblem, composeAddress } from '../../core/company-identity.js?v=1dc2b5f';
+import { lookupSiren } from '../company-lookup.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { ui, ws } from '../state.js?v=1dc2b5f';
+import { save, toast } from '../store.js?v=1dc2b5f';
 
 /** Enregistrement de la fiche (création ou modification). */
 export function clientSubmit(f) {
@@ -21,12 +22,17 @@ export function clientSubmit(f) {
   if (!country) return toast(COUNTRY_ERROR(f.country), true);
   if (siren && !isValidSiren(siren)) return toast('Ce SIREN ne semble pas valide : vérifiez les 9 chiffres.', true);
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Cette adresse e-mail ne semble pas valide.', true);
+  // Adresse en trois champs : contrôlée dès qu'elle est commencée (code postal à 5 chiffres en France, ville).
+  const parts = { street: (f.street || '').trim(), postalCode: (f.postalCode || '').replace(/\s/g, ''), city: (f.city || '').trim() };
+  const problem = parts.street || parts.postalCode || parts.city ? addressProblem(parts, { country }) : null;
+  if (problem) return toast(problem.message.replace('vos factures et devis', 'les factures et devis de ce client'), true);
   const data = {
     name,
     type: f.type === 'B2C' ? 'B2C' : 'B2B',
     siren,
     email,
-    address: (f.address || '').trim(),
+    ...parts,
+    address: composeAddress(parts),
     country,
     vatNumber: (f.vatNumber || '').replace(/\s/g, '').toUpperCase(),
     // Langue des documents : seulement l'anglais est enregistré (le français est la valeur par défaut).
@@ -89,7 +95,12 @@ export const actionsTable = {
     try {
       const { warning: _warning, ...found } = await lookupSiren(siren);
       if (found.name) form.name.value = found.name;
-      if (found.address) form.address.value = found.address;
+      if (found.address) {
+        const a = addressParts({ address: found.address });
+        form.street.value = a.street;
+        form.postalCode.value = a.postalCode;
+        form.city.value = a.city;
+      }
       form.type.value = 'B2B';
       toast('Nom et adresse repris de l’annuaire des entreprises.');
     } catch (err) {

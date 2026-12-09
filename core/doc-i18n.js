@@ -66,6 +66,9 @@ const LABELS = {
     payHint2: 'bénéficiaire, IBAN, montant et référence sont pré-remplis.',
     discount: (rate) => `Remise ${rate}`,
     page: (i, n) => `page ${i} / ${n}`,
+    descriptionTitle: 'Description de la prestation',
+    termsTitle: 'Conditions générales de vente',
+    termsOf: (n) => `Conditions générales de vente jointes au document ${n}`,
     pdfLang: 'fr-FR',
   },
   en: {
@@ -120,6 +123,9 @@ const LABELS = {
     payHint2: 'payee, IBAN, amount and reference are pre-filled.',
     discount: (rate) => `Discount ${rate}`,
     page: (i, n) => `page ${i} of ${n}`,
+    descriptionTitle: 'Description of services',
+    termsTitle: 'General terms and conditions of sale',
+    termsOf: (n) => `General terms and conditions attached to document ${n}`,
     pdfLang: 'en-GB',
   },
 };
@@ -161,10 +167,12 @@ export const lineDiscount = (line, lang = 'fr') => (line?.discountBp ? docLabels
 
 /**
  * Forme juridique et capital de l'émetteur (« EURL au capital de 1 000 € », C. com. art. R123-238) ;
- * '' si la forme juridique n'est pas renseignée.
+ * '' si la forme juridique n'est pas renseignée. Entrepreneur individuel : '' — la mention « EI » est
+ * imprimée accolée au nom (C. com. art. L526-22 et R526-27, voir issuerNameParts), jamais sur une
+ * ligne seule.
  */
 export function legalFormLine(company, lang = 'fr') {
-  if (!company?.legalForm) return '';
+  if (!company?.legalForm || company.legalForm === 'EI') return '';
   if (!company.capital) return company.legalForm;
   return `${company.legalForm} ${lang === 'en' ? 'with share capital of' : 'au capital de'} ${company.capital}`;
 }

@@ -2,24 +2,26 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=ec7637b';
-import { isMicro } from '../render.js?v=ec7637b';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=ec7637b';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=ec7637b';
-import { catalogCategories } from '../../core/catalog.js?v=ec7637b';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=ec7637b';
-import { ICONS } from '../icons.js?v=ec7637b';
-import { badge, viewHeader } from '../ui/common.js?v=ec7637b';
-import * as cloud from '../cloud.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=ec7637b';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=ec7637b';
-import { normalizeIban } from '../../core/epc.js?v=ec7637b';
-import { stockPanel } from './pilotage.js?v=ec7637b';
-import { caisseSettingsTab } from './caisse-settings.js?v=ec7637b';
-import { alertsSettingsTab } from './alerts-settings.js?v=ec7637b';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=ec7637b';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=ec7637b';
+import { field, html, opt, raw } from '../html.js?v=1dc2b5f';
+import { isMicro } from '../render.js?v=1dc2b5f';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=1dc2b5f';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=1dc2b5f';
+import { catalogCategories } from '../../core/catalog.js?v=1dc2b5f';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=1dc2b5f';
+import { ICONS } from '../icons.js?v=1dc2b5f';
+import { badge, viewHeader } from '../ui/common.js?v=1dc2b5f';
+import * as cloud from '../cloud.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=1dc2b5f';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=1dc2b5f';
+import { normalizeIban } from '../../core/epc.js?v=1dc2b5f';
+import { stockPanel } from './pilotage.js?v=1dc2b5f';
+import { caisseSettingsTab } from './caisse-settings.js?v=1dc2b5f';
+import { alertsSettingsTab } from './alerts-settings.js?v=1dc2b5f';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=1dc2b5f';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=1dc2b5f';
+import { REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=1dc2b5f';
+import { salesTermsTab } from './sales-terms-settings.js?v=1dc2b5f';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -326,6 +328,7 @@ const SETTINGS_TABS = [
   },
   { key: 'alertes', label: 'Alertes par e-mail', group: 'facturation', icon: 'warningTriangle', visible: () => true, render: alertsSettingsTab },
   { key: 'catalogue', label: 'Prestations et articles', group: 'facturation', icon: 'package', visible: () => true, render: catalogTab },
+  { key: 'conditions', label: 'Conditions de vente', group: 'facturation', icon: 'document', visible: () => true, render: salesTermsTab },
   { key: 'caisse', label: 'Caisse', group: 'facturation', icon: 'coin', visible: () => true, render: caisseSettingsTab },
   { key: 'banque', label: 'Catégories bancaires', group: 'facturation', icon: 'card', visible: () => true, render: bankTab },
   { key: 'reprise', label: 'Reprise d’historique', group: 'facturation', icon: 'upload', visible: () => !hasFecImport(), render: openingTab },
@@ -349,6 +352,9 @@ export function settingsTab(arg) {
 
 function companyTab() {
   const c = ws.company;
+  // Adresse enregistrée d'un seul tenant : découpée au mieux (« 5 chiffres + ville » en fin de texte).
+  const addr = addressParts(c);
+  const reg = registrationKindOf(c);
   const locked = ws.identityLocked();
   const lockedHint = 'Figé : des factures ont été émises ou des écritures validées. Pour un changement de situation, contactez le support.';
   return html`${ownerNotice()}
@@ -373,8 +379,19 @@ function companyTab() {
               { hint: locked ? lockedHint : '' },
             )}
             ${field('Capital social', html`<input class="input" name="capital" value="${c.capital || ''}" placeholder="Ex. : 1 000 €" />`, { hint: 'Obligatoire sur les factures d’une société.' })}
-            ${field('Immatriculation', html`<input class="input" name="registration" value="${c.registration || ''}" placeholder="Ex. : RCS Lyon, RM 69" />`, { hint: 'RCS (commerce) ou RM (artisanat) et ville du greffe : obligatoire sur les factures d’une société.' })}
-            ${field('Adresse', html`<input class="input" name="address" value="${c.address}" />`)}
+            ${field(
+              'Immatriculation',
+              html`<select class="input" name="registrationKind">
+                ${opt('', 'À préciser', !reg.kind)}${Object.entries(REGISTRATION_KINDS).map(([k, r]) => opt(k, r.label, reg.kind === k))}
+              </select>`,
+              {
+                hint: 'Imprimée sous votre SIREN : « RCS Lyon 732 829 320 », « RM 77 », « Immatriculé au RNE », ou SIREN seul. Jamais « RCS » sans inscription.',
+              },
+            )}
+            ${field('Ville du greffe (RCS) ou département (RM)', html`<input class="input" name="registrationPlace" value="${reg.place}" placeholder="Ex. : Lyon, ou 77" />`, { hint: 'Seulement pour le RCS ou le répertoire des métiers.' })}
+            ${field('Adresse (numéro et rue)', html`<input class="input" name="street" value="${addr.street}" autocomplete="address-line1" />`)}
+            ${field('Code postal', html`<input class="input" name="postalCode" value="${addr.postalCode}" inputmode="numeric" maxlength="10" autocomplete="postal-code" />`, { hint: '5 chiffres.' })}
+            ${field('Ville', html`<input class="input" name="city" value="${addr.city}" autocomplete="address-level2" />`)}
             ${field('N° de TVA intracommunautaire', html`<input class="input" name="vatNumber" value="${c.vatNumber || ''}" />`)}
             ${field('IBAN (affiché sur les factures)', html`<input class="input" name="iban" value="${c.iban || ''}" />`, {
               hint:

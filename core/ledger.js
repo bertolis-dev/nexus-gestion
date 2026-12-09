@@ -10,8 +10,8 @@
  * antérieures, ce qui garantit que la numérotation reste chronologique.
  */
 
-import { assertCents, sum } from './money.js?v=ec7637b';
-import { isCalendarDate } from './dates.js?v=ec7637b';
+import { assertCents, sum } from './money.js?v=1dc2b5f';
+import { isCalendarDate } from './dates.js?v=1dc2b5f';
 
 export const JOURNALS = {
   VE: 'Ventes',

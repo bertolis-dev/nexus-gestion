@@ -4,14 +4,14 @@
  * dialogue d'association d'un client. Actions dans actions/caisse-plus.js.
  */
 
-import { cartTotals } from '../../core/pos/cart.js?v=ec7637b';
-import { PAY_LABELS, PAY_METHODS, amountDue, paidAmount } from '../../core/pos/payments.js?v=ec7637b';
-import { loyaltyRule, maxRewards } from '../../core/pos/loyalty.js?v=ec7637b';
-import { field, html, raw } from '../html.js?v=ec7637b';
-import { eur, ws } from '../state.js?v=ec7637b';
-import { posRegister, posState } from '../caisse-state.js?v=ec7637b';
-import { grossTotal } from '../actions/caisse-plus.js?v=ec7637b';
-import { isOffline } from '../caisse-offline.js?v=ec7637b';
+import { cartTotals } from '../../core/pos/cart.js?v=1dc2b5f';
+import { PAY_LABELS, PAY_METHODS, amountDue, paidAmount } from '../../core/pos/payments.js?v=1dc2b5f';
+import { loyaltyRule, maxRewards } from '../../core/pos/loyalty.js?v=1dc2b5f';
+import { field, html, raw } from '../html.js?v=1dc2b5f';
+import { eur, ws } from '../state.js?v=1dc2b5f';
+import { posRegister, posState } from '../caisse-state.js?v=1dc2b5f';
+import { grossTotal } from '../actions/caisse-plus.js?v=1dc2b5f';
+import { isOffline } from '../caisse-offline.js?v=1dc2b5f';
 
 const fmtInput = (c) => (c / 100).toFixed(2).replace('.', ',');
 const HINTS = {

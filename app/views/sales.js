@@ -3,19 +3,20 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=ec7637b';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=ec7637b';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=ec7637b';
-import { field, html, opt, raw } from '../html.js?v=ec7637b';
-import { ICONS } from '../icons.js?v=ec7637b';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=ec7637b';
-import { save, toast } from '../store.js?v=ec7637b';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=ec7637b';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=ec7637b';
-import { viewInvoiceForm } from './invoice-form.js?v=ec7637b';
-import { viewInvoice } from './sales-doc.js?v=ec7637b';
-import { depositCard } from './deposit.js?v=ec7637b';
-import { viewTime } from './pilotage.js?v=ec7637b';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=1dc2b5f';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=1dc2b5f';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=1dc2b5f';
+import { field, html, opt, raw } from '../html.js?v=1dc2b5f';
+import { ICONS } from '../icons.js?v=1dc2b5f';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=1dc2b5f';
+import { save, toast } from '../store.js?v=1dc2b5f';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=1dc2b5f';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=1dc2b5f';
+import { viewInvoiceForm } from './invoice-form.js?v=1dc2b5f';
+import { viewInvoice } from './sales-doc.js?v=1dc2b5f';
+import { quoteBadge, quoteStatusOf } from './quote-card.js?v=1dc2b5f';
+import { depositCard } from './deposit.js?v=1dc2b5f';
+import { viewTime } from './pilotage.js?v=1dc2b5f';
 
 export { viewInvoice };
 
@@ -104,14 +105,12 @@ export function viewSales(arg) {
   const rec = new Map(ws.receivables(today()).map((r) => [r.invoice.id, r]));
   const buckets = { 'a-echoir': 0, '0-30': 0, '31-60': 0, '+60': 0 };
   for (const r of rec.values()) if (r.outstanding > 0) buckets[r.bucket] += r.outstanding;
-  const docs = [...ws.book.invoices].reverse().filter((i) => tabOf(i) === tab);
-  // Devis facturé : une facture (pas un acompte) le reprend.
-  const invoiced = new Set(
-    ws.book.invoices
-      .filter((i) => i.type === 'invoice')
-      .map((i) => i.quoteRef)
-      .filter(Boolean),
-  );
+  // Devis : filtre par statut (en attente, accepté, refusé, expiré, facturé, brouillons).
+  const quoteFilter = quotesTab ? ui.quoteFilter || '' : '';
+  const docs = [...ws.book.invoices]
+    .reverse()
+    .filter((i) => tabOf(i) === tab)
+    .filter((i) => !quoteFilter || (quoteFilter === 'draft' ? i.status === 'draft' : i.status === 'issued' && quoteStatusOf(i).key === quoteFilter));
   const ordersOk = serverReady('orders');
   // Bouton principal selon l'onglet : sur « Devis », créer un devis passe en premier.
   const actions = html`${
@@ -125,14 +124,7 @@ export function viewSales(arg) {
     >${ws.book.invoices.some((i) => i.status === 'issued') ? html`<button class="btn btn-secondary" data-action="export-invoices-csv">Exporter (Excel)</button>` : ''}`;
   const statusOf = (i) => {
     if (i.status === 'draft') return badge('Brouillon');
-    if (i.type === 'quote')
-      return invoiced.has(i.number)
-        ? badge('Facturé', 'success')
-        : ui.quoteAcceptances?.[i.id]
-          ? badge(`Accepté en ligne le ${frDate(ui.quoteAcceptances[i.id].at.slice(0, 10))}`, 'success')
-          : i.dueDate < today()
-            ? badge('Expiré', 'muted')
-            : badge('Envoyé', 'info');
+    if (i.type === 'quote') return quoteBadge(i);
     if (i.type === 'order' || i.type === 'delivery') {
       const delivery = i.type === 'order' ? DELIVERY_STATUS[deliveryStatus(ws.book, i)] : { label: 'Livré', tone: 'success' };
       return html`<div class="badge-row">${badge(delivery.label, delivery.tone)}${invoiceOf(ws.book, i) ? badge('Facturé', 'primary') : ''}</div>`;
@@ -166,6 +158,24 @@ export function viewSales(arg) {
       )}
     </div>
     ${salesTabs(tab)} ${tab === 'factures' ? depositCard() : ''} ${ordersTab ? ordersIntro(ordersOk) : ''}
+    ${
+      quotesTab
+        ? html`<div class="quote-filter" style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+            <label for="quote-filter">Statut</label>
+            <select class="input" id="quote-filter" data-quote-filter style="max-width:220px">
+              ${[
+                ['', 'Tous les devis'],
+                ['pending', 'En attente'],
+                ['accepted', 'Acceptés'],
+                ['refused', 'Refusés'],
+                ['expired', 'Expirés'],
+                ['invoiced', 'Facturés'],
+                ['draft', 'Brouillons'],
+              ].map(([k, l]) => opt(k, l, quoteFilter === k))}
+            </select>
+          </div>`
+        : ''
+    }
     <div class="card table-card">
       ${
         docs.length
@@ -203,9 +213,9 @@ export function viewSales(arg) {
             </div>`
           : html`<div class="empty-state">
               <div class="empty-icon">${raw(ICONS.receipt)}</div>
-              <h3>${empty[0]}</h3>
-              <p class="text-muted">${empty[1]}</p>
-              ${ordersTab && !ordersOk ? '' : html`<a class="btn btn-primary" href="#/ventes/${empty[2]}">${empty[3]}</a>`}
+              <h3>${quoteFilter ? 'Aucun devis avec ce statut' : empty[0]}</h3>
+              <p class="text-muted">${quoteFilter ? 'Choisissez un autre statut, ou « Tous les devis ».' : empty[1]}</p>
+              ${(ordersTab && !ordersOk) || quoteFilter ? '' : html`<a class="btn btn-primary" href="#/ventes/${empty[2]}">${empty[3]}</a>`}
             </div>`
       }
     </div>`;

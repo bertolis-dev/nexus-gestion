@@ -35,8 +35,8 @@
  * conservation des tickets provisoires imprimés sont à encadrer par une procédure écrite.
  */
 
-import { buildSale, parisDate } from './sale.js?v=ec7637b';
-import { lineTtc } from './cart.js?v=ec7637b';
+import { buildSale, parisDate } from './sale.js?v=1dc2b5f';
+import { lineTtc } from './cart.js?v=1dc2b5f';
 
 export class OfflineError extends Error {}
 

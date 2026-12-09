@@ -4,13 +4,13 @@
  * Un PDF qui contient déjà une facture électronique (Factur-X) est lu par son XML, pas par l'OCR.
  */
 
-import { extractInvoice, suggestExpenseCategory } from '../../core/ocr-extract.js?v=ec7637b';
-import { formatDecimalComma } from '../../core/money.js?v=ec7637b';
-import { readReceivedInvoices } from '../received-invoices.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { today, ui, ws } from '../state.js?v=ec7637b';
-import { toast } from '../store.js?v=ec7637b';
-import { markOf } from '../views/ocr-fill.js?v=ec7637b';
+import { extractInvoice, suggestExpenseCategory } from '../../core/ocr-extract.js?v=1dc2b5f';
+import { formatDecimalComma } from '../../core/money.js?v=1dc2b5f';
+import { readReceivedInvoices } from '../received-invoices.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { today, ui, ws } from '../state.js?v=1dc2b5f';
+import { toast } from '../store.js?v=1dc2b5f';
+import { markOf } from '../views/ocr-fill.js?v=1dc2b5f';
 
 /** Met à jour la barre de progression sans redessiner l'écran (la saisie en cours n'est pas touchée). */
 function showProgress({ ratio, label }) {
@@ -75,7 +75,7 @@ export async function readExpenseFile(file) {
   render();
   let text;
   try {
-    const { readText } = await import('../ocr.js?v=ec7637b');
+    const { readText } = await import('../ocr.js?v=1dc2b5f');
     text = await readText(file, showProgress);
   } catch (err) {
     console.warn('Lecture OCR impossible', err);

@@ -9,11 +9,11 @@
  * nombre d'écritures validées), l'état est rechargé depuis la base, qui fait foi.
  */
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=ec7637b';
-import { stateFromRows, refusedUpdate } from '../core/sync.js?v=ec7637b';
-import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=ec7637b';
-import { ACCOUNTS } from '../core/pcg.js?v=ec7637b';
-import { mfaState, canRemoveFactor } from '../core/mfa.js?v=ec7637b';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=1dc2b5f';
+import { stateFromRows, refusedUpdate } from '../core/sync.js?v=1dc2b5f';
+import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=1dc2b5f';
+import { ACCOUNTS } from '../core/pcg.js?v=1dc2b5f';
+import { mfaState, canRemoveFactor } from '../core/mfa.js?v=1dc2b5f';
 
 // supabase-js (copie locale, app/vendor/) n'est chargé qu'en mode connecté : la démonstration et
 // le site public ne téléchargent pas ces 220 Ko.
@@ -56,7 +56,7 @@ const authStorage = {
 
 async function connect() {
   if (!client) {
-    const { createClient } = await import('./vendor/supabase.js?v=ec7637b');
+    const { createClient } = await import('./vendor/supabase.js?v=1dc2b5f');
     // Session gardée dans le navigateur et renouvelée automatiquement : on reste connecté d'une visite
     // à l'autre, jusqu'à « Se déconnecter » (comme Nexus RH).
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -365,7 +365,7 @@ export async function emailConfigured() {
   }
 }
 /** Contenu binaire en base64, par morceaux (un PDF dépasse la taille d'argument de String.fromCharCode). */
-function toBase64(bytes) {
+export function toBase64(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);

@@ -2,14 +2,16 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=ec7637b';
-import { Workspace } from '../core/workspace.js?v=ec7637b';
-import { createDeliveryFromOrder } from '../core/orders.js?v=ec7637b';
-import { vatNumberFromSiren } from '../core/company.js?v=ec7637b';
-import { render } from './render.js?v=ec7637b';
-import { frDate, setWs, today, ui, ws } from './state.js?v=ec7637b';
-import { save, toast } from './store.js?v=ec7637b';
-import { resetDemoQueue } from './caisse-offline.js?v=ec7637b';
+import { parseBankCsv } from '../core/bank.js?v=1dc2b5f';
+import { Workspace } from '../core/workspace.js?v=1dc2b5f';
+import { createDeliveryFromOrder } from '../core/orders.js?v=1dc2b5f';
+import { vatNumberFromSiren } from '../core/company.js?v=1dc2b5f';
+import { render } from './render.js?v=1dc2b5f';
+import { frDate, setWs, today, ui, ws } from './state.js?v=1dc2b5f';
+import { save, toast } from './store.js?v=1dc2b5f';
+import { resetDemoQueue } from './caisse-offline.js?v=1dc2b5f';
+import { CGV_TEMPLATE } from '../core/quote-terms.js?v=1dc2b5f';
+import { markQuote, recordQuoteSent } from '../core/quote-status.js?v=1dc2b5f';
 
 // ------------------------------------------------------------------ démonstration
 
@@ -26,8 +28,15 @@ export function seedDemo() {
         name: 'Atelier Durand EURL',
         siren: '732829320',
         address: '12 rue des Lilas, 69003 Lyon',
+        street: '12 rue des Lilas',
+        postalCode: '69003',
+        city: 'Lyon',
         legalForm: 'EURL',
         registration: 'RCS Lyon',
+        registrationKind: 'rcs',
+        registrationPlace: 'Lyon',
+        // Conditions de vente : CGV (modèle) jointes aux devis, devis gratuit, acompte de 30 %.
+        salesTerms: { cgv: CGV_TEMPLATE, attachQuotes: true, attachInvoices: false, quoteFee: 'free', depositPct: 30, paymentTerms: '' },
         capital: '1 000 €',
         vatRegime: 'reel-normal',
         vatNumber: vatNumberFromSiren('732829320'),
@@ -152,18 +161,63 @@ export function seedDemo() {
         best.docs.map((doc, i) => ({ doc, amount: best.amounts[i] })),
       );
   }
-  // Un devis envoyé et un abonnement mensuel, pour que les onglets Devis et Récurrentes ne soient pas vides.
+  // Devis : un refusé, un accepté (marqués à la main) et un envoyé en attente, décrits, CGV jointes ; plus un
+  // abonnement mensuel, pour que les onglets Devis et Récurrentes ne soient pas vides.
+  const refused = ws.issueInvoice(
+    ws.book.createDraft({
+      type: 'quote',
+      client: bio,
+      issueDate: back(1, 3),
+      dueDate: back(0, 3),
+      executionDelay: 'deux semaines après l’accord',
+      lines: [{ label: 'Identité visuelle complète', qty: 1, unitPrice: 320000, vatRateBp: 2000, nature: 'services' }],
+    }).id,
+  );
+  recordQuoteSent(ws.book, refused.id, { date: back(1, 3), detail: 'démonstration : envoi simulé' });
+  markQuote(ws.book, refused.id, { status: 'refused', date: back(1, 12), reason: 'Budget reporté à l’an prochain' });
+  const accepted = ws.issueInvoice(
+    ws.book.createDraft({
+      type: 'quote',
+      client: martin,
+      issueDate: back(1, 15),
+      dueDate: back(0, 15),
+      executionDelay: 'début sous 10 jours, durée 2 jours',
+      description: 'Audit de l’ergonomie de l’espace client et recommandations priorisées.',
+      lines: [
+        {
+          label: 'Audit ergonomique',
+          description: 'Entretiens utilisateurs, analyse des parcours, rapport.',
+          qty: 2,
+          unitPrice: 60000,
+          vatRateBp: 2000,
+          nature: 'services',
+        },
+      ],
+    }).id,
+  );
+  recordQuoteSent(ws.book, accepted.id, { date: back(1, 15), detail: 'démonstration : envoi simulé' });
+  markQuote(ws.book, accepted.id, { status: 'accepted', date: back(1, 18), reason: 'Accord par e-mail' });
   const quote = ws.book.createDraft({
     type: 'quote',
     client: martin,
     issueDate: back(0, 1),
     dueDate: back(-1, 1),
+    deliveryDate: back(-1, 15),
+    description: 'Refonte du parcours de commande en ligne : ateliers, maquettes et accompagnement des équipes.',
     lines: [
-      { label: 'Refonte du parcours client', qty: 3, unitPrice: 85000, vatRateBp: 2000, nature: 'services' },
+      {
+        label: 'Refonte du parcours client',
+        description: 'Ateliers de cadrage, maquettes des écrans clés, tests auprès de 5 clients.',
+        qty: 3,
+        unitPrice: 85000,
+        vatRateBp: 2000,
+        nature: 'services',
+      },
       { label: 'Formation des équipes (demi-journée)', qty: 2, unitPrice: 45000, vatRateBp: 2000, nature: 'services' },
     ],
   });
   ws.issueInvoice(quote.id);
+  recordQuoteSent(ws.book, quote.id, { date: back(0, 1), detail: 'démonstration : envoi simulé' });
   // Une commande reçue de Bio & Co, livrée en partie : l'onglet « Commandes et livraisons » montre le circuit.
   const order = ws.issueInvoice(
     ws.book.createDraft({

@@ -5,8 +5,8 @@
  * La démonstration (données locales) les propose toujours, sauf la signature en ligne (lien public).
  */
 
-import * as cloud from './cloud.js?v=ec7637b';
-import { cloudState, ui } from './state.js?v=ec7637b';
+import * as cloud from './cloud.js?v=1dc2b5f';
+import { cloudState, ui } from './state.js?v=1dc2b5f';
 
 export const SERVER_UPDATE = {
   orders:
@@ -21,9 +21,15 @@ export function serverReady(feature) {
   return cloudState.ventes?.[feature] === true;
 }
 
-/** Détection à l'ouverture d'une entreprise : rien d'activé si la migration 0039 manque ou si l'appel échoue. */
+/**
+ * Détection à l'ouverture d'une entreprise : rien d'activé si la migration 0039 manque ou si l'appel
+ * échoue. Envoi direct du devis par e-mail (migration 0041, quote_email_capabilities) : sans elle, le
+ * devis s'envoie par la messagerie de l'utilisateur (PDF à joindre).
+ */
 export async function loadVentesCapabilities() {
-  cloudState.ventes = await cloud.ventesCapabilities().catch(() => ({ orders: false, signatures: false }));
+  const ventes = await cloud.ventesCapabilities().catch(() => ({ orders: false, signatures: false }));
+  const quote = await cloud.rpc('quote_email_capabilities').catch(() => null);
+  cloudState.ventes = { ...ventes, quoteEmail: quote?.quoteEmail === true, quoteLink: quote?.quoteLink === true };
 }
 
 /** Adresse de la page de signature : le secret est dans le fragment (#), jamais envoyé dans une adresse ni un journal. */

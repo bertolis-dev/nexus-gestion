@@ -2,18 +2,20 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=ec7637b';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=ec7637b';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=ec7637b';
-import { parseEuros } from '../../core/money.js?v=ec7637b';
-import { field, html, opt, raw } from '../html.js?v=ec7637b';
-import { ICONS } from '../icons.js?v=ec7637b';
-import { issueLink } from '../render.js?v=ec7637b';
-import { eur, pct, today, ui, ws } from '../state.js?v=ec7637b';
-import { save } from '../store.js?v=ec7637b';
-import { viewHeader } from '../ui/common.js?v=ec7637b';
-import { NEW_DOC_ROUTES } from './sales.js?v=ec7637b';
-import { rebillNotice } from './rebill.js?v=ec7637b';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=1dc2b5f';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=1dc2b5f';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=1dc2b5f';
+import { parseEuros } from '../../core/money.js?v=1dc2b5f';
+import { field, html, opt, raw } from '../html.js?v=1dc2b5f';
+import { ICONS } from '../icons.js?v=1dc2b5f';
+import { issueLink } from '../render.js?v=1dc2b5f';
+import { eur, pct, today, ui, ws } from '../state.js?v=1dc2b5f';
+import { save } from '../store.js?v=1dc2b5f';
+import { viewHeader } from '../ui/common.js?v=1dc2b5f';
+import { NEW_DOC_ROUTES } from './sales.js?v=1dc2b5f';
+import { rebillNotice } from './rebill.js?v=1dc2b5f';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=1dc2b5f';
+import { checklistBox } from './quote-card.js?v=1dc2b5f';
 
 export function emptyLine() {
   return {
@@ -113,6 +115,13 @@ export function draftInvoiceData() {
     ...(d.lang || draftClient()?.lang ? { lang: d.lang || draftClient().lang } : {}),
     ...(d.type === 'order' ? { orderDirection: d.orderDirection || 'received' } : {}),
     ...(d.clientRef?.trim() ? { clientRef: d.clientRef.trim() } : {}),
+    // Description de la prestation (toute la pièce), délai d'exécution et vente hors établissement (devis).
+    // Valeur vide explicite (undefined) : un champ vidé efface aussi celui du brouillon enregistré.
+    description: d.description?.trim() || undefined,
+    executionDelay: (d.type === 'quote' && d.executionDelay?.trim()) || undefined,
+    offPremises: (d.type === 'quote' && d.offPremises && draftClient()?.type === 'B2C') || undefined,
+    // CGV jointes : choix fait sur la pièce, sinon le réglage de l'entreprise (Paramètres › Conditions de vente).
+    ...(typeof d.attachTerms === 'boolean' ? { attachTerms: d.attachTerms } : {}),
   };
 }
 
@@ -230,7 +239,7 @@ export function viewInvoiceForm(arg) {
                 ${nc.type !== 'B2C' ? field('SIREN', html`<div style="display:flex;gap:8px"><input class="input" name="newClient.siren" inputmode="numeric" value="${nc.siren || ''}" /><button type="button" class="btn btn-secondary btn-sm" data-action="client-lookup">Remplir</button></div>`, { hint: 'Obligatoire pour une entreprise française.' }) : ''}
                 ${field('Nom ou raison sociale', html`<input class="input" name="newClient.name" value="${nc.name || ''}" />`)}
                 ${field('Email (relances)', html`<input class="input" name="newClient.email" type="email" value="${nc.email || ''}" />`)}
-                ${field('Adresse', html`<input class="input" name="newClient.address" value="${nc.address || ''}" />`)}
+                ${field('Adresse', html`<input class="input" name="newClient.address" value="${nc.address || ''}" />`, { hint: 'Numéro et rue, code postal et ville.' })}
               </div>`
             : ''
         }
@@ -273,6 +282,54 @@ export function viewInvoiceForm(arg) {
           }
         </div>
         ${d.orderRef ? html`<p class="form-hint">Selon le bon de commande ${d.orderRef}.</p>` : ''}
+        ${field(
+          d.type === 'quote' ? 'Description de la prestation / objet du devis' : 'Description de la prestation',
+          html`<textarea
+            class="input"
+            name="description"
+            rows="3"
+            maxlength="5000"
+            placeholder="Ex. : réalisation d’un film promotionnel de 3 minutes, tournage sur une journée, livraison en 4K."
+          >
+${d.description || ''}</textarea>`,
+          { hint: 'Facultatif. Imprimée sous le client, avant les lignes ; reprise sur la facture quand le devis est transformé.' },
+        )}
+        ${
+          d.type === 'quote'
+            ? field(
+                'Date de début ou délai d’exécution',
+                html`<input
+                  class="input"
+                  name="executionDelay"
+                  maxlength="200"
+                  value="${d.executionDelay || ''}"
+                  placeholder="Ex. : début le 5 janvier, durée 3 jours"
+                />`,
+                {
+                  hint: 'À indiquer sur le devis si la date d’exécution n’est pas renseignée.',
+                },
+              )
+            : ''
+        }
+        ${
+          d.type === 'quote' && draftClient()?.type === 'B2C'
+            ? html`<label class="form-field-checkbox" style="display:flex;gap:8px;align-items:flex-start"
+                ><input type="checkbox" data-draft-flag="offPremises" ${d.offPremises ? raw('checked') : ''} />Vente hors établissement ou à distance (devis
+                signé chez le client, par e-mail…) : informer le client de son droit de rétractation de 14 jours et joindre le formulaire de rétractation</label
+              >`
+            : ''
+        }
+        ${
+          salesTerms(ws.company).cgv && !['order', 'delivery', 'credit'].includes(d.type)
+            ? html`<label class="form-field-checkbox" style="display:flex;gap:8px;align-items:center"
+                ><input
+                  type="checkbox"
+                  data-draft-flag="attachTerms"
+                  ${termsAttached({ ...d, type: d.type || 'invoice' }, ws.company) ? raw('checked') : ''}
+                />Joindre mes conditions générales de vente (page à part en fin de PDF)</label
+              >`
+            : ''
+        }
       </div>
       ${
         deposits.length
@@ -311,6 +368,15 @@ export function viewInvoiceForm(arg) {
                         value="${l.label}"
                         placeholder="Ex. : Accompagnement mars"
                       />
+                      <textarea
+                        class="input line-description"
+                        name="lines.${i}.description"
+                        rows="2"
+                        maxlength="5000"
+                        aria-label="Description détaillée, ligne ${i + 1} (facultatif)"
+                        placeholder="Description détaillée (facultatif)"
+                      >
+${l.description || ''}</textarea>
                     </td>
                     <td style="width:80px" data-label="Quantité">
                       <input
@@ -368,10 +434,11 @@ export function viewInvoiceForm(arg) {
         ${(ws.company.catalog || []).length ? '' : html`<p class="form-hint">Astuce : enregistrez vos prestations habituelles dans <a href="#/parametres/catalogue">Paramètres › Prestations et articles</a> pour les retrouver ici avec leur prix.</p>`}
       </div>
       <div id="totals">${totalsBlock()}</div>
+      ${checklistBox(draftInvoiceData())}
       ${franchise ? html`<p class="form-hint">Mention ajoutée automatiquement : « TVA non applicable, art. 293 B du CGI ».</p>` : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn btn-primary" data-action="invoice-issue">${form.issue}</button>
-        ${commercial ? '' : html`<button type="button" class="btn btn-gold" data-action="invoice-issue-send">${d.type === 'credit' ? 'Émettre et envoyer l’avoir' : 'Émettre et envoyer au client'}</button>`}
+        ${commercial && d.type !== 'quote' ? '' : html`<button type="button" class="btn btn-gold" data-action="invoice-issue-send">${d.type === 'credit' ? 'Émettre et envoyer l’avoir' : 'Émettre et envoyer au client'}</button>`}
         <button type="button" class="btn btn-secondary" data-action="invoice-save">Enregistrer le brouillon</button>
         <button type="button" class="btn-link" data-action="invoice-cancel">Annuler</button>
       </div>
@@ -406,6 +473,8 @@ export function persistDraft() {
     if (c) {
       const edits = { ...d.clientEdit };
       if (edits.siren !== undefined) edits.siren = edits.siren.replace(/\s/g, '');
+      // Adresse modifiée d'un seul tenant ici : les champs découpés de la fiche seront redéduits d'elle.
+      if (edits.address !== undefined) Object.assign(edits, { street: undefined, postalCode: undefined, city: undefined });
       ws.saveClient({ ...c, ...edits, id: c.id });
     }
     d.clientEdit = null;

@@ -2,15 +2,15 @@
  * Écran « archives ».
  */
 
-import { balanceSheet, fiscalYearLabel, incomeStatement } from '../../core/closing.js?v=ec7637b';
-import { Ledger } from '../../core/ledger.js?v=ec7637b';
-import { trialBalance } from '../../core/reports.js?v=ec7637b';
-import { ledgerStateFromRows } from '../../core/sync.js?v=ec7637b';
-import * as cloud from '../cloud.js?v=ec7637b';
-import { html } from '../html.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { cloudState, eur, ui, ws } from '../state.js?v=ec7637b';
-import { statementTable } from './closing.js?v=ec7637b';
+import { balanceSheet, fiscalYearLabel, incomeStatement } from '../../core/closing.js?v=1dc2b5f';
+import { Ledger } from '../../core/ledger.js?v=1dc2b5f';
+import { trialBalance } from '../../core/reports.js?v=1dc2b5f';
+import { ledgerStateFromRows } from '../../core/sync.js?v=1dc2b5f';
+import * as cloud from '../cloud.js?v=1dc2b5f';
+import { html } from '../html.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { cloudState, eur, ui, ws } from '../state.js?v=1dc2b5f';
+import { statementTable } from './closing.js?v=1dc2b5f';
 
 // ------------------------------------------------------------------ exercices clos (consultation)
 

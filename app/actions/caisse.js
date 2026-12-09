@@ -4,22 +4,22 @@
  * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=ec7637b';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=ec7637b';
-import { saveCatalogItem } from '../../core/catalog.js?v=ec7637b';
-import { parseEuros } from '../../core/money.js?v=ec7637b';
-import * as caisse from '../caisse-cloud.js?v=ec7637b';
-import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=ec7637b';
-import { render } from '../render.js?v=ec7637b';
-import { cloudState, ui, ws } from '../state.js?v=ec7637b';
-import { save, toast } from '../store.js?v=ec7637b';
-import { searchCatalog } from '../views/caisse.js?v=ec7637b';
-import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=ec7637b';
-import { keepSnapshot } from '../caisse-snapshot.js?v=ec7637b';
-import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=ec7637b';
-import { submitReturn } from './caisse-retour.js?v=ec7637b';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=ec7637b';
-import { pendingCloseMessage } from '../../core/workspace/pos.js?v=ec7637b';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=1dc2b5f';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=1dc2b5f';
+import { saveCatalogItem } from '../../core/catalog.js?v=1dc2b5f';
+import { parseEuros } from '../../core/money.js?v=1dc2b5f';
+import * as caisse from '../caisse-cloud.js?v=1dc2b5f';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=1dc2b5f';
+import { render } from '../render.js?v=1dc2b5f';
+import { cloudState, ui, ws } from '../state.js?v=1dc2b5f';
+import { save, toast } from '../store.js?v=1dc2b5f';
+import { searchCatalog } from '../views/caisse.js?v=1dc2b5f';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=1dc2b5f';
+import { keepSnapshot } from '../caisse-snapshot.js?v=1dc2b5f';
+import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=1dc2b5f';
+import { submitReturn } from './caisse-retour.js?v=1dc2b5f';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=1dc2b5f';
+import { pendingCloseMessage } from '../../core/workspace/pos.js?v=1dc2b5f';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();

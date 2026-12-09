@@ -2,37 +2,45 @@
  * Événements du document : saisie, changement, clavier, formulaires, clics, navigation.
  */
 
-import { isValidSiren } from '../../core/invoices.js?v=ec7637b';
-import { parseEuros } from '../../core/money.js?v=ec7637b';
-import { knownVatOnDebits } from '../../core/purchases.js?v=ec7637b';
-import { usualVatRate } from '../../core/pcg.js?v=ec7637b';
-import { findCatalogItem } from '../../core/catalog.js?v=ec7637b';
-import * as cloud from '../cloud.js?v=ec7637b';
-import { html, raw } from '../html.js?v=ec7637b';
-import { ICONS } from '../icons.js?v=ec7637b';
-import { $, render, searchResults } from '../render.js?v=ec7637b';
-import { closeLightbox, featureSlug } from '../site/landing.js?v=ec7637b';
-import { cloudState, ui, ws } from '../state.js?v=ec7637b';
-import { save, savePrefs, toast } from '../store.js?v=ec7637b';
-import { authSubmit } from './auth-submit.js?v=ec7637b';
-import { closeNav } from '../ui/mobile-nav.js?v=ec7637b';
-import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=ec7637b';
-import { readNexusRhFile } from '../views/nexusrh-import.js?v=ec7637b';
-import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=ec7637b';
-import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=ec7637b';
-import { runAction } from './index.js?v=ec7637b';
-import { readReceivedInvoices } from '../received-invoices.js?v=ec7637b';
-import { catalogSubmit } from './settings.js?v=ec7637b';
-import { clientSubmit, readClientsFile } from './clients.js?v=ec7637b';
-import { filterClients } from '../views/clients.js?v=ec7637b';
-import { pilotageSubmit } from './pilotage.js?v=ec7637b';
-import { purchaseSubmit } from './expenses.js?v=ec7637b';
+import { isValidSiren } from '../../core/invoices.js?v=1dc2b5f';
+import { addressProblem, identityFromForm } from '../../core/company-identity.js?v=1dc2b5f';
+import { parseEuros } from '../../core/money.js?v=1dc2b5f';
+import { knownVatOnDebits } from '../../core/purchases.js?v=1dc2b5f';
+import { usualVatRate } from '../../core/pcg.js?v=1dc2b5f';
+import { findCatalogItem } from '../../core/catalog.js?v=1dc2b5f';
+import * as cloud from '../cloud.js?v=1dc2b5f';
+import { html, raw } from '../html.js?v=1dc2b5f';
+import { ICONS } from '../icons.js?v=1dc2b5f';
+import { $, render, searchResults } from '../render.js?v=1dc2b5f';
+import { closeLightbox, featureSlug } from '../site/landing.js?v=1dc2b5f';
+import { cloudState, ui, ws } from '../state.js?v=1dc2b5f';
+import { save, savePrefs, toast } from '../store.js?v=1dc2b5f';
+import { authSubmit } from './auth-submit.js?v=1dc2b5f';
+import { closeNav } from '../ui/mobile-nav.js?v=1dc2b5f';
+import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=1dc2b5f';
+import { readNexusRhFile } from '../views/nexusrh-import.js?v=1dc2b5f';
+import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=1dc2b5f';
+import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=1dc2b5f';
+import { runAction } from './index.js?v=1dc2b5f';
+import { readReceivedInvoices } from '../received-invoices.js?v=1dc2b5f';
+import { catalogSubmit } from './settings.js?v=1dc2b5f';
+import { clientSubmit, readClientsFile } from './clients.js?v=1dc2b5f';
+import { filterClients } from '../views/clients.js?v=1dc2b5f';
+import { pilotageSubmit } from './pilotage.js?v=1dc2b5f';
+import { purchaseSubmit } from './expenses.js?v=1dc2b5f';
 
 /** Paramètres › Mon entreprise : premier problème de saisie (champ et message), ou null. */
 export function companyProblem(f, siren) {
   if (!f.name?.trim()) return { field: 'name', message: 'Indiquez le nom de l’entreprise : il figure sur toutes vos factures.' };
   if (!isValidSiren(siren)) return { field: 'siren', message: 'Le SIREN saisi n’est pas valide.' };
-  if (!f.address?.trim()) return { field: 'address', message: 'Indiquez l’adresse de l’entreprise : elle est obligatoire sur vos factures.' };
+  // Adresse en trois champs (numéro et rue, code postal à 5 chiffres, ville), core/company-identity.js.
+  const address = addressProblem(f);
+  if (address) return address;
+  if ((f.registrationKind === 'rcs' || f.registrationKind === 'rm') && !f.registrationPlace?.trim())
+    return {
+      field: 'registrationPlace',
+      message: f.registrationKind === 'rcs' ? 'Indiquez la ville du greffe (RCS).' : 'Indiquez le département du répertoire des métiers (RM).',
+    };
   const days = (f.paymentTermsDays ?? '').trim();
   if (!/^\d+$/.test(days) || Number(days) < 1 || Number(days) > 60)
     return {
@@ -410,7 +418,7 @@ document.addEventListener('submit', async (e) => {
       return toast(problem.message, true);
     }
     f.name = f.name.trim();
-    f.address = f.address.trim();
+    Object.assign(f, identityFromForm(f));
     // Identité figée : la forme juridique (champ désactivé, donc absent du formulaire) reste celle enregistrée.
     if (ws.identityLocked()) {
       if (siren !== ws.company.siren) {

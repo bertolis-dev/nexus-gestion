@@ -3,13 +3,14 @@
  * factures et devis, habitudes de paiement), création, et import depuis un tableur.
  */
 
-import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=ec7637b';
-import { DOC_TITLES } from './sales.js?v=ec7637b';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=ec7637b';
-import { field, html, opt } from '../html.js?v=ec7637b';
-import { eur, frDate, today, ui, ws } from '../state.js?v=ec7637b';
-import { badge, viewHeader } from '../ui/common.js?v=ec7637b';
-import { clientPortalCard } from './pilotage.js?v=ec7637b';
+import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=1dc2b5f';
+import { DOC_TITLES } from './sales.js?v=1dc2b5f';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=1dc2b5f';
+import { field, html, opt } from '../html.js?v=1dc2b5f';
+import { eur, frDate, today, ui, ws } from '../state.js?v=1dc2b5f';
+import { badge, viewHeader } from '../ui/common.js?v=1dc2b5f';
+import { clientPortalCard } from './pilotage.js?v=1dc2b5f';
+import { addressParts } from '../../core/company-identity.js?v=1dc2b5f';
 
 const days = (n) => (n === null ? '—' : `${n} jour${n > 1 ? 's' : ''}`);
 
@@ -240,6 +241,8 @@ function clientDetail(c) {
 /** Fiche du client (création ou modification). Le code du client, qui relie ses factures, ne change pas. */
 function clientForm(c) {
   const e = c || ui.clientDraft || { type: 'B2B', country: 'FR' };
+  // Adresse en trois champs ; une adresse enregistrée d'un seul tenant est découpée au mieux.
+  const addr = addressParts(e);
   const fresh = !c;
   const body = html`<form class="card" data-form="client" style="display:flex;flex-direction:column;gap:14px" novalidate>
     <h2>${fresh ? 'Nouveau client' : 'Fiche du client'}</h2>
@@ -266,7 +269,9 @@ function clientForm(c) {
       )}
       ${field('Nom ou raison sociale', html`<input class="input" name="name" required value="${e.name || ''}" />`)}
       ${field('E-mail de facturation', html`<input class="input" name="email" type="email" value="${e.email || ''}" />`, { hint: 'Pour l’envoi des factures et des relances.' })}
-      ${field('Adresse', html`<input class="input" name="address" value="${e.address || ''}" />`)}
+      ${field('Adresse (numéro et rue)', html`<input class="input" name="street" value="${addr.street}" autocomplete="off" />`)}
+      ${field('Code postal', html`<input class="input" name="postalCode" value="${addr.postalCode}" maxlength="10" autocomplete="off" />`, { hint: '5 chiffres en France.' })}
+      ${field('Ville', html`<input class="input" name="city" value="${addr.city}" autocomplete="off" />`)}
       ${field('Pays', html`<input class="input" name="country" maxlength="2" value="${e.country || 'FR'}" style="max-width:90px;text-transform:uppercase" />`, { hint: 'Code du pays : FR, BE, DE…' })}
       ${field('N° de TVA intracommunautaire', html`<input class="input" name="vatNumber" value="${e.vatNumber || ''}" />`, { hint: 'Pour un client professionnel d’un autre pays de l’UE.' })}
       ${field(

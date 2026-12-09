@@ -4,8 +4,8 @@
  * contrôlés), pas par la file d'envoi ; leurs écritures comptables, elles, suivent la file habituelle.
  */
 
-import * as cloud from './cloud.js?v=ec7637b';
-import { parisDate } from '../core/pos/sale.js?v=ec7637b';
+import * as cloud from './cloud.js?v=1dc2b5f';
+import { parisDate } from '../core/pos/sale.js?v=1dc2b5f';
 
 const missing = (err) => ['42P01', 'PGRST205', 'PGRST202', '42883'].includes(err?.code);
 

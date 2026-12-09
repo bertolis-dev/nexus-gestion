@@ -5,19 +5,19 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=ec7637b';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=ec7637b';
-import { field, html, raw } from '../html.js?v=ec7637b';
-import { cloudState, eur, ui, ws } from '../state.js?v=ec7637b';
-import { badge, icon } from '../ui/common.js?v=ec7637b';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=ec7637b';
-import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=ec7637b';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=ec7637b';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=ec7637b';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=ec7637b';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=ec7637b';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=ec7637b';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=ec7637b';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=1dc2b5f';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=1dc2b5f';
+import { field, html, raw } from '../html.js?v=1dc2b5f';
+import { cloudState, eur, ui, ws } from '../state.js?v=1dc2b5f';
+import { badge, icon } from '../ui/common.js?v=1dc2b5f';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=1dc2b5f';
+import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=1dc2b5f';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=1dc2b5f';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=1dc2b5f';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=1dc2b5f';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=1dc2b5f';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=1dc2b5f';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=1dc2b5f';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

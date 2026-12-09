@@ -1,14 +1,14 @@
-import * as cloud from './cloud.js?v=ec7637b';
-import { seedDemo } from './demo.js?v=ec7637b';
-import { render } from './render.js?v=ec7637b';
-import { featureSlug } from './site/landing.js?v=ec7637b';
-import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=ec7637b';
-import { loadDemo, loadPrefs } from './store.js?v=ec7637b';
-import { afterSignIn, handleAuthEvent, showSessionError } from './sync-ui.js?v=ec7637b';
-import { bootOfflineCaisse } from './caisse-snapshot.js?v=ec7637b';
+import * as cloud from './cloud.js?v=1dc2b5f';
+import { seedDemo } from './demo.js?v=1dc2b5f';
+import { render } from './render.js?v=1dc2b5f';
+import { featureSlug } from './site/landing.js?v=1dc2b5f';
+import { URL_AUTH_ERROR, cloudState, ui } from './state.js?v=1dc2b5f';
+import { loadDemo, loadPrefs } from './store.js?v=1dc2b5f';
+import { afterSignIn, handleAuthEvent, showSessionError } from './sync-ui.js?v=1dc2b5f';
+import { bootOfflineCaisse } from './caisse-snapshot.js?v=1dc2b5f';
 // Modules à effets de bord : écouteurs d'événements du document, installation (PWA).
-import './actions/events.js?v=ec7637b';
-import './pwa.js?v=ec7637b';
+import './actions/events.js?v=1dc2b5f';
+import './pwa.js?v=1dc2b5f';
 
 // ------------------------------------------------------------------ démarrage
 

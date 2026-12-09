@@ -6,10 +6,11 @@
  * l'adresse : il n'est envoyé qu'aux fonctions quote_signature / sign_quote, jamais dans un journal.
  */
 
-import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=ec7637b';
-import { html } from './html.js?v=ec7637b';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=ec7637b';
-import { issuerName, lineHt } from '../core/invoices.js?v=ec7637b';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=1dc2b5f';
+import { html } from './html.js?v=1dc2b5f';
+import { docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=1dc2b5f';
+import { lineHt } from '../core/invoices.js?v=1dc2b5f';
+import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=1dc2b5f';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -26,6 +27,9 @@ const T = {
     acceptTitle: 'Bon pour accord',
     name: 'Vos prénom et nom',
     agree: 'J’ai lu ce devis et je l’accepte, « bon pour accord ». La date et l’heure de mon acceptation, mon nom et l’empreinte du devis sont enregistrés.',
+    agreeTerms: 'J’ai lu et j’accepte les conditions générales de vente jointes au devis.',
+    termsTitle: 'Conditions générales de vente',
+    termsHint: 'Elles font partie du devis : les accepter fait partie du « bon pour accord ».',
     submit: 'Bon pour accord',
     accepted: (at, by) => `Devis accepté le ${at} par ${by}.`,
     thanks: 'Merci : votre acceptation est enregistrée et transmise à votre fournisseur.',
@@ -45,6 +49,9 @@ const T = {
     acceptTitle: 'Approval',
     name: 'Your first and last name',
     agree: 'I have read this quote and accept it. The date and time of my acceptance, my name and the quote fingerprint are recorded.',
+    agreeTerms: 'I have read and accept the general terms and conditions of sale attached to the quote.',
+    termsTitle: 'General terms and conditions of sale',
+    termsHint: 'They are part of the quote: accepting the quote includes accepting them.',
     submit: 'Accept the quote',
     accepted: (at, by) => `Quote accepted on ${at} by ${by}.`,
     thanks: 'Thank you: your acceptance has been recorded and sent to your supplier.',
@@ -87,13 +94,24 @@ function quoteSheet(q, lang) {
         <h2 style="margin:0">${L.titles.quote} ${q.number}</h2>
         <p class="text-muted" style="margin:4px 0 0">${L.date} ${docDate(q.issueDate)} · ${T[lang].validUntil(docDate(q.dueDate))}</p>
       </div>
-      <p style="margin:0">
-        <strong>${issuerName(q.issuer)}</strong><br /><span class="text-muted"
-          >${q.issuer.address || ''}${q.issuer.siren ? ` · SIREN ${q.issuer.siren}` : ''}</span
+      <p style="margin:0;overflow-wrap:anywhere">
+        <strong>${issuerNameParts(q.issuer).name}</strong
+        >${issuerNameParts(q.issuer).suffix ? html` <span class="issuer-ei">${issuerNameParts(q.issuer).suffix}</span>` : ''}<br /><span class="text-muted"
+          >${q.issuer.address || ''}${q.issuer.siren ? ` · ${identificationLine(q.issuer, lang)}` : ''}</span
         >
       </p>
     </div>
-    <p style="margin:14px 0 6px"><span class="text-muted">${L.client}</span><br /><strong>${q.client.name}</strong><br />${q.client.address || ''}</p>
+    <p style="margin:14px 0 6px;overflow-wrap:anywhere">
+      <span class="text-muted">${L.client}</span><br /><strong>${q.client.name}</strong><br />${q.client.address || ''}
+    </p>
+    ${
+      String(q.description || '').trim()
+        ? html`<div style="margin:10px 0">
+            <span class="text-muted">${L.descriptionTitle}</span>
+            <div class="pre-line">${q.description.trim()}</div>
+          </div>`
+        : ''
+    }
     <div class="table-scroll" tabindex="0" role="region" aria-label="${L.label}">
       <table class="table">
         <thead>
@@ -109,7 +127,9 @@ function quoteSheet(q, lang) {
           ${q.lines.map(
             (l) =>
               html`<tr>
-                <td>${l.label}${l.discountBp ? html`<br /><span class="text-muted">${lineDiscount(l, lang)}</span>` : ''}</td>
+                <td>
+                  ${l.label}${l.discountBp ? html`<br /><span class="text-muted">${lineDiscount(l, lang)}</span>` : ''}${String(l.description || '').trim() ? html`<div class="pre-line text-muted" style="font-size:13px;margin-top:4px">${l.description.trim()}</div>` : ''}
+                </td>
                 <td class="num">${docQty(l.qty, lang)}</td>
                 <td class="num">${m(l.unitPrice)}</td>
                 ${exempt ? '' : html`<td class="num">${docRate(l.vatRateBp, lang)}</td>`}
@@ -141,6 +161,15 @@ function quoteSheet(q, lang) {
       </tbody>
     </table>
     <div class="mentions">${printedMentions(q).map((x) => html`<div>${x}</div>`)}</div>
+    ${
+      String(q.terms || '').trim()
+        ? html`<details class="terms-preview signature-terms" style="margin-top:14px" open>
+            <summary style="cursor:pointer"><strong>${T[lang].termsTitle}</strong></summary>
+            <p class="text-muted" style="margin:6px 0 0;font-size:13px">${T[lang].termsHint}</p>
+            <div class="terms-text" tabindex="0" role="region" aria-label="${T[lang].termsTitle}">${q.terms.trim()}</div>
+          </details>`
+        : ''
+    }
   </div>`;
 }
 
@@ -159,6 +188,13 @@ function acceptBlock(lang) {
       >${t.name}<input class="input" id="sign-name" name="name" required minlength="2" maxlength="120" autocomplete="name"
     /></label>
     <label class="form-field-checkbox" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="agree" required />${t.agree}</label>
+    ${
+      String(q.terms || '').trim()
+        ? html`<label class="form-field-checkbox" style="display:flex;gap:8px;align-items:flex-start"
+            ><input type="checkbox" name="agreeTerms" required />${t.agreeTerms}</label
+          >`
+        : ''
+    }
     <p class="text-muted" style="margin:0;font-size:12.5px;overflow-wrap:anywhere">${t.hash} : <span class="mono">${data.document_hash}</span></p>
     <div><button class="btn btn-primary" type="submit">${t.submit}</button></div>
   </form>`;
@@ -194,7 +230,7 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=ec7637b');
+    const { invoicePdf } = await import('./facturx-ui.js?v=1dc2b5f');
     const bytes = await invoicePdf(q, q.issuer, {});
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });

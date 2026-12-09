@@ -4,10 +4,10 @@
  * n'est enregistré sans le clic de l'utilisateur sur « Enregistrer la dépense ».
  */
 
-import { SURE } from '../../core/ocr-extract.js?v=ec7637b';
-import { html } from '../html.js?v=ec7637b';
-import { eur, pct, ui } from '../state.js?v=ec7637b';
-import { icon } from '../ui/common.js?v=ec7637b';
+import { SURE } from '../../core/ocr-extract.js?v=1dc2b5f';
+import { html } from '../html.js?v=1dc2b5f';
+import { eur, pct, ui } from '../state.js?v=1dc2b5f';
+import { icon } from '../ui/common.js?v=1dc2b5f';
 
 const LABELS = { supplier: 'fournisseur', date: 'date', number: 'numéro', ttc: 'montant TTC', vatRateBp: 'taux de TVA', docType: 'type de pièce' };
 

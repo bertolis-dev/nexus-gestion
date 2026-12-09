@@ -3,8 +3,8 @@
  * clos). Séparé de core/sync.js (état → opérations) ; réexporté par lui.
  */
 
-import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=ec7637b';
-import { parisDateOf } from './dates.js?v=ec7637b';
+import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=1dc2b5f';
+import { parisDateOf } from './dates.js?v=1dc2b5f';
 
 // ------------------------------------------------------------------ lignes → état
 
@@ -51,8 +51,13 @@ function draftFromRow(i) {
     'deliveryRefs',
     'clientRef',
     'orderDirection',
+    // Devis complet : description de la prestation, délai d'exécution, vente hors établissement.
+    'description',
+    'executionDelay',
+    'offPremises',
   ])
     if (x[k]) draft[k] = x[k];
+  if (typeof x.attachTerms === 'boolean') draft.attachTerms = x.attachTerms;
   return draft;
 }
 

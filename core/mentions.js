@@ -4,8 +4,9 @@
  * destiné à un client étranger : mêmes mentions, traduites). Réexporté par core/invoices.js.
  */
 
-import { tradeZone } from './countries.js?v=ec7637b';
-import { isVatExempt, operationNature } from './invoices.js?v=ec7637b';
+import { tradeZone } from './countries.js?v=1dc2b5f';
+import { isVatExempt, operationNature } from './invoices.js?v=1dc2b5f';
+import { commercialMentions } from './quote-terms.js?v=1dc2b5f';
 
 export const FRANCHISE_MENTION = 'TVA non applicable, art. 293 B du CGI';
 export const LATE_PAYMENT_MENTION =
@@ -83,5 +84,8 @@ export function legalMentions(invoice, company, { lang = 'fr' } = {}) {
   if (invoice.deliveryRefs?.length) m.push(t.deliveryRefs(invoice.deliveryRefs));
   if (invoice.saleRef) m.push(t.saleRef(invoice.saleRef));
   if (invoice.type === 'delivery') m.push(t.receipt);
+  // Devis : conditions commerciales renseignées (paiement, acompte, délai, assurance, rétractation…) ;
+  // devis et factures : mention des conditions générales de vente jointes (core/quote-terms.js).
+  m.push(...commercialMentions(invoice, company, lang));
   return m;
 }

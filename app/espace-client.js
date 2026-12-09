@@ -5,11 +5,11 @@
  * client_portal / accept_quote de la base (migration 0034), jamais dans une adresse ni un journal.
  */
 
-import { publicRpc as rpc } from './public-rpc.js?v=ec7637b';
-import { html } from './html.js?v=ec7637b';
-import { formatEuros } from '../core/money.js?v=ec7637b';
-import { invoicePaymentQr } from '../core/epc.js?v=ec7637b';
-import { qrSvg } from './ui/qr.js?v=ec7637b';
+import { publicRpc as rpc } from './public-rpc.js?v=1dc2b5f';
+import { html } from './html.js?v=1dc2b5f';
+import { formatEuros } from '../core/money.js?v=1dc2b5f';
+import { invoicePaymentQr } from '../core/epc.js?v=1dc2b5f';
+import { qrSvg } from './ui/qr.js?v=1dc2b5f';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -54,6 +54,15 @@ function acceptForm(d) {
       ><input type="checkbox" name="agree" required />J’ai lu le devis et je l’accepte, « bon pour accord ». La date et l’heure de mon acceptation sont
       enregistrées.</label
     >
+    ${
+      // Conditions générales de vente jointes au devis (fin du PDF) : acceptées avec lui.
+      String(d.terms || '').trim()
+        ? html`<label class="form-field-checkbox" style="display:flex;gap:8px;align-items:flex-start"
+            ><input type="checkbox" name="agreeTerms" required />J’ai lu et j’accepte les conditions générales de vente jointes au devis (à la fin du
+            PDF).</label
+          >`
+        : ''
+    }
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-primary" type="submit">Accepter le devis</button>
       <button class="btn btn-secondary" type="button" data-cancel>Annuler</button>
@@ -133,7 +142,7 @@ function fail(message) {
 async function downloadPdf(id) {
   const d = data.documents.find((x) => x.id === id);
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=ec7637b');
+    const { invoicePdf } = await import('./facturx-ui.js?v=1dc2b5f');
     const bytes = await invoicePdf(d, d.issuer, { outstanding: outstanding(d) });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), {
