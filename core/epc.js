@@ -4,7 +4,7 @@
  * (numéro de facture). Aucune commission, aucun service tiers.
  */
 
-import { isCommercial, issuerName } from './invoices.js?v=1dc2b5f';
+import { isCommercial, issuerName } from './invoices.js?v=db4e67d';
 
 /** IBAN sans espaces, en majuscules, avec clé de contrôle valide (modulo 97) ; sinon null. */
 export function normalizeIban(raw) {

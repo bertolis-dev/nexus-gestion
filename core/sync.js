@@ -357,7 +357,7 @@ export function planSync(before, after, meta) {
   return ops;
 }
 
-export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=1dc2b5f';
+export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=db4e67d';
 
 export function applySyncResult(ws, op, result) {
   if (op.kind !== 'rpc' || op.fn !== 'save_draft_entry' || !result || typeof result !== 'object' || result.seq == null) return false;

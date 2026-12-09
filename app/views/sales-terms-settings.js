@@ -5,9 +5,9 @@
  * professionnelle obligatoire des artisans du bâtiment (loi n° 96-603, art. 22-2).
  */
 
-import { salesTerms } from '../../core/quote-terms.js?v=1dc2b5f';
-import { field, html, opt, raw } from '../html.js?v=1dc2b5f';
-import { cloudState, ui, ws } from '../state.js?v=1dc2b5f';
+import { salesTerms } from '../../core/quote-terms.js?v=db4e67d';
+import { field, html, opt, raw } from '../html.js?v=db4e67d';
+import { cloudState, ui, ws } from '../state.js?v=db4e67d';
 
 const ownerOnly = () => !ui.demo && Boolean(cloudState.role) && cloudState.role !== 'dirigeant';
 const check = (name, on, label) =>

@@ -5,16 +5,16 @@
  * établissement), filtre de la liste des devis, réglages des conditions de vente.
  */
 
-import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=1dc2b5f';
-import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=1dc2b5f';
-import { invoiceEmail } from '../../core/reminders.js?v=1dc2b5f';
-import * as cloud from '../cloud.js?v=1dc2b5f';
-import { explainEmailError } from '../email-errors.js?v=1dc2b5f';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=1dc2b5f';
-import { render } from '../render.js?v=1dc2b5f';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=1dc2b5f';
-import { download, save, toast } from '../store.js?v=1dc2b5f';
-import { serverReady, signatureUrl } from '../ventes-server.js?v=1dc2b5f';
+import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=db4e67d';
+import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=db4e67d';
+import { invoiceEmail } from '../../core/reminders.js?v=db4e67d';
+import * as cloud from '../cloud.js?v=db4e67d';
+import { explainEmailError } from '../email-errors.js?v=db4e67d';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=db4e67d';
+import { render } from '../render.js?v=db4e67d';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=db4e67d';
+import { download, save, toast } from '../store.js?v=db4e67d';
+import { serverReady, signatureUrl } from '../ventes-server.js?v=db4e67d';
 
 /** Envoi enregistré dans l'historique du devis (cycle de vie, synchronisé). */
 function logSent(id, detail) {

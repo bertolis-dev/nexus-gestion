@@ -4,11 +4,11 @@
  * logiciel de facturation).
  */
 
-import { parseCsv } from './bank-import.js?v=1dc2b5f';
-import { isCommercial, isValidSiren } from './invoices.js?v=1dc2b5f';
-import { isIsoCountry } from './countries.js?v=1dc2b5f';
-import { creditsOf } from './receipts.js?v=1dc2b5f';
-import { shiftMonth } from './stats.js?v=1dc2b5f';
+import { parseCsv } from './bank-import.js?v=db4e67d';
+import { isCommercial, isValidSiren } from './invoices.js?v=db4e67d';
+import { isIsoCountry } from './countries.js?v=db4e67d';
+import { creditsOf } from './receipts.js?v=db4e67d';
+import { shiftMonth } from './stats.js?v=db4e67d';
 
 const DAY = 86400000;
 

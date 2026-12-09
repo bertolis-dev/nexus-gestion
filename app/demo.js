@@ -2,16 +2,16 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=1dc2b5f';
-import { Workspace } from '../core/workspace.js?v=1dc2b5f';
-import { createDeliveryFromOrder } from '../core/orders.js?v=1dc2b5f';
-import { vatNumberFromSiren } from '../core/company.js?v=1dc2b5f';
-import { render } from './render.js?v=1dc2b5f';
-import { frDate, setWs, today, ui, ws } from './state.js?v=1dc2b5f';
-import { save, toast } from './store.js?v=1dc2b5f';
-import { resetDemoQueue } from './caisse-offline.js?v=1dc2b5f';
-import { CGV_TEMPLATE } from '../core/quote-terms.js?v=1dc2b5f';
-import { markQuote, recordQuoteSent } from '../core/quote-status.js?v=1dc2b5f';
+import { parseBankCsv } from '../core/bank.js?v=db4e67d';
+import { Workspace } from '../core/workspace.js?v=db4e67d';
+import { createDeliveryFromOrder } from '../core/orders.js?v=db4e67d';
+import { vatNumberFromSiren } from '../core/company.js?v=db4e67d';
+import { render } from './render.js?v=db4e67d';
+import { frDate, setWs, today, ui, ws } from './state.js?v=db4e67d';
+import { save, toast } from './store.js?v=db4e67d';
+import { resetDemoQueue } from './caisse-offline.js?v=db4e67d';
+import { CGV_TEMPLATE } from '../core/quote-terms.js?v=db4e67d';
+import { markQuote, recordQuoteSent } from '../core/quote-status.js?v=db4e67d';
 
 // ------------------------------------------------------------------ démonstration
 

@@ -2,32 +2,32 @@
  * Événements du document : saisie, changement, clavier, formulaires, clics, navigation.
  */
 
-import { isValidSiren } from '../../core/invoices.js?v=1dc2b5f';
-import { addressProblem, identityFromForm } from '../../core/company-identity.js?v=1dc2b5f';
-import { parseEuros } from '../../core/money.js?v=1dc2b5f';
-import { knownVatOnDebits } from '../../core/purchases.js?v=1dc2b5f';
-import { usualVatRate } from '../../core/pcg.js?v=1dc2b5f';
-import { findCatalogItem } from '../../core/catalog.js?v=1dc2b5f';
-import * as cloud from '../cloud.js?v=1dc2b5f';
-import { html, raw } from '../html.js?v=1dc2b5f';
-import { ICONS } from '../icons.js?v=1dc2b5f';
-import { $, render, searchResults } from '../render.js?v=1dc2b5f';
-import { closeLightbox, featureSlug } from '../site/landing.js?v=1dc2b5f';
-import { cloudState, ui, ws } from '../state.js?v=1dc2b5f';
-import { save, savePrefs, toast } from '../store.js?v=1dc2b5f';
-import { authSubmit } from './auth-submit.js?v=1dc2b5f';
-import { closeNav } from '../ui/mobile-nav.js?v=1dc2b5f';
-import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=1dc2b5f';
-import { readNexusRhFile } from '../views/nexusrh-import.js?v=1dc2b5f';
-import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=1dc2b5f';
-import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=1dc2b5f';
-import { runAction } from './index.js?v=1dc2b5f';
-import { readReceivedInvoices } from '../received-invoices.js?v=1dc2b5f';
-import { catalogSubmit } from './settings.js?v=1dc2b5f';
-import { clientSubmit, readClientsFile } from './clients.js?v=1dc2b5f';
-import { filterClients } from '../views/clients.js?v=1dc2b5f';
-import { pilotageSubmit } from './pilotage.js?v=1dc2b5f';
-import { purchaseSubmit } from './expenses.js?v=1dc2b5f';
+import { isValidSiren } from '../../core/invoices.js?v=db4e67d';
+import { addressProblem, identityFromForm } from '../../core/company-identity.js?v=db4e67d';
+import { parseEuros } from '../../core/money.js?v=db4e67d';
+import { knownVatOnDebits } from '../../core/purchases.js?v=db4e67d';
+import { usualVatRate } from '../../core/pcg.js?v=db4e67d';
+import { findCatalogItem } from '../../core/catalog.js?v=db4e67d';
+import * as cloud from '../cloud.js?v=db4e67d';
+import { html, raw } from '../html.js?v=db4e67d';
+import { ICONS } from '../icons.js?v=db4e67d';
+import { $, render, searchResults } from '../render.js?v=db4e67d';
+import { closeLightbox, featureSlug } from '../site/landing.js?v=db4e67d';
+import { cloudState, ui, ws } from '../state.js?v=db4e67d';
+import { save, savePrefs, toast } from '../store.js?v=db4e67d';
+import { authSubmit } from './auth-submit.js?v=db4e67d';
+import { closeNav } from '../ui/mobile-nav.js?v=db4e67d';
+import { attachTxReceipt, currentBankAccount, importBankFile } from '../views/bank.js?v=db4e67d';
+import { readNexusRhFile } from '../views/nexusrh-import.js?v=db4e67d';
+import { readDiscount, readPrice, totalsBlock } from '../views/invoice-form.js?v=db4e67d';
+import { onboardingAction, readOpeningFile } from '../views/onboarding.js?v=db4e67d';
+import { runAction } from './index.js?v=db4e67d';
+import { readReceivedInvoices } from '../received-invoices.js?v=db4e67d';
+import { catalogSubmit } from './settings.js?v=db4e67d';
+import { clientSubmit, readClientsFile } from './clients.js?v=db4e67d';
+import { filterClients } from '../views/clients.js?v=db4e67d';
+import { pilotageSubmit } from './pilotage.js?v=db4e67d';
+import { purchaseSubmit } from './expenses.js?v=db4e67d';
 
 /** Paramètres › Mon entreprise : premier problème de saisie (champ et message), ou null. */
 export function companyProblem(f, siren) {

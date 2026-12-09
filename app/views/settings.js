@@ -2,26 +2,26 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=1dc2b5f';
-import { isMicro } from '../render.js?v=1dc2b5f';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=1dc2b5f';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=1dc2b5f';
-import { catalogCategories } from '../../core/catalog.js?v=1dc2b5f';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=1dc2b5f';
-import { ICONS } from '../icons.js?v=1dc2b5f';
-import { badge, viewHeader } from '../ui/common.js?v=1dc2b5f';
-import * as cloud from '../cloud.js?v=1dc2b5f';
-import { render } from '../render.js?v=1dc2b5f';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=1dc2b5f';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=1dc2b5f';
-import { normalizeIban } from '../../core/epc.js?v=1dc2b5f';
-import { stockPanel } from './pilotage.js?v=1dc2b5f';
-import { caisseSettingsTab } from './caisse-settings.js?v=1dc2b5f';
-import { alertsSettingsTab } from './alerts-settings.js?v=1dc2b5f';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=1dc2b5f';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=1dc2b5f';
-import { REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=1dc2b5f';
-import { salesTermsTab } from './sales-terms-settings.js?v=1dc2b5f';
+import { field, html, opt, raw } from '../html.js?v=db4e67d';
+import { isMicro } from '../render.js?v=db4e67d';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=db4e67d';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=db4e67d';
+import { catalogCategories } from '../../core/catalog.js?v=db4e67d';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=db4e67d';
+import { ICONS } from '../icons.js?v=db4e67d';
+import { badge, viewHeader } from '../ui/common.js?v=db4e67d';
+import * as cloud from '../cloud.js?v=db4e67d';
+import { render } from '../render.js?v=db4e67d';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=db4e67d';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=db4e67d';
+import { normalizeIban } from '../../core/epc.js?v=db4e67d';
+import { stockPanel } from './pilotage.js?v=db4e67d';
+import { caisseSettingsTab } from './caisse-settings.js?v=db4e67d';
+import { alertsSettingsTab } from './alerts-settings.js?v=db4e67d';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=db4e67d';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=db4e67d';
+import { REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=db4e67d';
+import { salesTermsTab } from './sales-terms-settings.js?v=db4e67d';
 
 // ------------------------------------------------------------------ paramètres
 

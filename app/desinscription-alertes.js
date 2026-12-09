@@ -6,8 +6,8 @@
  * réactiver dans Paramètres › Alertes par e-mail.
  */
 
-import { publicRpc as rpc } from './public-rpc.js?v=1dc2b5f';
-import { html } from './html.js?v=1dc2b5f';
+import { publicRpc as rpc } from './public-rpc.js?v=db4e67d';
+import { html } from './html.js?v=db4e67d';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);

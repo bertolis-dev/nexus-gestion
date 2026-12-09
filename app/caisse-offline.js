@@ -6,15 +6,15 @@
  * hors connexion se désactive avec un message clair ; la démonstration simule le serveur localement.
  */
 
-import { OfflineQueue, offlineAllowed, offlineEntry, offlineTrace, provisionalSales } from '../core/pos/offline.js?v=1dc2b5f';
-import { unitTtcOf } from '../core/pos/cart.js?v=1dc2b5f';
-import * as caisse from './caisse-cloud.js?v=1dc2b5f';
-import { isTransient } from './cloud.js?v=1dc2b5f';
-import { posRegister } from './caisse-state.js?v=1dc2b5f';
-import { render } from './render.js?v=1dc2b5f';
-import { cloudState, ui, ws } from './state.js?v=1dc2b5f';
-import { save, toast } from './store.js?v=1dc2b5f';
-import { serverHas } from './capabilities.js?v=1dc2b5f';
+import { OfflineQueue, offlineAllowed, offlineEntry, offlineTrace, provisionalSales } from '../core/pos/offline.js?v=db4e67d';
+import { unitTtcOf } from '../core/pos/cart.js?v=db4e67d';
+import * as caisse from './caisse-cloud.js?v=db4e67d';
+import { isTransient } from './cloud.js?v=db4e67d';
+import { posRegister } from './caisse-state.js?v=db4e67d';
+import { render } from './render.js?v=db4e67d';
+import { cloudState, ui, ws } from './state.js?v=db4e67d';
+import { save, toast } from './store.js?v=db4e67d';
+import { serverHas } from './capabilities.js?v=db4e67d';
 
 const DB = 'nexus-caisse';
 const STORE = 'files';

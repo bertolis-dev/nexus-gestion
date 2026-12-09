@@ -3820,3 +3820,23 @@ form.card > .issues-box + .form-section > .form-subsection-title {
 .invoice-sheet .terms-preview .terms-text {
   color: #5f6673;
 }
+
+/* Aperçu (et impression) d'une facture ou d'un devis : logo de l'entreprise à gauche du nom, comme sur le PDF. */
+.sheet-issuer {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.sheet-logo {
+  max-height: 48px;
+  max-width: 140px;
+  object-fit: contain;
+  flex: none;
+}
+@media (max-width: 600px) {
+  .sheet-issuer {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

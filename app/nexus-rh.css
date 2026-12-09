@@ -2342,7 +2342,8 @@ textarea.input {
 }
 
 @media print {
-  body *:not(:has(.print-area)):not(.print-area):not(.print-area *) {
+  /* Seulement quand la page désigne une zone à imprimer ; sinon la page entière s’imprime (sans menus). */
+  body:has(.print-area) *:not(:has(.print-area)):not(.print-area):not(.print-area *) {
     display: none !important;
   }
 

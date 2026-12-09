@@ -3,11 +3,11 @@
  * confirmation, nouveau mot de passe, code de double authentification.
  */
 
-import * as cloud from '../cloud.js?v=1dc2b5f';
-import { render } from '../render.js?v=1dc2b5f';
-import { cloudState, ui } from '../state.js?v=1dc2b5f';
-import { toast } from '../store.js?v=1dc2b5f';
-import { enterAccount } from '../sync-ui.js?v=1dc2b5f';
+import * as cloud from '../cloud.js?v=db4e67d';
+import { render } from '../render.js?v=db4e67d';
+import { cloudState, ui } from '../state.js?v=db4e67d';
+import { toast } from '../store.js?v=db4e67d';
+import { enterAccount } from '../sync-ui.js?v=db4e67d';
 
 const AUTH_FORMS = ['login', 'signup', 'forgot', 'resend', 'new-password'];
 

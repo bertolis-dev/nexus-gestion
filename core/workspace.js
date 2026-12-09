@@ -4,18 +4,18 @@
  * Sans DOM ni stockage : l'interface (app/) le sérialise, les tests l'utilisent tel quel.
  */
 
-import { buildChart, categoryById } from './pcg.js?v=1dc2b5f';
-import { Ledger } from './ledger.js?v=1dc2b5f';
-import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=1dc2b5f';
-import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=1dc2b5f';
-import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=1dc2b5f';
+import { buildChart, categoryById } from './pcg.js?v=db4e67d';
+import { Ledger } from './ledger.js?v=db4e67d';
+import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=db4e67d';
+import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=db4e67d';
+import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=db4e67d';
 export { DEFAULT_BANK_ACCOUNT };
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=1dc2b5f';
-import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=1dc2b5f';
-import { openingEntry } from './fecimport.js?v=1dc2b5f';
-import { creditTargetsAsset } from './assets.js?v=1dc2b5f';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=1dc2b5f';
-import { SCHEMA_VERSION, migrateState } from './schema.js?v=1dc2b5f';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=db4e67d';
+import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=db4e67d';
+import { openingEntry } from './fecimport.js?v=db4e67d';
+import { creditTargetsAsset } from './assets.js?v=db4e67d';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=db4e67d';
+import { SCHEMA_VERSION, migrateState } from './schema.js?v=db4e67d';
 
 /** Entrées d'argent sans facture de vente, proposées en langage courant. */
 export const INCOME_CATEGORIES = [
@@ -61,21 +61,21 @@ export function combineEstimates(list) {
 
 export const MAX_BANK_ACCOUNTS = 10;
 
-import { recurringMethods } from './workspace/recurring.js?v=1dc2b5f';
-import { vatMethods } from './workspace/vat.js?v=1dc2b5f';
-import { receiptVatMethods } from './workspace/receipt-vat.js?v=1dc2b5f';
-import { paymentVatMethods } from './workspace/payment-vat.js?v=1dc2b5f';
-import { nexusRhMethods } from './workspace/nexusrh.js?v=1dc2b5f';
-import { letteringMethods } from './workspace/lettering.js?v=1dc2b5f';
-import { closingMethods } from './workspace/closing.js?v=1dc2b5f';
-import { pilotageMethods } from './workspace/pilotage.js?v=1dc2b5f';
-import { rebillMethods } from './workspace/rebill.js?v=1dc2b5f';
-import { creditMethods } from './workspace/credit.js?v=1dc2b5f';
-import { emptyPos, posMethods } from './workspace/pos.js?v=1dc2b5f';
-import { microMethods } from './workspace/micro.js?v=1dc2b5f';
-import { depositMethods } from './deposit.js?v=1dc2b5f';
-import { categorizationMethods, learnRule } from './categorization.js?v=1dc2b5f';
-import { reminderMethods } from './reminders.js?v=1dc2b5f';
+import { recurringMethods } from './workspace/recurring.js?v=db4e67d';
+import { vatMethods } from './workspace/vat.js?v=db4e67d';
+import { receiptVatMethods } from './workspace/receipt-vat.js?v=db4e67d';
+import { paymentVatMethods } from './workspace/payment-vat.js?v=db4e67d';
+import { nexusRhMethods } from './workspace/nexusrh.js?v=db4e67d';
+import { letteringMethods } from './workspace/lettering.js?v=db4e67d';
+import { closingMethods } from './workspace/closing.js?v=db4e67d';
+import { pilotageMethods } from './workspace/pilotage.js?v=db4e67d';
+import { rebillMethods } from './workspace/rebill.js?v=db4e67d';
+import { creditMethods } from './workspace/credit.js?v=db4e67d';
+import { emptyPos, posMethods } from './workspace/pos.js?v=db4e67d';
+import { microMethods } from './workspace/micro.js?v=db4e67d';
+import { depositMethods } from './deposit.js?v=db4e67d';
+import { categorizationMethods, learnRule } from './categorization.js?v=db4e67d';
+import { reminderMethods } from './reminders.js?v=db4e67d';
 
 export class Workspace {
   constructor({ company, state: saved = {}, now, newId } = {}) {
