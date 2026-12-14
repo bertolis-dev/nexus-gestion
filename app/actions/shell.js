@@ -2,16 +2,16 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=c6ab247';
-import { removeDemo } from '../demo-store.js?v=c6ab247';
-import { $, render, renderApp } from '../render.js?v=c6ab247';
-import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=c6ab247';
-import { download, setTheme, toast } from '../store.js?v=c6ab247';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=c6ab247';
-import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=c6ab247';
-import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=c6ab247';
-import { dropSnapshots } from '../caisse-snapshot.js?v=c6ab247';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=c6ab247';
+import * as cloud from '../cloud.js?v=f1ad31e';
+import { removeDemo } from '../demo-store.js?v=f1ad31e';
+import { $, render, renderApp } from '../render.js?v=f1ad31e';
+import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=f1ad31e';
+import { download, setTheme, toast } from '../store.js?v=f1ad31e';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=f1ad31e';
+import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=f1ad31e';
+import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=f1ad31e';
+import { dropSnapshots } from '../caisse-snapshot.js?v=f1ad31e';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=f1ad31e';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {

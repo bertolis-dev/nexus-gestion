@@ -2,12 +2,12 @@
  * Écran « compta ».
  */
 
-import { JOURNALS } from '../../core/ledger.js?v=c6ab247';
-import { generalLedger, journalReport, trialBalance } from '../../core/reports.js?v=c6ab247';
-import { field, html, raw } from '../html.js?v=c6ab247';
-import { eur, frDate, today, ui, ws } from '../state.js?v=c6ab247';
-import { badge, viewHeader } from '../ui/common.js?v=c6ab247';
-import { archivesView } from './archives.js?v=c6ab247';
+import { JOURNALS } from '../../core/ledger.js?v=f1ad31e';
+import { generalLedger, journalReport, trialBalance } from '../../core/reports.js?v=f1ad31e';
+import { field, html, raw } from '../html.js?v=f1ad31e';
+import { eur, frDate, today, ui, ws } from '../state.js?v=f1ad31e';
+import { badge, viewHeader } from '../ui/common.js?v=f1ad31e';
+import { archivesView } from './archives.js?v=f1ad31e';
 
 // ------------------------------------------------------------------ comptabilité (mode avancé)
 

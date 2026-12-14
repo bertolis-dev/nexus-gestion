@@ -3,22 +3,22 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=c6ab247';
-import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=c6ab247';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=c6ab247';
-import { invoicePaymentQr } from '../../core/epc.js?v=c6ab247';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c6ab247';
-import { html } from '../html.js?v=c6ab247';
-import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c6ab247';
-import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=c6ab247';
-import { docColorPicker } from '../ui/doc-color.js?v=c6ab247';
-import { isUnconfirmed } from '../sync-ui.js?v=c6ab247';
-import { badge, viewHeader } from '../ui/common.js?v=c6ab247';
-import { qrSvg } from '../ui/qr.js?v=c6ab247';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=c6ab247';
-import { lifecycleCard } from './expenses.js?v=c6ab247';
-import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=c6ab247';
-import { rebillNotice } from './rebill.js?v=c6ab247';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=f1ad31e';
+import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=f1ad31e';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=f1ad31e';
+import { invoicePaymentQr } from '../../core/epc.js?v=f1ad31e';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=f1ad31e';
+import { html } from '../html.js?v=f1ad31e';
+import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=f1ad31e';
+import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=f1ad31e';
+import { docColorPicker } from '../ui/doc-color.js?v=f1ad31e';
+import { isUnconfirmed } from '../sync-ui.js?v=f1ad31e';
+import { badge, viewHeader } from '../ui/common.js?v=f1ad31e';
+import { qrSvg } from '../ui/qr.js?v=f1ad31e';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=f1ad31e';
+import { lifecycleCard } from './expenses.js?v=f1ad31e';
+import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=f1ad31e';
+import { rebillNotice } from './rebill.js?v=f1ad31e';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {

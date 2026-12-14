@@ -4,8 +4,8 @@
  * annoncé, couleur choisie signalée aussi par une coche et par son nom écrit (jamais par la seule couleur).
  */
 
-import { DOC_COLORS, docColor } from '../../core/doc-colors.js?v=c6ab247';
-import { html, raw } from '../html.js?v=c6ab247';
+import { DOC_COLORS, docColor } from '../../core/doc-colors.js?v=f1ad31e';
+import { html, raw } from '../html.js?v=f1ad31e';
 
 /**
  * @param {object} p

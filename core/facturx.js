@@ -7,7 +7,7 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=c6ab247';
+import { issuerName } from './invoices.js?v=f1ad31e';
 import {
   descriptionPoints,
   docDate,
@@ -20,10 +20,10 @@ import {
   lineDiscount,
   natureLine,
   printedMentions,
-} from './doc-i18n.js?v=c6ab247';
-import { identificationLine, issuerNameParts } from './company-identity.js?v=c6ab247';
-import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=c6ab247';
-import { DEFAULT_DOC_COLOR, pdfColors } from './doc-colors.js?v=c6ab247';
+} from './doc-i18n.js?v=f1ad31e';
+import { identificationLine, issuerNameParts } from './company-identity.js?v=f1ad31e';
+import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=f1ad31e';
+import { DEFAULT_DOC_COLOR, pdfColors } from './doc-colors.js?v=f1ad31e';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';

@@ -4,14 +4,14 @@
  * imprimable. Règles : core/pos/offline.js ; file et envoi : caisse-offline.js.
  */
 
-import { issuerName } from '../../core/invoices.js?v=c6ab247';
-import { PAY_LABELS } from '../../core/pos/payments.js?v=c6ab247';
-import { lineTtc } from '../../core/pos/cart.js?v=c6ab247';
-import { html } from '../html.js?v=c6ab247';
-import { eur, ws } from '../state.js?v=c6ab247';
-import { icon, viewHeader } from '../ui/common.js?v=c6ab247';
-import { posRegister, posState } from '../caisse-state.js?v=c6ab247';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineQueue, offlineReady, refreshPending, waitingSales } from '../caisse-offline.js?v=c6ab247';
+import { issuerName } from '../../core/invoices.js?v=f1ad31e';
+import { PAY_LABELS } from '../../core/pos/payments.js?v=f1ad31e';
+import { lineTtc } from '../../core/pos/cart.js?v=f1ad31e';
+import { html } from '../html.js?v=f1ad31e';
+import { eur, ws } from '../state.js?v=f1ad31e';
+import { icon, viewHeader } from '../ui/common.js?v=f1ad31e';
+import { posRegister, posState } from '../caisse-state.js?v=f1ad31e';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineQueue, offlineReady, refreshPending, waitingSales } from '../caisse-offline.js?v=f1ad31e';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
