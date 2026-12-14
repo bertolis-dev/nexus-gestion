@@ -2,20 +2,22 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=946f714';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=946f714';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=946f714';
-import { parseEuros } from '../../core/money.js?v=946f714';
-import { field, html, opt, raw } from '../html.js?v=946f714';
-import { ICONS } from '../icons.js?v=946f714';
-import { issueLink } from '../render.js?v=946f714';
-import { eur, pct, today, ui, ws } from '../state.js?v=946f714';
-import { save } from '../store.js?v=946f714';
-import { viewHeader } from '../ui/common.js?v=946f714';
-import { NEW_DOC_ROUTES } from './sales.js?v=946f714';
-import { rebillNotice } from './rebill.js?v=946f714';
-import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=946f714';
-import { checklistBox } from './quote-card.js?v=946f714';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=c6ab247';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=c6ab247';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=c6ab247';
+import { parseEuros } from '../../core/money.js?v=c6ab247';
+import { field, html, opt, raw } from '../html.js?v=c6ab247';
+import { ICONS } from '../icons.js?v=c6ab247';
+import { issueLink } from '../render.js?v=c6ab247';
+import { eur, pct, today, ui, ws } from '../state.js?v=c6ab247';
+import { save } from '../store.js?v=c6ab247';
+import { viewHeader } from '../ui/common.js?v=c6ab247';
+import { NEW_DOC_ROUTES } from './sales.js?v=c6ab247';
+import { rebillNotice } from './rebill.js?v=c6ab247';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=c6ab247';
+import { checklistBox } from './quote-card.js?v=c6ab247';
+import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=c6ab247';
+import { docColorPicker } from '../ui/doc-color.js?v=c6ab247';
 
 export function emptyLine() {
   return {
@@ -122,6 +124,8 @@ export function draftInvoiceData() {
     offPremises: (d.type === 'quote' && d.offPremises && draftClient()?.type === 'B2C') || undefined,
     // CGV jointes : choix fait sur la pièce, sinon le réglage de l'entreprise (Paramètres › Conditions de vente).
     ...(typeof d.attachTerms === 'boolean' ? { attachTerms: d.attachTerms } : {}),
+    // Couleur du document : choix fait sur la pièce, sinon la couleur par défaut de l'entreprise.
+    ...(isDocColor(d.docColor) ? { docColor: d.docColor } : {}),
   };
 }
 
@@ -282,6 +286,11 @@ export function viewInvoiceForm(arg) {
           }
         </div>
         ${d.orderRef ? html`<p class="form-hint">Selon le bon de commande ${d.orderRef}.</p>` : ''}
+        ${docColorPicker({
+          selected: isDocColor(d.docColor) ? d.docColor : companyDocColor(ws.company),
+          name: 'docColor',
+          hint: 'Présentation seulement (PDF, impression, signature en ligne) : modifiable même après l’émission. Couleur par défaut : Paramètres › Conditions de vente.',
+        })}
         ${field(
           d.type === 'quote' ? 'Description de la prestation / objet du devis' : 'Description de la prestation',
           html`<textarea

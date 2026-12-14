@@ -2,12 +2,15 @@
  * Paramètres › Conditions de vente : conditions générales de vente rédigées par l'entreprise (modèle de
  * départ à adapter et à faire relire), jointes aux devis et/ou aux factures ; mentions commerciales des
  * devis (conditions de paiement, acompte, devis gratuit ou payant, frais de déplacement) ; assurance
- * professionnelle obligatoire des artisans du bâtiment (loi n° 96-603, art. 22-2).
+ * professionnelle obligatoire des artisans du bâtiment (loi n° 96-603, art. 22-2) ; couleur par défaut
+ * des nouveaux devis et factures (core/doc-colors.js).
  */
 
-import { salesTerms } from '../../core/quote-terms.js?v=946f714';
-import { field, html, opt, raw } from '../html.js?v=946f714';
-import { cloudState, ui, ws } from '../state.js?v=946f714';
+import { salesTerms } from '../../core/quote-terms.js?v=c6ab247';
+import { companyDocColor } from '../../core/doc-colors.js?v=c6ab247';
+import { docColorPicker } from '../ui/doc-color.js?v=c6ab247';
+import { field, html, opt, raw } from '../html.js?v=c6ab247';
+import { cloudState, ui, ws } from '../state.js?v=c6ab247';
 
 const ownerOnly = () => !ui.demo && Boolean(cloudState.role) && cloudState.role !== 'dirigeant';
 const check = (name, on, label) =>
@@ -20,7 +23,15 @@ export function salesTermsTab() {
   return html`${ownerOnly() ? html`<div class="notice-gold">Ces réglages sont modifiables par le dirigeant de l’entreprise uniquement.</div>` : ''}
     <form class="card" data-form="sales-terms" style="display:flex;flex-direction:column;gap:14px;min-width:0">
       <fieldset class="settings-fieldset" style="display:flex;flex-direction:column;gap:14px;min-width:0" ${ownerOnly() ? raw('disabled') : ''}>
-        <h2>Conditions générales de vente</h2>
+        <h2>Couleur de vos documents</h2>
+        ${docColorPicker({
+          selected: companyDocColor(ws.company),
+          name: 'docColorDefault',
+          legend: 'Couleur par défaut des devis et factures',
+          hint: 'Appliquée aux nouvelles pièces (bandeau du tableau, titre, nom, total). Chaque devis ou facture peut ensuite prendre une autre couleur, même après son émission ; les pièces déjà émises gardent la leur.',
+        })}
+
+        <h2 style="margin-top:8px">Conditions générales de vente</h2>
         <p class="text-muted" style="margin:0">
           Imprimées sur une page à part à la fin du PDF, avec la mention « Conditions générales de vente jointes » en page 1. Sur la page de signature en ligne,
           le client les lit et les accepte avec le devis. Le texte est figé avec chaque pièce émise : le modifier ne change pas les devis déjà envoyés.

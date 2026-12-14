@@ -4,19 +4,20 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=946f714';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=946f714';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=946f714';
-import { tradeZone } from './countries.js?v=946f714';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=946f714';
-import { addDays } from './dates.js?v=946f714';
-import { legalMentions } from './mentions.js?v=946f714';
-import { salesTerms, termsAttached } from './quote-terms.js?v=946f714';
-import { vatSplit } from './invoice-vat.js?v=946f714';
-import { docLang } from './doc-i18n.js?v=946f714';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=c6ab247';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=c6ab247';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=c6ab247';
+import { tradeZone } from './countries.js?v=c6ab247';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=c6ab247';
+import { addDays } from './dates.js?v=c6ab247';
+import { legalMentions } from './mentions.js?v=c6ab247';
+import { salesTerms, termsAttached } from './quote-terms.js?v=c6ab247';
+import { vatSplit } from './invoice-vat.js?v=c6ab247';
+import { docLang } from './doc-i18n.js?v=c6ab247';
+import { inheritedColor, pinIssuedColor } from './doc-colors.js?v=c6ab247';
 
-export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=946f714';
-export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=946f714';
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=c6ab247';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=c6ab247';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 
@@ -298,8 +299,10 @@ export class InvoiceBook {
           );
       }
     }
+    // Couleur du document : présentation, hors de la pièce figée (voir core/doc-colors.js).
+    const { docColor: _docColor, ...content } = draft;
     const issued = {
-      ...draft,
+      ...content,
       status: 'issued',
       number: documentNumber(draft.series, year, n),
       issuer: structuredClone({
@@ -312,6 +315,8 @@ export class InvoiceBook {
         autoReminders: undefined,
         ...{ timeEntries: undefined, stockMoves: undefined, budget: undefined, vatReturns: undefined, urssafDeclarations: undefined, toRebill: undefined },
         salesTerms: undefined,
+        docColor: undefined,
+        docColors: undefined,
       }),
       operationNature: operationNature(draft.lines),
       mentions: legalMentions(draft, this.company),
@@ -329,6 +334,9 @@ export class InvoiceBook {
       issued.entryId = ledger.addDraft(invoiceEntry(issued, this.company, { creditOfDeposit })).id;
     }
     this.counters[key] = n;
+    // Couleur du document reportée dans les réglages de l'entreprise (core/doc-colors.js) ; `docColorsLocked` :
+    // compte qui ne peut pas enregistrer ce réglage (serveur sans la migration 0042), pièce en bleu marine.
+    pinIssuedColor(this.company, draft, issued, { store: !this.docColorsLocked });
     this.invoices[idx] = deepFreeze(issued);
     return this.invoices[idx];
   }
@@ -385,6 +393,7 @@ export class InvoiceBook {
       ...(q.lang ? { lang: q.lang } : {}),
       // Description de la prestation reprise ; les descriptions détaillées suivent les lignes.
       ...(q.description ? { description: q.description } : {}),
+      ...inheritedColor(this.company, q), // couleur du devis
     });
   }
 

@@ -5,17 +5,18 @@
  * établissement), filtre de la liste des devis, réglages des conditions de vente.
  */
 
-import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=946f714';
-import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=946f714';
-import { invoiceEmail } from '../../core/reminders.js?v=946f714';
-import * as cloud from '../cloud.js?v=946f714';
-import { explainEmailError } from '../email-errors.js?v=946f714';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=946f714';
-import { render } from '../render.js?v=946f714';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=946f714';
-import { download, save, toast } from '../store.js?v=946f714';
-import { serverReady, signatureUrl } from '../ventes-server.js?v=946f714';
-import { emailReadyNow } from '../sync-ui.js?v=946f714';
+import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=c6ab247';
+import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=c6ab247';
+import { invoiceEmail } from '../../core/reminders.js?v=c6ab247';
+import { DEFAULT_DOC_COLOR, isDocColor } from '../../core/doc-colors.js?v=c6ab247';
+import * as cloud from '../cloud.js?v=c6ab247';
+import { explainEmailError } from '../email-errors.js?v=c6ab247';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=c6ab247';
+import { render } from '../render.js?v=c6ab247';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=c6ab247';
+import { download, save, toast } from '../store.js?v=c6ab247';
+import { serverReady, signatureUrl } from '../ventes-server.js?v=c6ab247';
+import { emailReadyNow } from '../sync-ui.js?v=c6ab247';
 
 /** Envoi enregistré dans l'historique du devis (cycle de vie, synchronisé). */
 function logSent(id, detail) {
@@ -171,6 +172,9 @@ if (typeof document !== 'undefined') {
       if (err instanceof SalesTermsError) return toast(err.message, true);
       throw err;
     }
+    // Couleur par défaut des nouvelles pièces (le bleu marine historique n'est pas enregistré).
+    if (isDocColor(f.docColorDefault) && f.docColorDefault !== DEFAULT_DOC_COLOR) ws.company.docColor = f.docColorDefault;
+    else delete ws.company.docColor;
     save();
     render();
     toast('Conditions de vente enregistrées : elles s’appliquent aux prochains devis et factures émis.');

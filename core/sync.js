@@ -75,9 +75,10 @@ export function entryPayload(e, meta) {
 
 /**
  * Champs des brouillons de vente ajoutés par la langue du document, les bons et le devis complet
- * (description de la prestation, délai d'exécution, vente hors établissement) : gardés dans `extra`.
+ * (description de la prestation, délai d'exécution, vente hors établissement) et la couleur du document
+ * (core/doc-colors.js) : gardés dans `extra`.
  */
-export const DRAFT_SALES_KEYS = ['lang', 'orderRef', 'deliveryRefs', 'clientRef', 'orderDirection', 'description', 'executionDelay', 'offPremises'];
+export const DRAFT_SALES_KEYS = ['lang', 'orderRef', 'deliveryRefs', 'clientRef', 'orderDirection', 'description', 'executionDelay', 'offPremises', 'docColor'];
 
 export function invoiceDraftRow(inv, meta) {
   return {
@@ -207,9 +208,12 @@ const settlementKey = (r) => `${r.doc_kind}|${r.doc_id}|${r.entry_id}|${r.line_i
 
 // ------------------------------------------------------------------ plan
 
-/** Instantané figé d'une facture émise, stocké tel quel dans invoices.issued. */
+/**
+ * Instantané figé d'une facture émise, stocké tel quel dans invoices.issued. Jamais la couleur du
+ * document (présentation, réglage `docColors` de l'entreprise) : l'empreinte du devis n'en dépend pas.
+ */
 export function issuedSnapshot(inv) {
-  const { id, status, ...rest } = inv;
+  const { id, status, docColor, ...rest } = inv;
   return rest;
 }
 
@@ -357,7 +361,7 @@ export function planSync(before, after, meta) {
   return ops;
 }
 
-export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=946f714';
+export { ledgerStateFromRows, stateFromRows } from './sync-state.js?v=c6ab247';
 
 export function applySyncResult(ws, op, result) {
   if (op.kind !== 'rpc' || op.fn !== 'save_draft_entry' || !result || typeof result !== 'object' || result.seq == null) return false;

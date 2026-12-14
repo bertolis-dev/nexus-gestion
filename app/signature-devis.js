@@ -4,13 +4,16 @@
  * accord » en tapant son nom. La base enregistre la date et l'heure, le nom saisi et l'empreinte
  * SHA-256 du devis accepté (migration 0039). Le secret du lien est dans le fragment (#) de
  * l'adresse : il n'est envoyé qu'aux fonctions quote_signature / sign_quote, jamais dans un journal.
+ * Couleur du devis (migration 0042, hors de l'empreinte) : page et PDF dans la couleur choisie par le
+ * fournisseur ; sans elle, bleu marine.
  */
 
-import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=946f714';
-import { html } from './html.js?v=946f714';
-import { descriptionPoints, docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=946f714';
-import { lineHt } from '../core/invoices.js?v=946f714';
-import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=946f714';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=c6ab247';
+import { html } from './html.js?v=c6ab247';
+import { descriptionPoints, docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=c6ab247';
+import { lineHt } from '../core/invoices.js?v=c6ab247';
+import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=c6ab247';
+import { cssVars, isDocColor } from '../core/doc-colors.js?v=c6ab247';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -88,7 +91,8 @@ function quoteSheet(q, lang) {
   const L = docLabels(lang);
   const m = (c) => docMoney(c, lang);
   const exempt = q.totals.vatBreakdown.every((v) => v.rateBp === 0);
-  return html`<div class="card signature-quote" lang="${lang}">
+  const colored = isDocColor(data.docColor);
+  return html`<div class="card signature-quote${colored ? ' doc-colored' : ''}" lang="${lang}" ${colored ? html`style="${cssVars(data.docColor)}"` : ''}>
     <div class="portal-doc-head">
       <div>
         <h2 style="margin:0">${L.titles.quote} ${q.number}</h2>
@@ -238,8 +242,8 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=946f714');
-    const bytes = await invoicePdf(q, q.issuer, {});
+    const { invoicePdf } = await import('./facturx-ui.js?v=c6ab247');
+    const bytes = await invoicePdf(q, q.issuer, { docColor: isDocColor(data.docColor) ? data.docColor : undefined });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });
     document.body.append(a);

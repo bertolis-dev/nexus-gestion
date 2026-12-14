@@ -3,20 +3,20 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=946f714';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=946f714';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=946f714';
-import { field, html, opt, raw } from '../html.js?v=946f714';
-import { ICONS } from '../icons.js?v=946f714';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=946f714';
-import { save, toast } from '../store.js?v=946f714';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=946f714';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=946f714';
-import { viewInvoiceForm } from './invoice-form.js?v=946f714';
-import { viewInvoice } from './sales-doc.js?v=946f714';
-import { quoteBadge, quoteStatusOf } from './quote-card.js?v=946f714';
-import { depositCard } from './deposit.js?v=946f714';
-import { viewTime } from './pilotage.js?v=946f714';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=c6ab247';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=c6ab247';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=c6ab247';
+import { field, html, opt, raw } from '../html.js?v=c6ab247';
+import { ICONS } from '../icons.js?v=c6ab247';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=c6ab247';
+import { save, toast } from '../store.js?v=c6ab247';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=c6ab247';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=c6ab247';
+import { viewInvoiceForm } from './invoice-form.js?v=c6ab247';
+import { viewInvoice } from './sales-doc.js?v=c6ab247';
+import { quoteBadge, quoteStatusOf } from './quote-card.js?v=c6ab247';
+import { depositCard } from './deposit.js?v=c6ab247';
+import { viewTime } from './pilotage.js?v=c6ab247';
 
 export { viewInvoice };
 

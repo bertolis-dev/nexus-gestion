@@ -2,9 +2,9 @@
  * État partagé de l'interface : entreprise affichée, écran, mode connecté, formats d'affichage.
  */
 
-import { todayParis } from '../core/dates.js?v=946f714';
-import { formatEuros } from '../core/money.js?v=946f714';
-import { getDemo, removeDemo, setDemo } from './demo-store.js?v=946f714';
+import { todayParis } from '../core/dates.js?v=c6ab247';
+import { formatEuros } from '../core/money.js?v=c6ab247';
+import { getDemo, removeDemo, setDemo } from './demo-store.js?v=c6ab247';
 
 /**
  * Nexus Gestion — interface (lot 1).
@@ -42,8 +42,16 @@ export const newId = () => crypto.randomUUID();
 
 export let ws = null;
 
-/** Remplace l'entreprise affichée (démonstration, chargement, déconnexion). */
-export const setWs = (next) => (ws = next);
+/**
+ * Remplace l'entreprise affichée (démonstration, chargement, déconnexion). Couleur des pièces émises
+ * (réglage « docColors ») : sans la migration 0042, seul le dirigeant peut l'enregistrer ; pour les
+ * autres comptes, une pièce émise reste en bleu marine (core/doc-colors.js).
+ */
+export const setWs = (next) => {
+  ws = next;
+  if (ws?.book) Object.defineProperty(ws.book, 'docColorsLocked', { get: () => !canStoreDocColors(), configurable: true });
+  return ws;
+};
 
 /** Mode connecté : structure en base, file d'envoi, dernier état envoyé. */
 export const cloudState = { session: null, meta: null, outbox: null, synced: null, documents: [], emailReady: false, status: { pending: 0, error: null } };
@@ -123,6 +131,8 @@ export const frDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateSt
 
 /** Rôle dans l'entreprise (démonstration : tout est permis). Mêmes règles que la base. */
 export const isDirigeant = () => ui.demo || (cloudState.role || 'dirigeant') === 'dirigeant';
+/** Couleur d'une pièce émise enregistrable : dirigeant, ou serveur avec la migration 0042 (allow-list). */
+export const canStoreDocColors = () => ui.demo || isDirigeant() || cloudState.caps?.docColors === true;
 /** Émettre, valider, clôturer : dirigeant ou expert-comptable (can_validate). */
 export const canValidate = () => ui.demo || ['dirigeant', 'expert'].includes(cloudState.role || 'dirigeant');
 

@@ -3,8 +3,8 @@
  * clos). Séparé de core/sync.js (état → opérations) ; réexporté par lui.
  */
 
-import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=946f714';
-import { parisDateOf } from './dates.js?v=946f714';
+import { DEFAULT_BANK_ACCOUNT } from './bank.js?v=c6ab247';
+import { parisDateOf } from './dates.js?v=c6ab247';
 
 // ------------------------------------------------------------------ lignes → état
 
@@ -55,6 +55,8 @@ function draftFromRow(i) {
     'description',
     'executionDelay',
     'offPremises',
+    // Couleur du document (core/doc-colors.js).
+    'docColor',
   ])
     if (x[k]) draft[k] = x[k];
   if (typeof x.attachTerms === 'boolean') draft.attachTerms = x.attachTerms;

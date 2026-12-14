@@ -3,20 +3,22 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=946f714';
-import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=946f714';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=946f714';
-import { invoicePaymentQr } from '../../core/epc.js?v=946f714';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=946f714';
-import { html } from '../html.js?v=946f714';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=946f714';
-import { isUnconfirmed } from '../sync-ui.js?v=946f714';
-import { badge, viewHeader } from '../ui/common.js?v=946f714';
-import { qrSvg } from '../ui/qr.js?v=946f714';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=946f714';
-import { lifecycleCard } from './expenses.js?v=946f714';
-import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=946f714';
-import { rebillNotice } from './rebill.js?v=946f714';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=c6ab247';
+import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=c6ab247';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=c6ab247';
+import { invoicePaymentQr } from '../../core/epc.js?v=c6ab247';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c6ab247';
+import { html } from '../html.js?v=c6ab247';
+import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c6ab247';
+import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=c6ab247';
+import { docColorPicker } from '../ui/doc-color.js?v=c6ab247';
+import { isUnconfirmed } from '../sync-ui.js?v=c6ab247';
+import { badge, viewHeader } from '../ui/common.js?v=c6ab247';
+import { qrSvg } from '../ui/qr.js?v=c6ab247';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=c6ab247';
+import { lifecycleCard } from './expenses.js?v=c6ab247';
+import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=c6ab247';
+import { rebillNotice } from './rebill.js?v=c6ab247';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {
@@ -30,6 +32,26 @@ function paymentQrBlock(inv, company, outstanding) {
         Scannez ce code avec l’application de votre banque : bénéficiaire, IBAN, montant (${eur(outstanding)}) et référence sont pré-remplis.
       </p>
     </div>
+  </div>`;
+}
+
+/** Couleur de la pièce : changée tout de suite, aperçu, PDF, impression et signature en ligne compris. */
+function colorCard(inv, name) {
+  const issued = inv.status === 'issued';
+  const locked = issued && !canStoreDocColors();
+  return html`<div class="card no-print doc-color-card">
+    ${docColorPicker({
+      selected: pieceColorId(inv, ws.company),
+      name: 'doc-color-view',
+      legend: `Couleur ${/^a/i.test(name) ? 'de l’' : /^facture/i.test(name) ? 'de la ' : 'du '}${name.toLowerCase()}`,
+      forId: inv.id,
+      disabled: locked,
+      hint: locked
+        ? 'Seul le dirigeant peut changer la couleur d’une pièce émise tant que la mise à jour de la base (migration 0042) n’est pas appliquée.'
+        : issued
+          ? 'Présentation seulement : le contenu de la pièce émise ne change pas. Le PDF, l’impression et la page de signature en ligne prennent cette couleur.'
+          : 'Couleur par défaut : Paramètres › Conditions de vente.',
+    })}
   </div>`;
 }
 
@@ -173,7 +195,7 @@ export function viewInvoice(id) {
   ${issued && !commercial && !unconfirmed ? html`<button class="btn btn-primary" data-action="invoice-send" data-id="${inv.id}">Envoyer au client</button><button class="btn btn-secondary" data-action="invoice-pdf" data-id="${inv.id}">${inv.type === 'credit' ? 'Télécharger l’avoir (PDF)' : 'Télécharger la facture (PDF)'}</button><button class="btn btn-secondary" data-action="einvoice" data-id="${inv.id}">Facture électronique (XML)</button>` : ''}
   ${
     mailto && !commercial && !unconfirmed
-      ? !ui.demo && cloudState.emailReady
+      ? !ui.demo && cloudState.emailStatus?.configured !== false
         ? html`<button class="btn btn-gold" data-action="reminder-email" data-id="${inv.id}" data-index="${reminderLevel}">
             Relancer le client par e-mail
           </button>`
@@ -211,8 +233,8 @@ export function viewInvoice(id) {
           </div>`
         : ''
     }
-    ${issued ? '' : checklistBox({ ...inv, client: c })}
-    <article class="invoice-sheet print-area" lang="${lang}">
+    ${issued ? '' : checklistBox({ ...inv, client: c })} ${unconfirmed ? '' : colorCard(inv, name)}
+    <article class="invoice-sheet print-area" lang="${lang}" style="${cssVars(pieceColorId(inv, ws.company))}">
       <div class="sheet-head">
         <div class="sheet-issuer">
           ${/^data:image\/(png|jpeg);base64,/.test(ws.company.logo || '') ? html`<img class="sheet-logo" src="${ws.company.logo}" alt="Logo de l’entreprise" />` : ''}

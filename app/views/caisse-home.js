@@ -5,18 +5,18 @@
  * derniers tickets. L'écran de vente est à #/caisse/vente (caisse.js) ; calculs dans core/pos/home.js.
  */
 
-import { cartTotals } from '../../core/pos/cart.js?v=946f714';
-import { daySummary, posAlerts } from '../../core/pos/home.js?v=946f714';
-import { PAY_SHORT } from '../../core/pos/payments.js?v=946f714';
-import { parisDate } from '../../core/pos/sale.js?v=946f714';
-import { todayParis } from '../../core/dates.js?v=946f714';
-import { field, html } from '../html.js?v=946f714';
-import { cloudState, eur, ui, ws } from '../state.js?v=946f714';
-import { badge, icon } from '../ui/common.js?v=946f714';
-import { cartLocked, cashierName, isPosManager, parkedCarts, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=946f714';
-import { waitingSales } from '../caisse-offline.js?v=946f714';
-import { show } from '../actions/caisse.js?v=946f714';
-import { toast } from '../store.js?v=946f714';
+import { cartTotals } from '../../core/pos/cart.js?v=c6ab247';
+import { daySummary, posAlerts } from '../../core/pos/home.js?v=c6ab247';
+import { PAY_SHORT } from '../../core/pos/payments.js?v=c6ab247';
+import { parisDate } from '../../core/pos/sale.js?v=c6ab247';
+import { todayParis } from '../../core/dates.js?v=c6ab247';
+import { field, html } from '../html.js?v=c6ab247';
+import { cloudState, eur, ui, ws } from '../state.js?v=c6ab247';
+import { badge, icon } from '../ui/common.js?v=c6ab247';
+import { cartLocked, cashierName, isPosManager, parkedCarts, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=c6ab247';
+import { waitingSales } from '../caisse-offline.js?v=c6ab247';
+import { show } from '../actions/caisse.js?v=c6ab247';
+import { toast } from '../store.js?v=c6ab247';
 
 const time = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
 const frDay = (day) => day.split('-').reverse().join('/');

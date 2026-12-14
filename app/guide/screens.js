@@ -90,6 +90,13 @@ export const ECRANS = {
         mots: 'description detail prestation objet ligne texte devis facture',
       },
       {
+        q: 'Comment changer la couleur d’un devis ou d’une facture ?',
+        r: p(
+          'Sur la fiche d’un devis ou d’une facture (brouillon ou émise), cliquez sur une pastille de <strong>Couleur du devis</strong> : l’aperçu change aussitôt, puis le PDF téléchargé, « Imprimer / PDF », la page de signature en ligne et le PDF envoyé au client. Neuf couleurs lisibles sont proposées (bleu marine, bleu roi, turquoise, vert sapin, anthracite, violet, framboise, bordeaux, terracotta). La couleur se choisit aussi dans le formulaire (rubrique Document) ; la couleur par défaut des nouvelles pièces se règle dans Paramètres › <strong>Conditions de vente</strong>. C’est une présentation : changer la couleur d’une pièce émise ne modifie ni son contenu ni son empreinte.',
+        ),
+        mots: 'couleur couleurs personnaliser devis facture pdf bleu vert rouge bordeaux violet theme charte graphique apparence',
+      },
+      {
         q: 'Comment joindre mes conditions générales de vente ?',
         r: p(
           'Paramètres › <strong>Conditions de vente</strong> : rédigez vos CGV (ou partez du modèle, à adapter et à faire relire), puis cochez « Les joindre à mes devis » et, si vous le souhaitez, « à mes factures ». Elles s’impriment sur une page à part à la fin du PDF, avec la mention « Conditions générales de vente jointes » en page 1 ; en ligne, le client les accepte avec le devis. Au même endroit : conditions de paiement, acompte, devis gratuit ou payant, frais de déplacement et assurance des artisans du bâtiment.',

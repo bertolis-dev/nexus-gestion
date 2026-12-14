@@ -6,7 +6,8 @@
  * fonctions pures y lisent les liens (orderRef, deliveryRefs, orderLine) et préparent les brouillons.
  */
 
-import { InvoiceError } from './invoices.js?v=946f714';
+import { InvoiceError } from './invoices.js?v=c6ab247';
+import { inheritedColor } from './doc-colors.js?v=c6ab247';
 
 /** Sens d'un bon de commande : reçu du client (sa commande) ou émis par l'entreprise (confirmation). */
 export const ORDER_DIRECTIONS = { received: 'Reçu du client', issued: 'Émis (confirmation de commande)' };
@@ -136,5 +137,6 @@ export function depositFromQuote(book, quoteId, { issueDate, percent = 30 }) {
     dueDate: issueDate,
     quoteRef: q.number,
     ...keep(q, ['lang']),
+    ...inheritedColor(book.company, q), // couleur du devis
   });
 }

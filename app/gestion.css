@@ -4148,3 +4148,106 @@ form.card > .issues-box + .form-section > .form-subsection-title {
   color: var(--color-text-muted);
   gap: 2px;
 }
+
+/* Couleur du document (core/doc-colors.js) : variables posées sur la feuille (aperçu, impression, signature
+   en ligne). Sans variable, rendu historique bleu marine et or. */
+.invoice-sheet h2.sheet-title {
+  color: var(--doc-main, var(--landing-navy-700));
+}
+.invoice-sheet .gold-rule {
+  background: var(--doc-accent, var(--landing-gold-500));
+}
+.invoice-sheet .sheet-issuer .party > strong:first-child,
+.invoice-sheet .totals-table tr.grand td {
+  color: var(--doc-main, #1a1d24);
+}
+.invoice-sheet .table th {
+  border-bottom-color: var(--doc-main, var(--landing-navy-700));
+}
+.invoice-sheet .doc-description h3,
+.signature-quote.doc-colored .doc-description h3 {
+  border-bottom-color: var(--doc-accent, var(--color-gold));
+}
+.invoice-sheet .doc-points li::marker,
+.signature-quote.doc-colored .doc-points li::marker {
+  color: var(--doc-accent, var(--color-gold));
+}
+/* Page de signature (thème clair ou sombre) : bandeau et filets colorés, texte dans les couleurs du thème. */
+.signature-quote.doc-colored {
+  border-top: 6px solid var(--doc-main);
+}
+.signature-quote.doc-colored .table th {
+  border-bottom: 2px solid var(--doc-main);
+}
+@media print {
+  .invoice-sheet {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* Sélecteur de couleur : pastilles (boutons radio natifs), couleur choisie cochée et nommée. */
+.doc-color-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.doc-color-picker legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.doc-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.doc-color-swatch {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+.doc-color-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.doc-color-dot {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--swatch-main) 0 62%, var(--swatch-accent) 62% 100%);
+  border: 2px solid var(--color-surface, #fff);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.doc-color-swatch input:checked + .doc-color-dot {
+  box-shadow:
+    0 0 0 2px var(--color-surface, #fff),
+    0 0 0 4px var(--color-text, #1a1d24);
+}
+.doc-color-swatch input:checked + .doc-color-dot::after {
+  content: '✓';
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+}
+.doc-color-swatch input:focus-visible + .doc-color-dot {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+.doc-color-swatch input:disabled,
+.doc-color-swatch input:disabled + .doc-color-dot {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.doc-color-card {
+  margin-bottom: 16px;
+}

@@ -7,7 +7,7 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=946f714';
+import { issuerName } from './invoices.js?v=c6ab247';
 import {
   descriptionPoints,
   docDate,
@@ -20,9 +20,10 @@ import {
   lineDiscount,
   natureLine,
   printedMentions,
-} from './doc-i18n.js?v=946f714';
-import { identificationLine, issuerNameParts } from './company-identity.js?v=946f714';
-import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=946f714';
+} from './doc-i18n.js?v=c6ab247';
+import { identificationLine, issuerNameParts } from './company-identity.js?v=c6ab247';
+import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=c6ab247';
+import { DEFAULT_DOC_COLOR, pdfColors } from './doc-colors.js?v=c6ab247';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -64,8 +65,7 @@ ${facturx ? fxBlock : ''}
 
 // ---------------------------------------------------------------- mise en page
 
-const NAVY = [0.11, 0.169, 0.29]; // #1c2b4a
-const GOLD = [0.788, 0.604, 0.329]; // #c99a54
+// Couleur principale et d'accent : palette des documents (core/doc-colors.js), bleu marine et or par défaut.
 const TEXT = [0.102, 0.114, 0.141]; // #1a1d24
 const MUTED = [0.357, 0.384, 0.439]; // #5b6270
 const A4 = [595.28, 841.89];
@@ -88,10 +88,24 @@ function documentId(text) {
  * @param {object} p.invoice facture émise (numéro, émetteur, client, lignes, totaux, mentions)
  * @param {string} p.xml facture électronique CII (buildCii)
  * @param {{ name: string, bytes: Uint8Array, mime?: string, description?: string }[]} [p.attachments] pièces jointes
+ * @param {string} [p.docColor] couleur du document (palette de core/doc-colors.js) ; présentation seulement
  * @returns {Promise<Uint8Array>}
  */
-export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, xml, now = new Date(), paymentQr = null, attachments = [] }) {
+export async function buildFacturXPdf({
+  lib,
+  fonts,
+  icc,
+  logo = null,
+  invoice,
+  xml,
+  now = new Date(),
+  paymentQr = null,
+  attachments = [],
+  docColor = DEFAULT_DOC_COLOR,
+}) {
   const { PDFDocument, PDFName, PDFString, PDFHexString, rgb, fontkit } = lib;
+  // Bandeau du tableau, titre, nom, total (MAIN) ; filets (ACCENT). Le XML Factur-X n'en dépend pas.
+  const { main: MAIN, accent: ACCENT } = pdfColors(docColor);
   const doc = await PDFDocument.create({ updateMetadata: false });
   doc.registerFontkit(fontkit);
   const regular = await doc.embedFont(fonts.regular, { subset: true });
@@ -185,7 +199,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const parts = issuerNameParts(issuer);
   const nameMax = Math.max(right - x0 - width(L.titles[type], 22, bold) - 16, 120);
   const nameLines = wrap(parts.name, 14, nameMax, bold);
-  nameLines.forEach((l, i) => text(l, x0, y - 14 - i * 16, { size: 14, font: bold, c: NAVY }));
+  nameLines.forEach((l, i) => text(l, x0, y - 14 - i * 16, { size: 14, font: bold, c: MAIN }));
   if (parts.suffix) text(parts.suffix, x0 + width(nameLines.at(-1), 14, bold) + 4, y - 14 - (nameLines.length - 1) * 16, { size: 9, c: MUTED });
   const nameShift = (nameLines.length - 1) * 16;
   // Adresse, SIREN et immatriculation (« RCS Lyon 732 829 320 », « SIREN … · RM 77 », C. com. art.
@@ -197,7 +211,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     legalFormLine(issuer, lang),
   ].filter(Boolean);
   issuerLines.forEach((l, i) => text(l, x0, y - 30 - nameShift - i * 12, { size: 9, c: MUTED }));
-  text(L.titles[type], right, y - 18, { size: 22, font: bold, c: NAVY, align: 'right' });
+  text(L.titles[type], right, y - 18, { size: 22, font: bold, c: MAIN, align: 'right' });
   text(`${L.number} ${invoice.number}`, right, y - 36, { size: 11, font: bold, align: 'right' });
   text(`${L.date}${colon} ${frDate(invoice.issueDate)}`, right, y - 50, { size: 9.5, c: MUTED, align: 'right' });
   const dueLabel = { quote: L.validUntil, order: L.plannedDelivery, delivery: L.deliveredOn }[invoice.type];
@@ -211,7 +225,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   ].filter(Boolean);
   headLines.forEach((l, i) => text(l, right, y - 63 - i * 13, { size: 9.5, c: MUTED, align: 'right' }));
   y -= Math.max(40 + nameShift + issuerLines.length * 12, 73 + headLines.length * 13, 86);
-  page.drawRectangle({ x: M, y, width: 64, height: 3, color: color(GOLD) });
+  page.drawRectangle({ x: M, y, width: 64, height: 3, color: color(ACCENT) });
   y -= 22;
 
   // ---- client et livraison
@@ -247,7 +261,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     for (const p of points) {
       const lines = wrap(p, size, maxW - 12);
       ensure(lead);
-      page.drawCircle({ x: x + 3, y: y + size * 0.32, size: 1.6, color: color(c === MUTED ? MUTED : NAVY) });
+      page.drawCircle({ x: x + 3, y: y + size * 0.32, size: 1.6, color: color(c === MUTED ? MUTED : MAIN) });
       lines.forEach((l, i) => {
         if (i) ensure(lead);
         text(l, x + 12, y, { size, ...(c ? { c } : {}) });
@@ -261,7 +275,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const exempt = noPrices || invoice.totals?.vatBreakdown?.every((r) => r.rateBp === 0);
   const qtyX = noPrices ? cols.total : cols.qty;
   function tableHeader() {
-    page.drawRectangle({ x: M, y: y - 20, width: right - M, height: 20, color: color(NAVY) });
+    page.drawRectangle({ x: M, y: y - 20, width: right - M, height: 20, color: color(MAIN) });
     const h = { size: 9, font: bold, c: [1, 1, 1] };
     text(L.label, cols.label, y - 13.5, h);
     text(L.qty, qtyX, y - 13.5, { ...h, align: 'right' });
@@ -315,12 +329,12 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
       text(value, cols.total, y, { size: 9.5, align: 'right' });
       y -= 15;
     }
-    page.drawRectangle({ x: cols.price - 60, y: y + 6, width: right - (cols.price - 60), height: 1.5, color: color(GOLD) });
+    page.drawRectangle({ x: cols.price - 60, y: y + 6, width: right - (cols.price - 60), height: 1.5, color: color(ACCENT) });
     y -= 10;
     const net = t.netToPay ?? t.totalTtc ?? 0;
     const netLabel = { credit: L.creditAmount, quote: L.totalTtc, order: L.totalTtc }[invoice.type] || L.netToPay;
-    text(netLabel, cols.price - 60, y, { size: 12, font: bold, c: NAVY });
-    text(money(net), cols.total, y, { size: 12, font: bold, c: NAVY, align: 'right' });
+    text(netLabel, cols.price - 60, y, { size: 12, font: bold, c: MAIN });
+    text(money(net), cols.total, y, { size: 12, font: bold, c: MAIN, align: 'right' });
     y -= 30;
   }
 
@@ -328,8 +342,8 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   const docPoints = descriptionPoints(invoice.description);
   if (docPoints.length) {
     ensure(40);
-    text(L.descriptionTitle, M, y, { size: 10, font: bold, c: NAVY });
-    page.drawRectangle({ x: M, y: y - 6, width: 40, height: 1.5, color: color(GOLD) });
+    text(L.descriptionTitle, M, y, { size: 10, font: bold, c: MAIN });
+    page.drawRectangle({ x: M, y: y - 6, width: 40, height: 1.5, color: color(ACCENT) });
     y -= 22;
     bullets(docPoints, M, right - M);
     y -= 12;
@@ -357,7 +371,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
       }
     });
     const tx = M + size + 14;
-    text(L.payTitle, tx, top - 16, { size: 10, font: bold, c: NAVY });
+    text(L.payTitle, tx, top - 16, { size: 10, font: bold, c: MAIN });
     text(L.payHint1, tx, top - 31, { size: 8.5, c: MUTED });
     text(L.payHint2, tx, top - 43, { size: 8.5, c: MUTED });
     y = top - size - 22;
@@ -377,8 +391,8 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     ensure(bh + 20);
     y -= 10;
     const bx = right - bw;
-    page.drawRectangle({ x: bx, y: y - bh, width: bw, height: bh, borderColor: color(NAVY), borderWidth: 0.8 });
-    text(L.acceptTitle, bx + 12, y - 18, { size: 10.5, font: bold, c: NAVY });
+    page.drawRectangle({ x: bx, y: y - bh, width: bw, height: bh, borderColor: color(MAIN), borderWidth: 0.8 });
+    text(L.acceptTitle, bx + 12, y - 18, { size: 10.5, font: bold, c: MAIN });
     text(L.acceptDate, bx + 12, y - 38, { size: 8.5, c: MUTED });
     text(L.acceptSign, bx + 12, y - 56, { size: 8.5, c: MUTED });
     y -= bh + 12;
@@ -386,7 +400,7 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
 
   // ---- conditions générales de vente jointes (texte figé à l'émission), sur une page à part
   const longText = (title, subtitle, body) => {
-    text(title, M, y - 14, { size: 13, font: bold, c: NAVY });
+    text(title, M, y - 14, { size: 13, font: bold, c: MAIN });
     if (subtitle) text(subtitle, M, y - 30, { size: 8.5, c: MUTED });
     y -= subtitle ? 48 : 34;
     for (const l of wrap(body, 8.5, right - M)) {

@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=946f714';
+import { capture, etapes, p } from './screens.js?v=c6ab247';
 
 export const THEMES = [
   {
@@ -86,6 +86,17 @@ export const THEMES = [
           p(
             'Avant l’émission, un encadré signale ce qui manque pour votre profil, sans bloquer. Ces repères ne prétendent pas à l’exhaustivité : faites relire vos documents par un professionnel en cas de doute.',
           ),
+      },
+      {
+        id: 'f-couleur',
+        q: 'Comment mettre mes devis et factures à ma couleur ?',
+        vue: 'ventes',
+        mots: 'couleur couleurs personnaliser devis facture pdf charte graphique apparence bleu vert bordeaux violet',
+        r: etapes(
+          'Paramètres › <strong>Conditions de vente</strong> → <strong>Couleur par défaut des devis et factures</strong> : choisissez une pastille et enregistrez ; elle s’applique aux nouvelles pièces.',
+          'Pour une pièce en particulier : pastilles dans le formulaire (rubrique Document) ou sur sa fiche, même après l’émission. L’aperçu change aussitôt ; PDF, impression, page de signature et e-mail au client suivent.',
+          'Les couleurs proposées restent toujours lisibles (bandeau du tableau, titre, nom et total), à l’écran comme imprimées. La couleur ne change ni le contenu de la pièce émise, ni la facture électronique jointe, ni l’empreinte d’un devis signé.',
+        ),
       },
       {
         id: 'f-anglais',

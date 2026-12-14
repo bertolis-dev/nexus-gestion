@@ -2,22 +2,25 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=946f714';
-import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=946f714';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=946f714';
-import { lookupSiren } from '../company-lookup.js?v=946f714';
-import { render } from '../render.js?v=946f714';
-import * as cloud from '../cloud.js?v=946f714';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=946f714';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=946f714';
-import { explainEmailError } from '../email-errors.js?v=946f714';
-import { download, save, toast, whenSaved } from '../store.js?v=946f714';
-import { emailReadyNow, emailUnavailableReason, isUnconfirmed } from '../sync-ui.js?v=946f714';
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=946f714';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=946f714';
-import { depositCandidates } from '../../core/deposit.js?v=946f714';
-import { createZip } from '../../core/zip.js?v=946f714';
-import { sendQuote } from './devis.js?v=946f714';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=c6ab247';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=c6ab247';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=c6ab247';
+import { lookupSiren } from '../company-lookup.js?v=c6ab247';
+import { render } from '../render.js?v=c6ab247';
+import * as cloud from '../cloud.js?v=c6ab247';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=c6ab247';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c6ab247';
+import { explainEmailError } from '../email-errors.js?v=c6ab247';
+import { download, save, toast, whenSaved } from '../store.js?v=c6ab247';
+import { isUnconfirmed } from '../sync-ui.js?v=c6ab247';
+
+// Réponse du serveur quand l'envoi d'e-mails n'est pas configuré (ou fonction absente sur une ancienne base).
+const NOT_CONFIGURED = /pas encore configuré|could not find the function|PGRST202/i;
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=c6ab247';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=c6ab247';
+import { depositCandidates } from '../../core/deposit.js?v=c6ab247';
+import { createZip } from '../../core/zip.js?v=c6ab247';
+import { sendQuote } from './devis.js?v=c6ab247';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la
@@ -101,16 +104,24 @@ async function sendInvoice(id) {
   const body = `Bonjour,\n\nVeuillez trouver ci-joint ${inv.type === 'credit' ? "l'avoir" : 'la facture'} ${inv.number} d'un montant de ${eur(net)}${rest}${inv.type === 'credit' ? '' : `, à régler avant le ${frDate(inv.dueDate)}`}.\n\nCordialement,\n${ws.company.name}`;
   // Envoi par Nexus Gestion (Brevo) : directement au client, PDF joint.
   const email = invoiceEmail(ws, inv);
-  const direct = !ui.demo && email && (await emailReadyNow());
-  if (direct) {
+  // On tente toujours l'envoi direct par le serveur (sans dépendre d'une vérification préalable qui peut
+  // échouer alors que l'envoi marche) ; seule une base où l'envoi n'est pas configuré renvoie à la messagerie.
+  let notConfigured = false;
+  if (!ui.demo && email) {
+    let detail;
     try {
       const r = await cloud.sendInvoiceEmail(inv.id, { subject, body, pdf, name });
-      if (!r.ok) return toast(`La facture n’est pas partie. ${explainEmailError(r.detail)}`, true);
-      ui.emails = null;
-      return toast(`Facture envoyée par e-mail à ${r.recipient}, PDF joint.`);
+      if (r.ok) {
+        ui.emails = null;
+        cloudState.emailReady = true;
+        return toast(`Facture envoyée par e-mail à ${r.recipient}, PDF joint.`);
+      }
+      detail = r.detail;
     } catch (err) {
-      return toast(`La facture n’est pas partie. ${explainEmailError(cloud.friendly(err))}`, true);
+      detail = cloud.friendly(err);
     }
+    notConfigured = NOT_CONFIGURED.test(String(detail || ''));
+    if (!notConfigured) return toast(`La facture n’est pas partie. ${explainEmailError(detail)}`, true);
   }
   // Démonstration : client fictif (adresse en .example) ; rien ne part, la facture est seulement montrée.
   if (ui.demo) {
@@ -120,7 +131,8 @@ async function sendInvoice(id) {
     );
   }
   if (!email) toast('Ce client n’a pas d’adresse e-mail : complétez sa fiche pour l’envoi direct. Votre messagerie s’ouvre à la place.', true);
-  else toast(`${emailUnavailableReason()} Votre messagerie s’ouvre : joignez le PDF téléchargé puis envoyez.`, true);
+  else if (notConfigured)
+    toast('L’envoi automatique n’est pas activé sur votre compte : votre messagerie s’ouvre, joignez le PDF téléchargé puis envoyez.', true);
   const file = new File([pdf], name, { type: 'application/pdf' });
   // Téléphone et certains ordinateurs : partage natif avec le PDF joint.
   if (navigator.canShare?.({ files: [file] })) {
