@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=bdedaf1';
+import { capture, etapes, p } from './screens.js?v=946f714';
 
 export const THEMES = [
   {
@@ -244,7 +244,7 @@ export const THEMES = [
         vue: 'caisse',
         mots: 'vendre encaisser panier scanner especes carte ticket',
         r: etapes(
-          'Ouvrez la caisse avec le fonds de caisse (une fois par jour).',
+          'Menu <strong>Caisse</strong> : sur l’accueil de la caisse, saisissez le fonds de caisse puis <strong>Ouvrir la caisse</strong> (une fois par jour) ; l’écran de vente s’affiche. Les fois suivantes, <strong>Reprendre la vente</strong>.',
           'Scannez les articles (un deuxième scan augmente la quantité) ou touchez un favori.',
           'Cliquez sur <strong>Carte</strong> : le client paie sur le terminal ; ou <strong>Espèces</strong> : saisissez la somme remise (au clavier ou sur le pavé numérique), Nexus calcule la monnaie ; ou <strong>Autre paiement</strong> pour un chèque, un titre-restaurant ou plusieurs moyens.',
           'Le ticket s’imprime depuis l’historique, sur demande du client.',
@@ -277,9 +277,9 @@ export const THEMES = [
         id: 'c-outils',
         q: 'Écran client, statistiques, inventaire et étiquettes : où les trouver ?',
         vue: 'caisse',
-        mots: 'ecran client afficheur statistiques meilleures ventes panier moyen inventaire douchette etiquettes code barres ean',
+        mots: 'accueil caisse tuiles ecran client afficheur statistiques meilleures ventes panier moyen inventaire douchette etiquettes code barres ean',
         r: etapes(
-          '<strong>Écran client</strong> (bandeau de la caisse) ouvre une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total en grand, puis « Merci » et la monnaie rendue.',
+          'Tous sont des tuiles de l’<strong>accueil de la caisse</strong> (menu Caisse). <strong>Écran client</strong> (aussi dans le bandeau pendant la vente) ouvre une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total en grand, puis « Merci » et la monnaie rendue.',
           '<strong>Statistiques</strong> : tickets, chiffre d’affaires, panier moyen, meilleures ventes et ventes par heure, par jour, semaine ou mois.',
           '<strong>Inventaire</strong> : scannez chaque article compté ; Nexus compare au stock théorique et enregistre les écarts en corrections de stock.',
           '<strong>Étiquettes</strong> : choisissez les articles et le nombre d’étiquettes (nom, prix, code-barres), « Créer un code » pour un article qui n’en a pas, puis imprimez.',
@@ -312,7 +312,7 @@ export const THEMES = [
         vue: 'caisse',
         mots: 'cloture z fin de journee especes ecart fond de caisse',
         r: p(
-          'Caisse → <strong>Clôture</strong> (responsable) : comptez les espèces du tiroir et saisissez le montant. Nexus affiche les ventes et remboursements par mode de paiement, l’attendu et l’écart, enregistré en comptabilité. La clôture est définitive.',
+          'Accueil de la caisse → <strong>Clôture de caisse</strong> (responsable) : comptez les espèces du tiroir et saisissez le montant. Nexus affiche les ventes et remboursements par mode de paiement, l’attendu et l’écart, enregistré en comptabilité. La clôture est définitive.',
         ),
       },
       {

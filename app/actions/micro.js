@@ -2,13 +2,13 @@
  * Écran « micro ».
  */
 
-import { toCsv } from '../../core/exports.js?v=bdedaf1';
-import { receiptsBook } from '../../core/micro.js?v=bdedaf1';
-import { formatDecimalComma, parseEuros } from '../../core/money.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import { frDate, today, ui, ws } from '../state.js?v=bdedaf1';
-import { download, save, toast } from '../store.js?v=bdedaf1';
-import { microReceipts } from '../views/micro.js?v=bdedaf1';
+import { toCsv } from '../../core/exports.js?v=946f714';
+import { receiptsBook } from '../../core/micro.js?v=946f714';
+import { formatDecimalComma, parseEuros } from '../../core/money.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import { frDate, today, ui, ws } from '../state.js?v=946f714';
+import { download, save, toast } from '../store.js?v=946f714';
+import { microReceipts } from '../views/micro.js?v=946f714';
 
 /** Actions « micro » : data-action → fonction. */
 export const actionsTable = {

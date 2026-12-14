@@ -4,19 +4,19 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=bdedaf1';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=bdedaf1';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=bdedaf1';
-import { tradeZone } from './countries.js?v=bdedaf1';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=bdedaf1';
-import { addDays } from './dates.js?v=bdedaf1';
-import { legalMentions } from './mentions.js?v=bdedaf1';
-import { salesTerms, termsAttached } from './quote-terms.js?v=bdedaf1';
-import { vatSplit } from './invoice-vat.js?v=bdedaf1';
-import { docLang } from './doc-i18n.js?v=bdedaf1';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=946f714';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=946f714';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=946f714';
+import { tradeZone } from './countries.js?v=946f714';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=946f714';
+import { addDays } from './dates.js?v=946f714';
+import { legalMentions } from './mentions.js?v=946f714';
+import { salesTerms, termsAttached } from './quote-terms.js?v=946f714';
+import { vatSplit } from './invoice-vat.js?v=946f714';
+import { docLang } from './doc-i18n.js?v=946f714';
 
-export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=bdedaf1';
-export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=bdedaf1';
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=946f714';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=946f714';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 

@@ -4,19 +4,19 @@
  * (client associé au ticket, points, remise) et afficheur client (seconde fenêtre).
  */
 
-import { cartTotals, lineTtc } from '../../core/pos/cart.js?v=bdedaf1';
-import { amountDue, paidAmount, partialPayment } from '../../core/pos/payments.js?v=bdedaf1';
-import { applyLoyaltyDiscount, clientByCard, isLoyaltyCard, loyaltyRule, maxRewards, newCardCode } from '../../core/pos/loyalty.js?v=bdedaf1';
-import { parseEuros } from '../../core/money.js?v=bdedaf1';
-import { normalizeBarcode } from '../../core/pos/barcode.js?v=bdedaf1';
-import * as caisse from '../caisse-cloud.js?v=bdedaf1';
-import { cartLocked, posRegister, posState } from '../caisse-state.js?v=bdedaf1';
-import { openDisplayWindow, publish, setDisplayProvider } from '../caisse-display.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import { cloudState, ui, ws } from '../state.js?v=bdedaf1';
-import { save, toast } from '../store.js?v=bdedaf1';
-import { cartLoyalty, finalize, show, startCard } from './caisse.js?v=bdedaf1';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=bdedaf1';
+import { cartTotals, lineTtc } from '../../core/pos/cart.js?v=946f714';
+import { amountDue, paidAmount, partialPayment } from '../../core/pos/payments.js?v=946f714';
+import { applyLoyaltyDiscount, clientByCard, isLoyaltyCard, loyaltyRule, maxRewards, newCardCode } from '../../core/pos/loyalty.js?v=946f714';
+import { parseEuros } from '../../core/money.js?v=946f714';
+import { normalizeBarcode } from '../../core/pos/barcode.js?v=946f714';
+import * as caisse from '../caisse-cloud.js?v=946f714';
+import { cartLocked, posRegister, posState } from '../caisse-state.js?v=946f714';
+import { openDisplayWindow, publish, setDisplayProvider } from '../caisse-display.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import { cloudState, ui, ws } from '../state.js?v=946f714';
+import { save, toast } from '../store.js?v=946f714';
+import { cartLoyalty, finalize, show, startCard } from './caisse.js?v=946f714';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=946f714';
 
 const money = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 const rule = () => loyaltyRule(ws.company.posLoyalty);

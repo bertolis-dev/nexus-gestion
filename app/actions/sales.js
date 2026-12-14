@@ -2,22 +2,22 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=bdedaf1';
-import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=bdedaf1';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=bdedaf1';
-import { lookupSiren } from '../company-lookup.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import * as cloud from '../cloud.js?v=bdedaf1';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=bdedaf1';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=bdedaf1';
-import { explainEmailError } from '../email-errors.js?v=bdedaf1';
-import { download, save, toast, whenSaved } from '../store.js?v=bdedaf1';
-import { isUnconfirmed } from '../sync-ui.js?v=bdedaf1';
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=bdedaf1';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=bdedaf1';
-import { depositCandidates } from '../../core/deposit.js?v=bdedaf1';
-import { createZip } from '../../core/zip.js?v=bdedaf1';
-import { sendQuote } from './devis.js?v=bdedaf1';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=946f714';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=946f714';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=946f714';
+import { lookupSiren } from '../company-lookup.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import * as cloud from '../cloud.js?v=946f714';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=946f714';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=946f714';
+import { explainEmailError } from '../email-errors.js?v=946f714';
+import { download, save, toast, whenSaved } from '../store.js?v=946f714';
+import { emailReadyNow, emailUnavailableReason, isUnconfirmed } from '../sync-ui.js?v=946f714';
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=946f714';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=946f714';
+import { depositCandidates } from '../../core/deposit.js?v=946f714';
+import { createZip } from '../../core/zip.js?v=946f714';
+import { sendQuote } from './devis.js?v=946f714';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la
@@ -101,7 +101,8 @@ async function sendInvoice(id) {
   const body = `Bonjour,\n\nVeuillez trouver ci-joint ${inv.type === 'credit' ? "l'avoir" : 'la facture'} ${inv.number} d'un montant de ${eur(net)}${rest}${inv.type === 'credit' ? '' : `, à régler avant le ${frDate(inv.dueDate)}`}.\n\nCordialement,\n${ws.company.name}`;
   // Envoi par Nexus Gestion (Brevo) : directement au client, PDF joint.
   const email = invoiceEmail(ws, inv);
-  if (!ui.demo && cloudState.emailReady && email) {
+  const direct = !ui.demo && email && (await emailReadyNow());
+  if (direct) {
     try {
       const r = await cloud.sendInvoiceEmail(inv.id, { subject, body, pdf, name });
       if (!r.ok) return toast(`La facture n’est pas partie. ${explainEmailError(r.detail)}`, true);
@@ -119,6 +120,7 @@ async function sendInvoice(id) {
     );
   }
   if (!email) toast('Ce client n’a pas d’adresse e-mail : complétez sa fiche pour l’envoi direct. Votre messagerie s’ouvre à la place.', true);
+  else toast(`${emailUnavailableReason()} Votre messagerie s’ouvre : joignez le PDF téléchargé puis envoyez.`, true);
   const file = new File([pdf], name, { type: 'application/pdf' });
   // Téléphone et certains ordinateurs : partage natif avec le PDF joint.
   if (navigator.canShare?.({ files: [file] })) {

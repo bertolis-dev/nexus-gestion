@@ -3,14 +3,14 @@
  * acompte et signature en ligne d'un devis, export des échéances fiscales (.ics).
  */
 
-import { defaultDueDate } from '../../core/invoices.js?v=bdedaf1';
-import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=bdedaf1';
-import { agendaDeadlines, buildIcs } from '../../core/agenda-ics.js?v=bdedaf1';
-import * as cloud from '../cloud.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import { cloudState, today, ui, ws } from '../state.js?v=bdedaf1';
-import { download, save, toast } from '../store.js?v=bdedaf1';
-import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=bdedaf1';
+import { defaultDueDate } from '../../core/invoices.js?v=946f714';
+import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=946f714';
+import { agendaDeadlines, buildIcs } from '../../core/agenda-ics.js?v=946f714';
+import * as cloud from '../cloud.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import { cloudState, today, ui, ws } from '../state.js?v=946f714';
+import { download, save, toast } from '../store.js?v=946f714';
+import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=946f714';
 
 /** Nouveau brouillon ouvert dans le formulaire. */
 function openDraft(draft, message) {

@@ -2,14 +2,14 @@
  * Écran « expenses ».
  */
 
-import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=bdedaf1';
-import { MAX_AMOUNT_CENTS, TOO_HIGH, parseEuros } from '../../core/money.js?v=bdedaf1';
-import * as cloud from '../cloud.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import { eur, ui, ws } from '../state.js?v=bdedaf1';
-import { save, toast } from '../store.js?v=bdedaf1';
-import { attachReceipt } from '../views/expenses.js?v=bdedaf1';
-import { saveNexusRhImport } from '../views/nexusrh-import.js?v=bdedaf1';
+import { purchaseLinesFrom } from '../../core/einvoice-in.js?v=946f714';
+import { MAX_AMOUNT_CENTS, TOO_HIGH, parseEuros } from '../../core/money.js?v=946f714';
+import * as cloud from '../cloud.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import { eur, ui, ws } from '../state.js?v=946f714';
+import { save, toast } from '../store.js?v=946f714';
+import { attachReceipt } from '../views/expenses.js?v=946f714';
+import { saveNexusRhImport } from '../views/nexusrh-import.js?v=946f714';
 
 /**
  * Dépense enregistrée depuis le formulaire. Ventilation lue sur la pièce (plusieurs taux de TVA) :

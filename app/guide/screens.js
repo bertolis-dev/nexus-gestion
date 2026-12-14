@@ -444,7 +444,10 @@ export const ECRANS = {
       'La vente au comptoir : scan des articles, panier, encaissement en espèces, par carte sur le terminal Stripe, par chèque ou titre-restaurant (ou plusieurs moyens), carte de fidélité, écran client, ticket, retours et clôture ; statistiques, inventaire et étiquettes.',
     intro:
       p(
-        'À gauche, le champ de scan reçoit la douchette (elle tape le code puis Entrée) ou le nom d’un article ; en dessous, des onglets (Favoris, vos catégories d’articles, Tous) et vos articles en tuiles de couleur. À droite, le ticket en cours, la TVA par taux, le <strong>total TTC</strong> et les boutons <strong>Carte</strong> et <strong>Espèces</strong>.',
+        'Le menu <strong>Caisse</strong> ouvre d’abord l’<strong>accueil de la caisse</strong>, en plein écran : la caisse de ce poste, ouverte ou fermée (depuis quand, par qui, fonds de caisse), et le grand bouton <strong>Ouvrir la caisse</strong> (avec le fonds de caisse compté) ou <strong>Reprendre la vente</strong>. En dessous : ce qui est <strong>à traiter</strong> (ventes hors connexion en attente ou refusées, paiement carte à finaliser, stock bas, clôture oubliée), les chiffres d’<strong>aujourd’hui</strong> (chiffre d’affaires, tickets, panier moyen, espèces attendues dans le tiroir, retours), les écrans de la caisse et les derniers tickets.',
+      ) +
+      p(
+        'Sur l’écran de vente, à gauche, le champ de scan reçoit la douchette (elle tape le code puis Entrée) ou le nom d’un article ; en dessous, des onglets (Favoris, vos catégories d’articles, Tous) et vos articles en tuiles de couleur. À droite, le ticket en cours, la TVA par taux, le <strong>total TTC</strong> et les boutons <strong>Carte</strong> et <strong>Espèces</strong>.',
       ) +
       p(
         'Par carte, Nexus envoie le montant exact au terminal ; le client présente ou insère sa carte, et la vente n’est enregistrée que lorsque Stripe confirme le paiement. Pendant ce temps, le panier est bloqué.',
@@ -453,12 +456,19 @@ export const ECRANS = {
         '<strong>Autre paiement</strong> règle un ticket par chèque, titre-restaurant ou plusieurs moyens (une carte pour une partie, le reste en espèces…) : Nexus affiche le reste dû et ne rend la monnaie que sur les espèces. La <strong>carte de fidélité</strong> (client choisi ou carte scannée) cumule des points, échangés contre une remise sur le ticket.',
       ) +
       p(
-        'Le bandeau ouvre aussi l’<strong>écran client</strong> (une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total, monnaie rendue), les <strong>statistiques</strong>, l’<strong>inventaire</strong> à la douchette et les <strong>étiquettes</strong> code-barres.',
+        'L’accueil de la caisse donne accès à l’<strong>historique</strong> des tickets, à la <strong>clôture</strong>, à l’<strong>écran client</strong> (une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total, monnaie rendue), aux <strong>statistiques</strong>, à l’<strong>inventaire</strong> à la douchette, aux <strong>étiquettes</strong> code-barres et, pour le responsable, aux paramètres de la caisse. Pendant la vente, le bandeau garde l’historique, l’écran client et la clôture.',
       ) +
       p(
         'Chaque vente reçoit un numéro de ticket, figé : une correction passe par un <strong>retour</strong> depuis le ticket. En fin de journée, le responsable compte les espèces et <strong>clôture la caisse</strong>.',
       ),
     faq: [
+      {
+        q: 'Que montre l’accueil de la caisse ?',
+        r: p(
+          'L’état de la caisse de ce poste et le bouton pour l’ouvrir ou reprendre la vente, puis les alertes à traiter, les chiffres du jour (ventes réelles ; ventes de test pour une caisse en mode test), les écrans de la caisse et les cinq derniers tickets. « Quitter la caisse » ramène à l’accueil de Nexus Gestion.',
+        ),
+        mots: 'accueil caisse ouvrir reprendre vente alertes chiffres du jour tuiles derniers tickets',
+      },
       {
         q: 'Comment brancher ma douchette ?',
         r: p(

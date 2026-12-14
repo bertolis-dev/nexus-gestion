@@ -3,11 +3,11 @@
  * dialogues de paiement (Tab gardé dans le dialogue, Échap pour annuler).
  */
 
-import { posState } from '../caisse-state.js?v=bdedaf1';
-import { toast } from '../store.js?v=bdedaf1';
-import { actionsTable as base, caisseSubmit } from './caisse.js?v=bdedaf1';
-import { actionsTable as plus } from './caisse-plus.js?v=bdedaf1';
-import { inventoryScan } from './caisse-tools.js?v=bdedaf1';
+import { posState } from '../caisse-state.js?v=946f714';
+import { toast } from '../store.js?v=946f714';
+import { actionsTable as base, caisseSubmit } from './caisse.js?v=946f714';
+import { actionsTable as plus } from './caisse-plus.js?v=946f714';
+import { inventoryScan } from './caisse-tools.js?v=946f714';
 
 // Lu au moment de la touche (imports croisés entre modules de la caisse).
 const run = (name) => (base[name] || plus[name])?.();
@@ -15,7 +15,7 @@ const run = (name) => (base[name] || plus[name])?.();
 /** Écran de la caisse qui reçoit la douchette : vente, inventaire, ou aucun. */
 function scanScreen() {
   const h = location.hash.replace(/\/$/, '');
-  if (h === '#/caisse') return { input: 'pos-scan-input', submit: (code) => caisseSubmit('pos-scan', { code }) };
+  if (h === '#/caisse/vente') return { input: 'pos-scan-input', submit: (code) => caisseSubmit('pos-scan', { code }) };
   if (h === '#/caisse/inventaire') return { input: 'pos-inv-input', submit: inventoryScan };
   return null;
 }

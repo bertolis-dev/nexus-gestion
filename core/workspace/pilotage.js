@@ -4,10 +4,10 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { kmBeforeTrip, tripAllowance } from '../mileage.js?v=bdedaf1';
-import { isBilled, timeEntry, timeInvoiceLines } from '../timesheet.js?v=bdedaf1';
-import { stockMove } from '../stock.js?v=bdedaf1';
-import { addDays } from '../dates.js?v=bdedaf1';
+import { kmBeforeTrip, tripAllowance } from '../mileage.js?v=946f714';
+import { isBilled, timeEntry, timeInvoiceLines } from '../timesheet.js?v=946f714';
+import { stockMove } from '../stock.js?v=946f714';
+import { addDays } from '../dates.js?v=946f714';
 
 /** Score minimal et écart avec la deuxième proposition pour rapprocher sans demander. */
 const SURE_SCORE = 90;

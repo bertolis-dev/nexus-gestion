@@ -3,16 +3,16 @@
  * codes-barres (#/caisse/etiquettes) et statistiques (#/caisse/stats).
  */
 
-import { findByBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=bdedaf1';
-import { countItem } from '../../core/pos/inventory.js?v=bdedaf1';
-import { nextInternalEan } from '../../core/pos/labels.js?v=bdedaf1';
-import { shiftPeriod } from '../../core/pos/stats.js?v=bdedaf1';
-import { saveCatalogItem } from '../../core/catalog.js?v=bdedaf1';
-import { inventoryCounts, saveInventoryCounts } from '../caisse-state.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import { today, ui, ws } from '../state.js?v=bdedaf1';
-import { save, toast } from '../store.js?v=bdedaf1';
-import { searchCatalog } from '../views/caisse.js?v=bdedaf1';
+import { findByBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=946f714';
+import { countItem } from '../../core/pos/inventory.js?v=946f714';
+import { nextInternalEan } from '../../core/pos/labels.js?v=946f714';
+import { shiftPeriod } from '../../core/pos/stats.js?v=946f714';
+import { saveCatalogItem } from '../../core/catalog.js?v=946f714';
+import { inventoryCounts, saveInventoryCounts } from '../caisse-state.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import { today, ui, ws } from '../state.js?v=946f714';
+import { save, toast } from '../store.js?v=946f714';
+import { searchCatalog } from '../views/caisse.js?v=946f714';
 
 const focusInv = () => requestAnimationFrame(() => document.getElementById('pos-inv-input')?.focus());
 

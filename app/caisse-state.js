@@ -3,8 +3,8 @@
  * en attente, rôle du caissier. La caisse de démonstration a un terminal simulé (aucun prestataire).
  */
 
-import { newCart } from '../core/pos/cart.js?v=bdedaf1';
-import { cloudState, ui, ws } from './state.js?v=bdedaf1';
+import { newCart } from '../core/pos/cart.js?v=946f714';
+import { cloudState, ui, ws } from './state.js?v=946f714';
 
 const POSTE_KEY = 'nexus_caisse_poste_';
 const PARKED_KEY = 'nexus_caisse_attente_';
@@ -55,6 +55,13 @@ export const saveInventoryCounts = (counts) => write(INV_KEY + scope(), counts);
 
 /** Responsable (remises, retours, clôture, terminaux) : dirigeant ou expert-comptable ; tout en démonstration. */
 export const isPosManager = () => ui.demo || ['dirigeant', 'expert'].includes(cloudState.role || 'dirigeant');
+
+/** Nom du caissier connecté (bandeau de la caisse, accueil de la caisse). */
+export const cashierName = () => {
+  if (ui.demo) return 'Démonstration';
+  const u = cloudState.session?.user;
+  return u?.user_metadata?.full_name || u?.email || '';
+};
 
 export function registers() {
   if (ui.demo) return [DEMO_REGISTER];

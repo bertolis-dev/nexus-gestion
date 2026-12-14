@@ -2,23 +2,23 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=bdedaf1';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=bdedaf1';
-import { Workspace } from '../core/workspace.js?v=bdedaf1';
-import * as cloud from './cloud.js?v=bdedaf1';
-import { html } from './html.js?v=bdedaf1';
-import { render } from './render.js?v=bdedaf1';
-import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=bdedaf1';
-import { save, toast } from './store.js?v=bdedaf1';
-import { loadPos, refundStart } from './caisse-cloud.js?v=bdedaf1';
-import { posState } from './caisse-state.js?v=bdedaf1';
-import { resumeCardAttempt } from './actions/caisse.js?v=bdedaf1';
-import { loadVentesCapabilities } from './ventes-server.js?v=bdedaf1';
-import { loadCapabilities } from './capabilities.js?v=bdedaf1';
-import { refreshPending } from './caisse-offline.js?v=bdedaf1';
-import { keepSnapshot } from './caisse-snapshot.js?v=bdedaf1';
-import { refreshAlertDeadlines } from './actions/alerts.js?v=bdedaf1';
-import { startTour } from './ui/tour.js?v=bdedaf1';
+import { pickStructure } from '../core/company.js?v=946f714';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=946f714';
+import { Workspace } from '../core/workspace.js?v=946f714';
+import * as cloud from './cloud.js?v=946f714';
+import { html } from './html.js?v=946f714';
+import { render } from './render.js?v=946f714';
+import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=946f714';
+import { save, toast } from './store.js?v=946f714';
+import { loadPos, refundStart } from './caisse-cloud.js?v=946f714';
+import { posState } from './caisse-state.js?v=946f714';
+import { resumeCardAttempt } from './actions/caisse.js?v=946f714';
+import { loadVentesCapabilities } from './ventes-server.js?v=946f714';
+import { loadCapabilities } from './capabilities.js?v=946f714';
+import { refreshPending } from './caisse-offline.js?v=946f714';
+import { keepSnapshot } from './caisse-snapshot.js?v=946f714';
+import { refreshAlertDeadlines } from './actions/alerts.js?v=946f714';
+import { startTour } from './ui/tour.js?v=946f714';
 
 // ------------------------------------------------------------------ synchronisation
 
@@ -179,10 +179,33 @@ export async function refreshEmailStatus() {
     const changed = ready !== cloudState.emailReady || st?.sender !== cloudState.emailStatus?.sender;
     cloudState.emailStatus = st;
     cloudState.emailReady = ready;
+    cloudState.emailStatusError = null;
     return changed;
-  } catch {
+  } catch (err) {
+    // Vérification impossible (coupure, session à renouveler…) : on retient la cause ; l'envoi
+    // revérifiera de lui-même au prochain clic au lieu de rester éteint toute la session.
+    cloudState.emailStatusError = cloud.friendly(err);
     return false;
   }
+}
+
+/**
+ * Juste avant un envoi : l'état de l'envoi par Nexus est revérifié s'il n'était pas prêt (vérification
+ * de l'ouverture ratée). Renvoie vrai si Nexus peut envoyer lui-même ; sinon une explication est gardée.
+ */
+export async function emailReadyNow() {
+  if (cloudState.emailReady) return true;
+  await refreshEmailStatus();
+  return cloudState.emailReady;
+}
+
+/** Pourquoi Nexus n'envoie pas lui-même (message court, à afficher avant d'ouvrir la messagerie). */
+export function emailUnavailableReason() {
+  if (cloudState.emailStatusError) return `Envoi automatique indisponible pour l’instant (${cloudState.emailStatusError}).`;
+  const st = cloudState.emailStatus;
+  if (st && !st.configured) return 'L’envoi automatique n’est pas encore activé sur votre compte.';
+  if (st && st.http === false) return 'L’envoi automatique est en panne côté serveur (extension http inactive).';
+  return 'L’envoi automatique n’est pas disponible.';
 }
 
 /** Ouvre une entreprise, la mémorise comme dernière ouverte et affiche son accueil. */

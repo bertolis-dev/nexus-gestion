@@ -5,16 +5,17 @@
  * établissement), filtre de la liste des devis, réglages des conditions de vente.
  */
 
-import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=bdedaf1';
-import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=bdedaf1';
-import { invoiceEmail } from '../../core/reminders.js?v=bdedaf1';
-import * as cloud from '../cloud.js?v=bdedaf1';
-import { explainEmailError } from '../email-errors.js?v=bdedaf1';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=bdedaf1';
-import { render } from '../render.js?v=bdedaf1';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=bdedaf1';
-import { download, save, toast } from '../store.js?v=bdedaf1';
-import { serverReady, signatureUrl } from '../ventes-server.js?v=bdedaf1';
+import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=946f714';
+import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=946f714';
+import { invoiceEmail } from '../../core/reminders.js?v=946f714';
+import * as cloud from '../cloud.js?v=946f714';
+import { explainEmailError } from '../email-errors.js?v=946f714';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=946f714';
+import { render } from '../render.js?v=946f714';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=946f714';
+import { download, save, toast } from '../store.js?v=946f714';
+import { serverReady, signatureUrl } from '../ventes-server.js?v=946f714';
+import { emailReadyNow } from '../sync-ui.js?v=946f714';
 
 /** Envoi enregistré dans l'historique du devis (cycle de vie, synchronisé). */
 function logSent(id, detail) {
@@ -46,7 +47,7 @@ export async function sendQuote(id) {
   }
   const name = pdfFileName(inv);
   const email = invoiceEmail(ws, inv);
-  if (!ui.demo && cloudState.emailReady && serverReady('quoteEmail') && email) {
+  if (!ui.demo && serverReady('quoteEmail') && email && (await emailReadyNow())) {
     try {
       const r = await cloud.rpc('send_quote_email', { p_invoice: inv.id, p_pdf: cloud.toBase64(new Uint8Array(pdf)), p_pdf_name: name, p_link: true });
       if (!r.ok) return toast(`Le devis n’est pas parti. ${explainEmailError(r.detail)}`, true);

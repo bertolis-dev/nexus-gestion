@@ -2,22 +2,22 @@
  * Écran « expenses ».
  */
 
-import { VAT_RATES_BP } from '../../core/invoices.js?v=bdedaf1';
-import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=bdedaf1';
-import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=bdedaf1';
-import * as cloud from '../cloud.js?v=bdedaf1';
-import { field, html, opt, raw } from '../html.js?v=bdedaf1';
-import { ICONS } from '../icons.js?v=bdedaf1';
-import { isMicro, render } from '../render.js?v=bdedaf1';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=bdedaf1';
-import { toast } from '../store.js?v=bdedaf1';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=bdedaf1';
-import { preparePhoto } from '../ui/photo.js?v=bdedaf1';
-import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=bdedaf1';
-import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=bdedaf1';
-import { viewAssets } from './assets.js?v=bdedaf1';
-import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=bdedaf1';
-import { viewMileage } from './pilotage.js?v=bdedaf1';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=946f714';
+import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=946f714';
+import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=946f714';
+import * as cloud from '../cloud.js?v=946f714';
+import { field, html, opt, raw } from '../html.js?v=946f714';
+import { ICONS } from '../icons.js?v=946f714';
+import { isMicro, render } from '../render.js?v=946f714';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=946f714';
+import { toast } from '../store.js?v=946f714';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=946f714';
+import { preparePhoto } from '../ui/photo.js?v=946f714';
+import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=946f714';
+import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=946f714';
+import { viewAssets } from './assets.js?v=946f714';
+import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=946f714';
+import { viewMileage } from './pilotage.js?v=946f714';
 
 // ------------------------------------------------------------------ dépenses (§3.3)
 

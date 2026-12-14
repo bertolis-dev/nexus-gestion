@@ -1,35 +1,43 @@
 /**
- * Écran « Caisse » : recherche et douchette à gauche, panier à droite, total TTC et boutons
+ * Écran de vente de la caisse (#/caisse/vente ; l'accueil de la caisse, #/caisse, est dans
+ * caisse-home.js) : recherche et douchette à gauche, panier à droite, total TTC et boutons
  * d'encaissement sous le total. Le ticket, l'historique, les retours et la clôture sont dans
  * caisse-docs.js ; paiement en plusieurs fois et fidélité dans caisse-plus.js ; statistiques,
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=bdedaf1';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=bdedaf1';
-import { field, html, raw } from '../html.js?v=bdedaf1';
-import { cloudState, eur, ui, ws } from '../state.js?v=bdedaf1';
-import { badge, icon } from '../ui/common.js?v=bdedaf1';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=bdedaf1';
-import { cartLocked, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=bdedaf1';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=bdedaf1';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=bdedaf1';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=bdedaf1';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=bdedaf1';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=bdedaf1';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=bdedaf1';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=946f714';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=946f714';
+import { field, html, raw } from '../html.js?v=946f714';
+import { eur, ui, ws } from '../state.js?v=946f714';
+import { badge, icon } from '../ui/common.js?v=946f714';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=946f714';
+import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=946f714';
+import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=946f714';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=946f714';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=946f714';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=946f714';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=946f714';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=946f714';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=946f714';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
 
+/** Écrans de la caisse sous le bandeau « secondaire » (titre dans l'écran, retour à l'accueil de la caisse). */
+const SUBS = ['historique', 'cloture', 'stats', 'inventaire', 'etiquettes', 'attente'];
+const isSub = (arg) => SUBS.includes(arg) || /^(attente|ticket)-/.test(arg || '');
+
+/** #/caisse : accueil de la caisse ; #/caisse/vente : écran de vente ; les autres : outils de la caisse. */
 export function viewCaisse(arg) {
   const reg = posRegister();
-  const sub = Boolean(arg);
-  return html`${posBar(reg, sub)}
+  const screen = !arg ? 'home' : isSub(arg) ? 'sub' : 'vente';
+  return html`${posBar(reg, screen)}
     <div class="pos-page">${caisseBody(arg)}</div>`;
 }
 
 function caisseBody(arg) {
+  if (!arg) return viewCaisseHome();
   if (arg === 'historique') return viewHistory();
   if (arg === 'cloture') return viewClosing();
   if (arg === 'stats') return viewStats();
@@ -46,7 +54,11 @@ function caisseBody(arg) {
     </div>`;
   if (!reg) return chooseRegister();
   const session = ws.currentSession(reg.id);
-  if (!session) return openForm(reg);
+  if (!session)
+    return html`<div class="card">
+      <h2>Caisse fermée</h2>
+      ${openForm()}
+    </div>`;
   return html`${pendingFinalizations(reg)}
     <div class="pos-layout">
       <section class="pos-left" aria-label="Recherche et articles">${scanPanel()}${favorites()}</section>
@@ -55,73 +67,40 @@ function caisseBody(arg) {
     ${st.cash ? cashDialog() : ''} ${st.card ? cardDialog(reg) : ''} ${st.split && !st.card && !st.cash ? splitDialog() : ''} ${st.fid ? fidDialog() : ''}`;
 }
 
-const cashier = () => {
-  if (ui.demo) return 'Démonstration';
-  const u = cloudState.session?.user;
-  return u?.user_metadata?.full_name || u?.email || '';
-};
-
 /**
  * Bandeau du terminal (la caisse s'ouvre en plein écran, sans le menu de l'application) : caisse, état,
- * caissier, date et heure, accès à l'historique et à la clôture, et sortie de la caisse.
+ * caissier, date et heure, puis selon l'écran : accueil de la caisse (sortie seulement, les accès sont
+ * dans la page), vente (accueil de la caisse, historique, écran client, clôture) ou outil (accueil de
+ * la caisse, retour à la vente) ; toujours « Quitter la caisse » vers l'accueil de l'application.
  */
-function posBar(reg, sub) {
+function posBar(reg, screen) {
   const open = Boolean(reg && ws.currentSession(reg.id));
   const now = new Date();
   const when = `${now.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
   const title = html`Nexus Caisse${reg ? html` <span class="pos-bar-reg">· ${reg.name}</span>` : ''}`;
-  const who = cashier();
+  const who = cashierName();
+  const home = html`<a class="pos-bar-btn" href="#/caisse">${icon('home', 14)} Accueil de la caisse</a>`;
   return html`<header class="pos-bar">
     <div class="pos-bar-id">
       <span class="pos-bar-dot ${open ? 'is-open' : ''}" aria-hidden="true"></span>
-      ${sub ? html`<span class="pos-bar-title">${title}</span>` : html`<h1 class="pos-bar-title" tabindex="-1">${title}</h1>`}
+      ${screen === 'sub' ? html`<span class="pos-bar-title">${title}</span>` : html`<h1 class="pos-bar-title" tabindex="-1">${title}</h1>`}
       ${reg?.mode === 'test' ? badge('Mode test : sans effet réel', 'warning') : ''}
     </div>
     <div class="pos-bar-meta"><span>${open ? 'Caisse ouverte' : 'Caisse fermée'}${who ? ` · ${who}` : ''}</span><span>${when}</span></div>
     <nav class="pos-bar-nav" aria-label="Caisse">
       ${
-        sub
-          ? html`<a class="pos-bar-btn" href="#/caisse">${icon('undo', 14)} Retour à la vente</a>`
-          : html`<a class="pos-bar-btn" href="#/caisse/historique">${icon('clipboard', 14)} Historique</a
-              ><a class="pos-bar-btn" href="#/caisse/stats">${icon('chart', 14)} Statistiques</a
-              ><a class="pos-bar-btn" href="#/caisse/inventaire">${icon('scanFrame', 14)} Inventaire</a
-              ><a class="pos-bar-btn" href="#/caisse/etiquettes">${icon('printer', 14)} Étiquettes</a
-              ><button type="button" class="pos-bar-btn" data-action="pos-display-open">${icon('monitor', 14)} Écran client</button
-              >${open ? html`<a class="pos-bar-btn" href="#/caisse/cloture">${icon('lock', 14)} Clôture</a>` : ''}`
+        screen === 'sub'
+          ? html`${home}${open ? html`<a class="pos-bar-btn" href="#/caisse/vente">${icon('undo', 14)} Retour à la vente</a>` : ''}`
+          : screen === 'vente'
+            ? html`${home}<a class="pos-bar-btn" href="#/caisse/historique">${icon('clipboard', 14)} Historique</a
+                ><button type="button" class="pos-bar-btn" data-action="pos-display-open">${icon('monitor', 14)} Écran client</button
+                >${open ? html`<a class="pos-bar-btn" href="#/caisse/cloture">${icon('lock', 14)} Clôture</a>` : ''}`
+            : ''
       }
       <a class="pos-bar-btn pos-bar-quit" href="#/accueil">${icon('exitDoor', 14)} Quitter la caisse</a>
     </nav>
     ${offlineBar()}
   </header>`;
-}
-
-function chooseRegister() {
-  const regs = (ws.pos.registers || []).filter((r) => r.active);
-  return html`<div class="card">
-    <h2>Quelle caisse sur ce poste ?</h2>
-    ${
-      regs.length
-        ? html`<p class="text-muted">Choisissez la caisse (et son terminal de paiement) utilisée sur cet ordinateur ou cette tablette.</p>
-            <div class="pos-choices">
-              ${regs.map((r) => html`<button type="button" class="btn btn-secondary pos-big" data-action="pos-use-register" data-id="${r.id}">${r.name}${r.mode === 'test' ? ' (test)' : ''}</button>`)}
-            </div>`
-        : html`<p class="text-muted" style="margin:0">
-            Aucune caisse n’est encore créée.
-            ${isPosManager() ? html`Créez-la dans <a href="#/parametres/caisse">Paramètres › Caisse</a>.` : 'Le dirigeant la crée dans Paramètres › Caisse.'}
-          </p>`
-    }
-  </div>`;
-}
-
-function openForm(reg) {
-  return html`<form class="card" data-form="pos-open" style="display:flex;flex-direction:column;gap:12px;max-width:520px">
-    <h2>Ouvrir la caisse « ${reg.name} »</h2>
-    <p class="text-muted" style="margin:0">
-      Comptez le fonds de caisse (les espèces présentes au départ) : il sert au calcul des espèces attendues à la clôture.
-    </p>
-    ${field('Fonds de caisse (€)', html`<input class="input" name="float" inputmode="decimal" placeholder="Ex. : 150" />`)}
-    <div><button class="btn btn-primary pos-big" type="submit">Ouvrir la caisse</button></div>
-  </form>`;
 }
 
 /** Carte payée chez le prestataire mais vente non enregistrée (coupure) : à finaliser sans réencaisser. */
