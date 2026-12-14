@@ -188,3 +188,24 @@ export function natureLine(nature, lang = 'fr') {
   if (!label) return '';
   return lang === 'en' ? `Nature of transactions: ${label}` : `Nature des opérations : ${label}`;
 }
+
+/**
+ * Description présentée en liste à points : une ligne saisie = un point ; un texte d'un seul tenant est
+ * découpé en phrases. Les puces déjà tapées (« - », « • », « * ») sont retirées pour ne pas être doublées.
+ */
+export function descriptionPoints(text) {
+  const raw = String(text || '')
+    .replace(/\r/g, '')
+    .trim();
+  if (!raw) return [];
+  let parts = raw.split('\n');
+  if (parts.length === 1) parts = raw.split(/(?<=[.;!?])\s+(?=[\p{Lu}\d«"])/u);
+  return parts
+    .map((p) =>
+      p
+        .trim()
+        .replace(/^[-•*–—·]\s*/, '')
+        .trim(),
+    )
+    .filter(Boolean);
+}

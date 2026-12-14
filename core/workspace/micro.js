@@ -3,8 +3,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum } from '../money.js?v=db4e67d';
-import { isCommercial, lineHt } from '../invoices.js?v=db4e67d';
+import { divRound, sum } from '../money.js?v=bdedaf1';
+import { isCommercial, lineHt } from '../invoices.js?v=bdedaf1';
 import {
   ACTIVITY_TYPES,
   acreReminder,
@@ -17,11 +17,11 @@ import {
   urssafDeadline,
   urssafDeclaration,
   vatFranchiseMessage,
-} from '../micro.js?v=db4e67d';
-import { combineEstimates } from '../workspace.js?v=db4e67d';
-import { dueReminderLevel } from '../reminders.js?v=db4e67d';
-import { cashForecast } from '../forecast.js?v=db4e67d';
-import { fiscalTodo } from '../fiscal-calendar.js?v=db4e67d';
+} from '../micro.js?v=bdedaf1';
+import { combineEstimates } from '../workspace.js?v=bdedaf1';
+import { dueReminderLevel } from '../reminders.js?v=bdedaf1';
+import { cashForecast } from '../forecast.js?v=bdedaf1';
+import { fiscalTodo } from '../fiscal-calendar.js?v=bdedaf1';
 
 export const microMethods = {
   /** Liste « À faire » classée par urgence (§5). */

@@ -7,10 +7,22 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=db4e67d';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, legalFormLine, lineDiscount, natureLine, printedMentions } from './doc-i18n.js?v=db4e67d';
-import { identificationLine, issuerNameParts } from './company-identity.js?v=db4e67d';
-import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=db4e67d';
+import { issuerName } from './invoices.js?v=bdedaf1';
+import {
+  descriptionPoints,
+  docDate,
+  docLabels,
+  docLang,
+  docMoney,
+  docQty,
+  docRate,
+  legalFormLine,
+  lineDiscount,
+  natureLine,
+  printedMentions,
+} from './doc-i18n.js?v=bdedaf1';
+import { identificationLine, issuerNameParts } from './company-identity.js?v=bdedaf1';
+import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=bdedaf1';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -230,18 +242,19 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
   }
   y -= 20 + Math.max(clientRows.length, deliveryRows.length) * 13;
 
-  // ---- description de la prestation / objet du document (texte libre, plusieurs paragraphes)
-  if (String(invoice.description || '').trim()) {
-    ensure(40);
-    text(L.descriptionTitle, M, y, { size: 9, font: bold, c: MUTED });
-    y -= 14;
-    for (const l of wrap(invoice.description.trim(), 9.5, right - M)) {
-      ensure(12);
-      text(l, M, y, { size: 9.5 });
-      y -= 12;
+  // Liste à points (description du document ou d'une ligne) : petit rond, texte en retrait suspendu.
+  const bullets = (points, x, maxW, { size = 9.5, c = undefined, lead = 13 } = {}) => {
+    for (const p of points) {
+      const lines = wrap(p, size, maxW - 12);
+      ensure(lead);
+      page.drawCircle({ x: x + 3, y: y + size * 0.32, size: 1.6, color: color(c === MUTED ? MUTED : NAVY) });
+      lines.forEach((l, i) => {
+        if (i) ensure(lead);
+        text(l, x + 12, y, { size, ...(c ? { c } : {}) });
+        y -= lead;
+      });
     }
-    y -= 10;
-  }
+  };
 
   // ---- lignes
   const cols = { label: M + 8, qty: 365, price: 440, vat: 482, total: right - 8 };
@@ -265,9 +278,9 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     // Remise de la ligne : mention obligatoire (C. com. art. L.441-9), sous la désignation.
     if (l.discountBp && !noPrices) labelLines.push(lineDiscount(l, lang));
     // Description détaillée sous la désignation : toute la largeur du tableau, page suivante si besoin.
-    const descLines = String(l.description || '').trim() ? wrap(l.description.trim(), 8.5, right - 8 - cols.label) : [];
+    const descPoints = descriptionPoints(l.description);
     const h = labelLines.length * 12 + 8;
-    ensure(h + (descLines.length ? 11 : 0));
+    ensure(h + (descPoints.length ? 11 : 0));
     labelLines.forEach((t, i) => text(t, cols.label, y - i * 12, { size: 9.5 }));
     const qtyMilli = Math.round(Number(l.qty) * 1000);
     const gross = Math.round((qtyMilli * l.unitPrice) / 1000);
@@ -277,13 +290,9 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     if (!exempt) text(rate(l.vatRateBp), cols.vat, y, { size: 9.5, align: 'right' });
     if (!noPrices) text(money(ht), cols.total, y, { size: 9.5, align: 'right' });
     y -= h;
-    if (descLines.length) {
+    if (descPoints.length) {
       y += 3;
-      for (const d of descLines) {
-        ensure(11);
-        text(d, cols.label, y, { size: 8.5, c: MUTED });
-        y -= 11;
-      }
+      bullets(descPoints, cols.label, right - 8 - cols.label, { size: 8.5, c: MUTED, lead: 11 });
       y -= 3;
     }
     // Filet entre deux lignes : sous les jambages de la ligne écrite, au-dessus de la suivante.
@@ -313,6 +322,17 @@ export async function buildFacturXPdf({ lib, fonts, icc, logo = null, invoice, x
     text(netLabel, cols.price - 60, y, { size: 12, font: bold, c: NAVY });
     text(money(net), cols.total, y, { size: 12, font: bold, c: NAVY, align: 'right' });
     y -= 30;
+  }
+
+  // ---- description de la prestation / objet du document : sous le tarif, en liste à points
+  const docPoints = descriptionPoints(invoice.description);
+  if (docPoints.length) {
+    ensure(40);
+    text(L.descriptionTitle, M, y, { size: 10, font: bold, c: NAVY });
+    page.drawRectangle({ x: M, y: y - 6, width: 40, height: 1.5, color: color(GOLD) });
+    y -= 22;
+    bullets(docPoints, M, right - M);
+    y -= 12;
   }
 
   // ---- paiement et mentions (conditions de paiement : factures et acomptes, ni devis, ni bons, ni avoirs)

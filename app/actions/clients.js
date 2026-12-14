@@ -2,14 +2,14 @@
  * Actions de l'écran « Clients ».
  */
 
-import { COUNTRY_ERROR, countryCode, importClientsCsv } from '../../core/clients.js?v=db4e67d';
-import { decodeStatement } from '../../core/bank-import.js?v=db4e67d';
-import { isValidSiren } from '../../core/invoices.js?v=db4e67d';
-import { addressParts, addressProblem, composeAddress } from '../../core/company-identity.js?v=db4e67d';
-import { lookupSiren } from '../company-lookup.js?v=db4e67d';
-import { render } from '../render.js?v=db4e67d';
-import { ui, ws } from '../state.js?v=db4e67d';
-import { save, toast } from '../store.js?v=db4e67d';
+import { COUNTRY_ERROR, countryCode, importClientsCsv } from '../../core/clients.js?v=bdedaf1';
+import { decodeStatement } from '../../core/bank-import.js?v=bdedaf1';
+import { isValidSiren } from '../../core/invoices.js?v=bdedaf1';
+import { addressParts, addressProblem, composeAddress } from '../../core/company-identity.js?v=bdedaf1';
+import { lookupSiren } from '../company-lookup.js?v=bdedaf1';
+import { render } from '../render.js?v=bdedaf1';
+import { ui, ws } from '../state.js?v=bdedaf1';
+import { save, toast } from '../store.js?v=bdedaf1';
 
 /** Enregistrement de la fiche (création ou modification). */
 export function clientSubmit(f) {

@@ -2,20 +2,20 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=db4e67d';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=db4e67d';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=db4e67d';
-import { parseEuros } from '../../core/money.js?v=db4e67d';
-import { field, html, opt, raw } from '../html.js?v=db4e67d';
-import { ICONS } from '../icons.js?v=db4e67d';
-import { issueLink } from '../render.js?v=db4e67d';
-import { eur, pct, today, ui, ws } from '../state.js?v=db4e67d';
-import { save } from '../store.js?v=db4e67d';
-import { viewHeader } from '../ui/common.js?v=db4e67d';
-import { NEW_DOC_ROUTES } from './sales.js?v=db4e67d';
-import { rebillNotice } from './rebill.js?v=db4e67d';
-import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=db4e67d';
-import { checklistBox } from './quote-card.js?v=db4e67d';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=bdedaf1';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=bdedaf1';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=bdedaf1';
+import { parseEuros } from '../../core/money.js?v=bdedaf1';
+import { field, html, opt, raw } from '../html.js?v=bdedaf1';
+import { ICONS } from '../icons.js?v=bdedaf1';
+import { issueLink } from '../render.js?v=bdedaf1';
+import { eur, pct, today, ui, ws } from '../state.js?v=bdedaf1';
+import { save } from '../store.js?v=bdedaf1';
+import { viewHeader } from '../ui/common.js?v=bdedaf1';
+import { NEW_DOC_ROUTES } from './sales.js?v=bdedaf1';
+import { rebillNotice } from './rebill.js?v=bdedaf1';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=bdedaf1';
+import { checklistBox } from './quote-card.js?v=bdedaf1';
 
 export function emptyLine() {
   return {

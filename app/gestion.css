@@ -3840,3 +3840,32 @@ form.card > .issues-box + .form-section > .form-subsection-title {
     gap: 10px;
   }
 }
+
+/* Description d'un devis ou d'une facture : sous le tarif, en liste à points (aperçu, signature en ligne). */
+.doc-description {
+  margin: 22px 0 6px;
+}
+.doc-description h3 {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  font-size: 14px;
+  color: var(--color-text-strong);
+  border-bottom: 2px solid var(--color-gold);
+  display: inline-block;
+}
+.doc-points {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.doc-points li::marker {
+  color: var(--color-gold);
+}
+.line-points {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  gap: 2px;
+}

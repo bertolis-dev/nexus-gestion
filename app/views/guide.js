@@ -4,14 +4,14 @@
  * depuis le menu du compte, ou par le bouton « ? » à la page de l'écran affiché.
  */
 
-import { extrait, rechercher, surligner } from '../../core/guide-search.js?v=db4e67d';
-import { guideSections } from '../guide/sections.js?v=db4e67d';
-import { html, raw } from '../html.js?v=db4e67d';
-import { ICONS } from '../icons.js?v=db4e67d';
-import { isMicro, navItems, route } from '../render.js?v=db4e67d';
-import { ws } from '../state.js?v=db4e67d';
-import { icon } from '../ui/common.js?v=db4e67d';
-import { garderFocus, startTour } from '../ui/tour.js?v=db4e67d';
+import { extrait, rechercher, surligner } from '../../core/guide-search.js?v=bdedaf1';
+import { guideSections } from '../guide/sections.js?v=bdedaf1';
+import { html, raw } from '../html.js?v=bdedaf1';
+import { ICONS } from '../icons.js?v=bdedaf1';
+import { isMicro, navItems, route } from '../render.js?v=bdedaf1';
+import { ws } from '../state.js?v=bdedaf1';
+import { icon } from '../ui/common.js?v=bdedaf1';
+import { garderFocus, startTour } from '../ui/tour.js?v=bdedaf1';
 
 const SUGGESTIONS = ['Créer une facture', 'Remise', 'Relancer un client', 'Importer un relevé', 'Photo du ticket', 'Déclarer la TVA', 'Clôture', 'Nexus RH'];
 

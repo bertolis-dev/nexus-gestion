@@ -6,11 +6,11 @@
  * l'adresse : il n'est envoyé qu'aux fonctions quote_signature / sign_quote, jamais dans un journal.
  */
 
-import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=db4e67d';
-import { html } from './html.js?v=db4e67d';
-import { docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=db4e67d';
-import { lineHt } from '../core/invoices.js?v=db4e67d';
-import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=db4e67d';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=bdedaf1';
+import { html } from './html.js?v=bdedaf1';
+import { descriptionPoints, docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=bdedaf1';
+import { lineHt } from '../core/invoices.js?v=bdedaf1';
+import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=bdedaf1';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -104,14 +104,6 @@ function quoteSheet(q, lang) {
     <p style="margin:14px 0 6px;overflow-wrap:anywhere">
       <span class="text-muted">${L.client}</span><br /><strong>${q.client.name}</strong><br />${q.client.address || ''}
     </p>
-    ${
-      String(q.description || '').trim()
-        ? html`<div style="margin:10px 0">
-            <span class="text-muted">${L.descriptionTitle}</span>
-            <div class="pre-line">${q.description.trim()}</div>
-          </div>`
-        : ''
-    }
     <div class="table-scroll" tabindex="0" role="region" aria-label="${L.label}">
       <table class="table">
         <thead>
@@ -128,7 +120,13 @@ function quoteSheet(q, lang) {
             (l) =>
               html`<tr>
                 <td>
-                  ${l.label}${l.discountBp ? html`<br /><span class="text-muted">${lineDiscount(l, lang)}</span>` : ''}${String(l.description || '').trim() ? html`<div class="pre-line text-muted" style="font-size:13px;margin-top:4px">${l.description.trim()}</div>` : ''}
+                  ${l.label}${l.discountBp ? html`<br /><span class="text-muted">${lineDiscount(l, lang)}</span>` : ''}${
+                    descriptionPoints(l.description).length
+                      ? html`<ul class="doc-points line-points">
+                          ${descriptionPoints(l.description).map((p) => html`<li>${p}</li>`)}
+                        </ul>`
+                      : ''
+                  }
                 </td>
                 <td class="num">${docQty(l.qty, lang)}</td>
                 <td class="num">${m(l.unitPrice)}</td>
@@ -160,6 +158,16 @@ function quoteSheet(q, lang) {
         </tr>
       </tbody>
     </table>
+    ${
+      descriptionPoints(q.description).length
+        ? html`<section class="doc-description">
+            <h3>${L.descriptionTitle}</h3>
+            <ul class="doc-points">
+              ${descriptionPoints(q.description).map((p) => html`<li>${p}</li>`)}
+            </ul>
+          </section>`
+        : ''
+    }
     <div class="mentions">${printedMentions(q).map((x) => html`<div>${x}</div>`)}</div>
     ${
       String(q.terms || '').trim()
@@ -230,7 +238,7 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=db4e67d');
+    const { invoicePdf } = await import('./facturx-ui.js?v=bdedaf1');
     const bytes = await invoicePdf(q, q.issuer, {});
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });

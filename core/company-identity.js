@@ -12,7 +12,7 @@
  * (artisans : « RM » et département ; depuis 2023, immatriculation au registre national des entreprises).
  */
 
-import { splitAddress } from './einvoice.js?v=db4e67d';
+import { splitAddress } from './einvoice.js?v=bdedaf1';
 
 /** Adresse découpée : champs saisis s'ils existent, sinon `address` redécoupée. */
 export function addressParts(entity = {}) {
@@ -91,7 +91,8 @@ export const formatSiren = (siren) => String(siren || '').replace(/^(\d{3})(\d{3
  */
 export function identificationLine(company = {}, lang = 'fr') {
   const siren = formatSiren(company.siren);
-  const reg = String(company.registration || '').trim();
+  // « Aucune » immatriculation choisie : SIREN seul, même si un ancien texte d'immatriculation traîne.
+  const reg = company.registrationKind === 'none' ? '' : String(company.registration || '').trim();
   if (!siren) return reg;
   const rcs = /^RCS\b\s*(.*)$/i.exec(reg);
   if (rcs) return `RCS ${rcs[1].trim()} ${siren}`.replace(/\s+/g, ' ');

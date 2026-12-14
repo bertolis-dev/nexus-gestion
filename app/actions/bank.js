@@ -2,11 +2,11 @@
  * Écran « bank ».
  */
 
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=db4e67d';
-import { $, render } from '../render.js?v=db4e67d';
-import { ui, ws } from '../state.js?v=db4e67d';
-import { dataVersion, save, toast } from '../store.js?v=db4e67d';
-import { suggestionsCache } from '../views/bank.js?v=db4e67d';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=bdedaf1';
+import { $, render } from '../render.js?v=bdedaf1';
+import { ui, ws } from '../state.js?v=bdedaf1';
+import { dataVersion, save, toast } from '../store.js?v=bdedaf1';
+import { suggestionsCache } from '../views/bank.js?v=bdedaf1';
 
 /** Actions « bank » : data-action → fonction. */
 export const actionsTable = {
