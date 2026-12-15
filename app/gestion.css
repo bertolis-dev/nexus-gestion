@@ -2388,6 +2388,217 @@ body.pos-fullscreen #view-root {
   }
 }
 
+/* Fiche d'un article dans la caisse (#/caisse/article-<id>) et « Vérifier un produit » sur l'accueil. */
+.pos-article {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.pos-article h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #fff;
+}
+.pos-article-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--pos-panel);
+}
+.pos-article-pic {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 16px;
+}
+.pos-article-pic svg {
+  width: 36px;
+  height: 36px;
+}
+.pos-article-name {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.pos-article-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.pos-article-title:focus {
+  outline: none;
+}
+.pos-article-note {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.pos-article-price {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.pos-article-price strong {
+  font-size: 34px;
+  line-height: 1.1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.pos-article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pos-article-btn {
+  min-height: 52px;
+  gap: 8px;
+  font-size: 16px;
+}
+.pos-article-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.pos-article-fact {
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--pos-raised);
+  min-width: 0;
+}
+.pos-article-fact dt {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.pos-article-fact dd {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pos-article-stock {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.pos-article-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.pos-article-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--pos-raised);
+  overflow: hidden;
+}
+.pos-article-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border-top: 1px solid var(--pos-line);
+}
+.pos-article-list li:first-child {
+  border-top: 0;
+}
+.pos-article-row {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 8px 14px;
+  color: #f2f3f5;
+  text-decoration: none;
+}
+a.pos-article-row:hover,
+a.pos-article-row:focus-visible {
+  background: #262a33;
+}
+a.pos-article-row .mono {
+  color: #8fb0f0;
+  font-weight: 600;
+}
+.pos-article-meta {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.pos-article-unknown {
+  padding: 18px 20px;
+  border: 1px solid var(--color-gold);
+  border-left-width: 5px;
+  border-radius: 16px;
+  background: var(--color-gold-soft);
+}
+.pos-article-code {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.pos-check {
+  padding: 16px 18px;
+  border: 2px solid #2d3a52;
+  border-radius: 16px;
+  background: var(--pos-panel);
+}
+.pos-check h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pos-check-close {
+  min-height: 24px;
+  color: #8fb0f0;
+}
+.pos-check a.pos-result {
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  .pos-article-head {
+    padding: 14px;
+  }
+  .pos-article-price {
+    align-items: flex-start;
+    flex-basis: 100%;
+  }
+  .pos-article-title {
+    font-size: 22px;
+  }
+  .pos-article-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pos-article-actions .pos-article-btn {
+    flex: 1 1 calc(50% - 10px);
+    justify-content: center;
+  }
+}
+
 /* Paramètres › Alertes par e-mail : aperçu du récapitulatif, texte brut sans défilement horizontal. */
 .alerts-preview-body {
   margin: 0;

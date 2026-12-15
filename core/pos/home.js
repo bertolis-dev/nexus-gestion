@@ -5,9 +5,9 @@
  * jours au format AAAA-MM-JJ à l'heure de Paris.
  */
 
-import { formatEuros } from '../money.js?v=f1ad31e';
-import { posStats } from './stats.js?v=f1ad31e';
-import { parisDate } from './sale.js?v=f1ad31e';
+import { formatEuros } from '../money.js?v=8e8392e';
+import { posStats } from './stats.js?v=8e8392e';
+import { parisDate } from './sale.js?v=8e8392e';
 
 const s = (n) => (n > 1 ? 's' : '');
 const qty = (q) => String(Math.round(q * 1000) / 1000).replace('.', ',');

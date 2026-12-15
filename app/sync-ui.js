@@ -2,23 +2,23 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=f1ad31e';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=f1ad31e';
-import { Workspace } from '../core/workspace.js?v=f1ad31e';
-import * as cloud from './cloud.js?v=f1ad31e';
-import { html } from './html.js?v=f1ad31e';
-import { render } from './render.js?v=f1ad31e';
-import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=f1ad31e';
-import { save, toast } from './store.js?v=f1ad31e';
-import { loadPos, refundStart } from './caisse-cloud.js?v=f1ad31e';
-import { posState } from './caisse-state.js?v=f1ad31e';
-import { resumeCardAttempt } from './actions/caisse.js?v=f1ad31e';
-import { loadVentesCapabilities } from './ventes-server.js?v=f1ad31e';
-import { loadCapabilities } from './capabilities.js?v=f1ad31e';
-import { refreshPending } from './caisse-offline.js?v=f1ad31e';
-import { keepSnapshot } from './caisse-snapshot.js?v=f1ad31e';
-import { refreshAlertDeadlines } from './actions/alerts.js?v=f1ad31e';
-import { startTour } from './ui/tour.js?v=f1ad31e';
+import { pickStructure } from '../core/company.js?v=8e8392e';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=8e8392e';
+import { Workspace } from '../core/workspace.js?v=8e8392e';
+import * as cloud from './cloud.js?v=8e8392e';
+import { html } from './html.js?v=8e8392e';
+import { render } from './render.js?v=8e8392e';
+import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=8e8392e';
+import { save, toast } from './store.js?v=8e8392e';
+import { loadPos, refundStart } from './caisse-cloud.js?v=8e8392e';
+import { posState } from './caisse-state.js?v=8e8392e';
+import { resumeCardAttempt } from './actions/caisse.js?v=8e8392e';
+import { loadVentesCapabilities } from './ventes-server.js?v=8e8392e';
+import { loadCapabilities } from './capabilities.js?v=8e8392e';
+import { refreshPending } from './caisse-offline.js?v=8e8392e';
+import { keepSnapshot } from './caisse-snapshot.js?v=8e8392e';
+import { refreshAlertDeadlines } from './actions/alerts.js?v=8e8392e';
+import { startTour } from './ui/tour.js?v=8e8392e';
 
 // ------------------------------------------------------------------ synchronisation
 

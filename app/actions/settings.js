@@ -2,15 +2,15 @@
  * Écran « settings ».
  */
 
-import * as cloud from '../cloud.js?v=f1ad31e';
-import { render } from '../render.js?v=f1ad31e';
-import { cloudState, frDate, today, ui, ws } from '../state.js?v=f1ad31e';
-import { download, save, toast } from '../store.js?v=f1ad31e';
-import { forgetRule } from '../../core/categorization.js?v=f1ad31e';
-import { explainEmailError } from '../email-errors.js?v=f1ad31e';
-import { refreshEmailStatus } from '../sync-ui.js?v=f1ad31e';
-import { removeCatalogItem, saveCatalogItem } from '../../core/catalog.js?v=f1ad31e';
-import { readPrice } from '../views/invoice-form.js?v=f1ad31e';
+import * as cloud from '../cloud.js?v=8e8392e';
+import { render } from '../render.js?v=8e8392e';
+import { cloudState, frDate, today, ui, ws } from '../state.js?v=8e8392e';
+import { download, save, toast } from '../store.js?v=8e8392e';
+import { forgetRule } from '../../core/categorization.js?v=8e8392e';
+import { explainEmailError } from '../email-errors.js?v=8e8392e';
+import { refreshEmailStatus } from '../sync-ui.js?v=8e8392e';
+import { removeCatalogItem, saveCatalogItem } from '../../core/catalog.js?v=8e8392e';
+import { readPrice } from '../views/invoice-form.js?v=8e8392e';
 
 /** Ajout au catalogue (formulaire de Paramètres > Prestations et articles). */
 export function catalogSubmit(f, form) {
@@ -36,6 +36,7 @@ export function catalogSubmit(f, form) {
     return toast(err.message, true);
   }
   ui.catalogEdit = null;
+  ui.catalogDraft = null;
   save();
   form.reset();
   render();
@@ -46,6 +47,7 @@ export function catalogSubmit(f, form) {
 export const actionsTable = {
   'catalog-edit': async ({ id }) => {
     ui.catalogEdit = id || null;
+    ui.catalogDraft = null;
     render();
     if (id) document.querySelector('form[data-form="catalog-item"]')?.scrollIntoView({ block: 'start' });
   },

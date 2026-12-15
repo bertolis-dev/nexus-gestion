@@ -6,27 +6,28 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=f1ad31e';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=f1ad31e';
-import { field, html, raw } from '../html.js?v=f1ad31e';
-import { eur, ui, ws } from '../state.js?v=f1ad31e';
-import { badge, icon } from '../ui/common.js?v=f1ad31e';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=f1ad31e';
-import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=f1ad31e';
-import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=f1ad31e';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=f1ad31e';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=f1ad31e';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=f1ad31e';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=f1ad31e';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=f1ad31e';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=f1ad31e';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=8e8392e';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=8e8392e';
+import { field, html, raw } from '../html.js?v=8e8392e';
+import { eur, ui, ws } from '../state.js?v=8e8392e';
+import { badge, icon } from '../ui/common.js?v=8e8392e';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=8e8392e';
+import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=8e8392e';
+import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=8e8392e';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=8e8392e';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=8e8392e';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=8e8392e';
+import { viewProduct, viewUnknownCode } from './caisse-article.js?v=8e8392e';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=8e8392e';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=8e8392e';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=8e8392e';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
 
 /** Écrans de la caisse sous le bandeau « secondaire » (titre dans l'écran, retour à l'accueil de la caisse). */
 const SUBS = ['historique', 'cloture', 'stats', 'inventaire', 'etiquettes', 'attente'];
-const isSub = (arg) => SUBS.includes(arg) || /^(attente|ticket)-/.test(arg || '');
+const isSub = (arg) => SUBS.includes(arg) || /^(attente|ticket|article|code)-/.test(arg || '');
 
 /** #/caisse : accueil de la caisse ; #/caisse/vente : écran de vente ; les autres : outils de la caisse. */
 export function viewCaisse(arg) {
@@ -46,6 +47,8 @@ function caisseBody(arg) {
   if (arg === 'attente') return viewPending();
   if (arg?.startsWith('attente-')) return viewPendingTicket(arg.slice(8));
   if (arg?.startsWith('ticket-')) return viewTicket(arg.slice(7));
+  if (arg?.startsWith('article-')) return viewProduct(arg.slice(8));
+  if (arg?.startsWith('code-')) return viewUnknownCode(arg.slice(5));
   const st = posState();
   const reg = posRegister();
   if (!ui.demo && st.available === false)
@@ -187,7 +190,7 @@ export function searchCatalog(query) {
 }
 
 // Couleur stable par article (comme les touches de couleur des caisses) : même article, même couleur.
-const tint = (label) => [...String(label)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 8, 7);
+export const tint = (label) => [...String(label)].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 8, 7);
 /**
  * Onglets : Favoris, puis les catégories choisies dans les fiches articles (« Papeterie »…), puis Tous.
  * Sans catégorie dans le catalogue : Produits et Services à la place.

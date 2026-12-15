@@ -4,7 +4,7 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=f1ad31e';
+import { capture, etapes, p } from './screens.js?v=8e8392e';
 
 export const THEMES = [
   {
@@ -294,6 +294,18 @@ export const THEMES = [
           '<strong>Statistiques</strong> : tickets, chiffre d’affaires, panier moyen, meilleures ventes et ventes par heure, par jour, semaine ou mois.',
           '<strong>Inventaire</strong> : scannez chaque article compté ; Nexus compare au stock théorique et enregistre les écarts en corrections de stock.',
           '<strong>Étiquettes</strong> : choisissez les articles et le nombre d’étiquettes (nom, prix, code-barres), « Créer un code » pour un article qui n’en a pas, puis imprimez.',
+        ),
+      },
+      {
+        id: 'c-fiche',
+        q: 'Comment voir la fiche d’un produit en le scannant ?',
+        vue: 'caisse',
+        mots: 'fiche produit article scanner douchette verifier prix stock code inconnu creer',
+        r: etapes(
+          'Sur l’accueil de la caisse, dans le catalogue ou le stock, scannez l’article : sa fiche s’ouvre (prix, TVA, code-barres, stock, dernières ventes).',
+          'Ou touchez <strong>Vérifier un produit</strong> sur l’accueil de la caisse, puis scannez ou tapez le code ou le nom.',
+          'Depuis la fiche : <strong>Ajouter au ticket</strong> (caisse ouverte), <strong>Modifier</strong>, <strong>Imprimer l’étiquette</strong>.',
+          'Code inconnu : le responsable touche <strong>Créer ce produit</strong>, le code-barres est déjà rempli.',
         ),
       },
       {

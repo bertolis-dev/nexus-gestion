@@ -4,8 +4,8 @@
  * code inversé n'est pas lu par toutes les applications bancaires).
  */
 
-import { qrMatrix } from '../vendor/qrcode.js?v=f1ad31e';
-import { raw } from '../html.js?v=f1ad31e';
+import { qrMatrix } from '../vendor/qrcode.js?v=8e8392e';
+import { raw } from '../html.js?v=8e8392e';
 
 export function qrSvg(text, { size = 120, label = 'QR code' } = {}) {
   const m = qrMatrix(text);

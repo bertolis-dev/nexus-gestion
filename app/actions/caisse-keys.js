@@ -3,29 +3,30 @@
  * dialogues de paiement (Tab gardé dans le dialogue, Échap pour annuler).
  */
 
-import { posState } from '../caisse-state.js?v=f1ad31e';
-import { toast } from '../store.js?v=f1ad31e';
-import { actionsTable as base, caisseSubmit } from './caisse.js?v=f1ad31e';
-import { actionsTable as plus } from './caisse-plus.js?v=f1ad31e';
-import { inventoryScan } from './caisse-tools.js?v=f1ad31e';
+import { posState } from '../caisse-state.js?v=8e8392e';
+import { toast } from '../store.js?v=8e8392e';
+import { actionsTable as base, caisseSubmit } from './caisse.js?v=8e8392e';
+import { actionsTable as plus } from './caisse-plus.js?v=8e8392e';
+import { inventoryScan } from './caisse-tools.js?v=8e8392e';
+import { createBurst, scanTarget } from '../../core/pos/scan.js?v=8e8392e';
 
 // Lu au moment de la touche (imports croisés entre modules de la caisse).
 const run = (name) => (base[name] || plus[name])?.();
 
-/** Écran de la caisse qui reçoit la douchette : vente, inventaire, ou aucun. */
+/** Écran de la caisse qui reçoit la douchette dans son champ de scan : vente, inventaire, ou aucun. */
 function scanScreen() {
-  const h = location.hash.replace(/\/$/, '');
-  if (h === '#/caisse/vente') return { input: 'pos-scan-input', submit: (code) => caisseSubmit('pos-scan', { code }) };
-  if (h === '#/caisse/inventaire') return { input: 'pos-inv-input', submit: inventoryScan };
+  const target = scanTarget(location.hash);
+  if (target === 'vente') return { input: 'pos-scan-input', submit: (code) => caisseSubmit('pos-scan', { code }) };
+  if (target === 'inventaire') return { input: 'pos-inv-input', submit: inventoryScan };
   return null;
 }
 
 /**
  * Douchette USB (mode clavier) : hors d'un champ de saisie, les caractères tapés vont dans le champ de
- * scan et Entrée valide. Dans un champ (quantité, remise, somme remise), la saisie reste ordinaire.
+ * scan et Entrée valide. Dans un champ (quantité, remise, somme remise), la saisie reste ordinaire ;
+ * une rafale (core/pos/scan.js, commune avec l'ouverture de la fiche d'un article) y est un scan.
  */
-const BURST_MS = 40; // une douchette tape un caractère toutes les quelques millisecondes ; un humain, bien moins vite
-let burst = { target: null, before: '', chars: '', last: 0 };
+const burst = createBurst();
 
 export function caisseKeydown(e) {
   const screen = scanScreen();
@@ -37,22 +38,14 @@ export function caisseKeydown(e) {
   const now = performance.now();
   // Rafale dans un autre champ (quantité, remise, somme remise…) : c'est un scan, pas une saisie.
   if (t !== scan && t.matches?.('input')) {
-    if (e.key.length === 1) {
-      if (now - burst.last > BURST_MS || burst.target !== t) burst = { target: t, before: t.value, chars: '', last: now };
-      burst.chars += e.key;
-      burst.last = now;
-      return;
-    }
-    if (e.key === 'Enter' && burst.target === t && burst.chars.length >= 6 && now - burst.last <= BURST_MS * 2) {
-      e.preventDefault();
-      e.stopPropagation();
-      const code = burst.chars;
-      t.value = burst.before; // la saisie en cours est rendue telle qu'elle était
-      burst = { target: null, before: '', chars: '', last: 0 };
-      if (busy && screen.input === 'pos-scan-input') return toast('Paiement en cours : le scan est ignoré.', true);
-      return screen.submit(code);
-    }
-    return;
+    if (e.key.length === 1) return burst.char(e.key, now, t, t.value);
+    const read = e.key === 'Enter' ? burst.enter(now, t) : null;
+    if (!read) return;
+    e.preventDefault();
+    e.stopPropagation();
+    t.value = read.before; // la saisie en cours est rendue telle qu'elle était
+    if (busy && screen.input === 'pos-scan-input') return toast('Paiement en cours : le scan est ignoré.', true);
+    return screen.submit(read.code);
   }
   if (busy && screen.input === 'pos-scan-input') return;
   if (t.closest?.('input, textarea, select, [contenteditable="true"]')) return;

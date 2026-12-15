@@ -2,22 +2,22 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=f1ad31e';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=f1ad31e';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=f1ad31e';
-import { parseEuros } from '../../core/money.js?v=f1ad31e';
-import { field, html, opt, raw } from '../html.js?v=f1ad31e';
-import { ICONS } from '../icons.js?v=f1ad31e';
-import { issueLink } from '../render.js?v=f1ad31e';
-import { eur, pct, today, ui, ws } from '../state.js?v=f1ad31e';
-import { save } from '../store.js?v=f1ad31e';
-import { viewHeader } from '../ui/common.js?v=f1ad31e';
-import { NEW_DOC_ROUTES } from './sales.js?v=f1ad31e';
-import { rebillNotice } from './rebill.js?v=f1ad31e';
-import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=f1ad31e';
-import { checklistBox } from './quote-card.js?v=f1ad31e';
-import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=f1ad31e';
-import { docColorPicker } from '../ui/doc-color.js?v=f1ad31e';
+import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=8e8392e';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=8e8392e';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=8e8392e';
+import { parseEuros } from '../../core/money.js?v=8e8392e';
+import { field, html, opt, raw } from '../html.js?v=8e8392e';
+import { ICONS } from '../icons.js?v=8e8392e';
+import { issueLink } from '../render.js?v=8e8392e';
+import { eur, pct, today, ui, ws } from '../state.js?v=8e8392e';
+import { save } from '../store.js?v=8e8392e';
+import { viewHeader } from '../ui/common.js?v=8e8392e';
+import { NEW_DOC_ROUTES } from './sales.js?v=8e8392e';
+import { rebillNotice } from './rebill.js?v=8e8392e';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=8e8392e';
+import { checklistBox } from './quote-card.js?v=8e8392e';
+import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=8e8392e';
+import { docColorPicker } from '../ui/doc-color.js?v=8e8392e';
 
 export function emptyLine() {
   return {

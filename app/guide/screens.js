@@ -463,7 +463,7 @@ export const ECRANS = {
         '<strong>Autre paiement</strong> règle un ticket par chèque, titre-restaurant ou plusieurs moyens (une carte pour une partie, le reste en espèces…) : Nexus affiche le reste dû et ne rend la monnaie que sur les espèces. La <strong>carte de fidélité</strong> (client choisi ou carte scannée) cumule des points, échangés contre une remise sur le ticket.',
       ) +
       p(
-        'L’accueil de la caisse donne accès à l’<strong>historique</strong> des tickets, à la <strong>clôture</strong>, à l’<strong>écran client</strong> (une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total, monnaie rendue), aux <strong>statistiques</strong>, à l’<strong>inventaire</strong> à la douchette, aux <strong>étiquettes</strong> code-barres et, pour le responsable, aux paramètres de la caisse. Pendant la vente, le bandeau garde l’historique, l’écran client et la clôture.',
+        'L’accueil de la caisse donne accès à l’<strong>historique</strong> des tickets, à la <strong>clôture</strong>, à l’<strong>écran client</strong> (une seconde fenêtre à placer sur l’écran tourné vers le client : articles, total, monnaie rendue), aux <strong>statistiques</strong>, à l’<strong>inventaire</strong> à la douchette, aux <strong>étiquettes</strong> code-barres, à <strong>Vérifier un produit</strong> (fiche d’un article scanné) et, pour le responsable, aux paramètres de la caisse. Pendant la vente, le bandeau garde l’historique, l’écran client et la clôture.',
       ) +
       p(
         'Chaque vente reçoit un numéro de ticket, figé : une correction passe par un <strong>retour</strong> depuis le ticket. En fin de journée, le responsable compte les espèces et <strong>clôture la caisse</strong>.',
@@ -482,6 +482,13 @@ export const ECRANS = {
           'Une douchette USB ou Bluetooth en mode « clavier » fonctionne sans réglage : branchez-la, scannez. Si un code n’est pas reconnu, Nexus l’affiche et propose de l’associer à l’article (responsable).',
         ),
         mots: 'douchette scanner code barres lecteur usb',
+      },
+      {
+        q: 'Que se passe-t-il quand je scanne hors de la vente ?',
+        r: p(
+          'Sur l’accueil de la caisse, le catalogue et le stock, un scan ouvre la <strong>fiche du produit</strong> : prix TTC et HT, TVA, code-barres, stock et seuil, dernières ventes. <strong>Vérifier un produit</strong> attend un scan, un code ou un nom. Code inconnu : <strong>Créer ce produit</strong> (responsable), code déjà rempli. En vente, le scan ajoute au ticket ; dans l’inventaire, il compte ; dans un champ, rien n’est capturé.',
+        ),
+        mots: 'fiche produit article scanner verifier prix stock code inconnu creer',
       },
       {
         q: 'Que faire si la connexion coupe pendant un paiement par carte ?',

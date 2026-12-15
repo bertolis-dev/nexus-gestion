@@ -2,26 +2,26 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=f1ad31e';
-import { isMicro } from '../render.js?v=f1ad31e';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=f1ad31e';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=f1ad31e';
-import { catalogCategories } from '../../core/catalog.js?v=f1ad31e';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=f1ad31e';
-import { ICONS } from '../icons.js?v=f1ad31e';
-import { badge, viewHeader } from '../ui/common.js?v=f1ad31e';
-import * as cloud from '../cloud.js?v=f1ad31e';
-import { render } from '../render.js?v=f1ad31e';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=f1ad31e';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=f1ad31e';
-import { normalizeIban } from '../../core/epc.js?v=f1ad31e';
-import { stockPanel } from './pilotage.js?v=f1ad31e';
-import { caisseSettingsTab } from './caisse-settings.js?v=f1ad31e';
-import { alertsSettingsTab } from './alerts-settings.js?v=f1ad31e';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=f1ad31e';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=f1ad31e';
-import { REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=f1ad31e';
-import { salesTermsTab } from './sales-terms-settings.js?v=f1ad31e';
+import { field, html, opt, raw } from '../html.js?v=8e8392e';
+import { isMicro } from '../render.js?v=8e8392e';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=8e8392e';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=8e8392e';
+import { catalogCategories } from '../../core/catalog.js?v=8e8392e';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=8e8392e';
+import { ICONS } from '../icons.js?v=8e8392e';
+import { badge, viewHeader } from '../ui/common.js?v=8e8392e';
+import * as cloud from '../cloud.js?v=8e8392e';
+import { render } from '../render.js?v=8e8392e';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=8e8392e';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=8e8392e';
+import { normalizeIban } from '../../core/epc.js?v=8e8392e';
+import { stockPanel } from './pilotage.js?v=8e8392e';
+import { caisseSettingsTab } from './caisse-settings.js?v=8e8392e';
+import { alertsSettingsTab } from './alerts-settings.js?v=8e8392e';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=8e8392e';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=8e8392e';
+import { REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=8e8392e';
+import { salesTermsTab } from './sales-terms-settings.js?v=8e8392e';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -133,7 +133,8 @@ function catalogTab() {
   const items = ws.company.catalog || [];
   const franchise = ws.company.vatRegime === 'franchise';
   // Fiche en cours de modification (bouton « Modifier » du tableau), sinon nouvel article.
-  const it = items.find((x) => x.id === ui.catalogEdit) || {};
+  // Article créé depuis un code inconnu scanné (fiche de la caisse) : code-barres déjà rempli.
+  const it = items.find((x) => x.id === ui.catalogEdit) || ui.catalogDraft || {};
   const money = (c) => (Number.isSafeInteger(c) ? (c / 100).toFixed(2).replace('.', ',') : '');
   return html`<form class="card" data-form="catalog-item" style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <h2>${it.id ? `Modifier « ${it.label} »` : 'Ajouter une prestation ou un article'}</h2>
@@ -233,6 +234,7 @@ function catalogTab() {
                         ${franchise ? '' : html`<td class="num">${pct(it.vatRateBp)}</td>`}
                         <td>${it.nature === 'biens' ? 'Bien' : 'Service'}</td>
                         <td class="num">
+                          <a class="btn btn-secondary btn-sm" href="#/caisse/article-${encodeURIComponent(it.id)}">Fiche</a>
                           <button class="btn btn-secondary btn-sm" data-action="catalog-edit" data-id="${it.id}">Modifier</button>
                           <button class="btn btn-secondary btn-sm" data-action="catalog-remove" data-id="${it.id}">Retirer</button>
                         </td>

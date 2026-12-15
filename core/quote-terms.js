@@ -19,8 +19,8 @@
  *  - C. com. art. L526-22 et R526-27 (« EI » accolé au nom), R123-237 (SIREN, RCS ou RM).
  */
 
-import { docDate } from './doc-i18n.js?v=f1ad31e';
-import { addressIncomplete, registrationKindOf } from './company-identity.js?v=f1ad31e';
+import { docDate } from './doc-i18n.js?v=8e8392e';
+import { addressIncomplete, registrationKindOf } from './company-identity.js?v=8e8392e';
 
 /** Modèle de départ des conditions générales de vente, à adapter et à faire relire. */
 export const CGV_TEMPLATE = `CONDITIONS GÉNÉRALES DE VENTE (modèle à adapter et à faire relire par un professionnel du droit)

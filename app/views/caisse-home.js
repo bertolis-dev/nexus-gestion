@@ -2,21 +2,23 @@
  * Accueil de la caisse (#/caisse) : ce qu'on voit en cliquant sur « Caisse », avant la vente. Dans
  * l'ordre d'usage : état de la caisse de ce poste et grand bouton (ouvrir avec le fonds de caisse, ou
  * reprendre la vente), alertes à traiter, le jour en un coup d'œil, accès aux écrans de la caisse,
- * derniers tickets. L'écran de vente est à #/caisse/vente (caisse.js) ; calculs dans core/pos/home.js.
+ * derniers tickets. « Vérifier un produit » (ou un scan n'importe où sur la page) ouvre la fiche d'un
+ * article (caisse-article.js). L'écran de vente est à #/caisse/vente (caisse.js) ; calculs dans core/pos/home.js.
  */
 
-import { cartTotals } from '../../core/pos/cart.js?v=f1ad31e';
-import { daySummary, posAlerts } from '../../core/pos/home.js?v=f1ad31e';
-import { PAY_SHORT } from '../../core/pos/payments.js?v=f1ad31e';
-import { parisDate } from '../../core/pos/sale.js?v=f1ad31e';
-import { todayParis } from '../../core/dates.js?v=f1ad31e';
-import { field, html } from '../html.js?v=f1ad31e';
-import { cloudState, eur, ui, ws } from '../state.js?v=f1ad31e';
-import { badge, icon } from '../ui/common.js?v=f1ad31e';
-import { cartLocked, cashierName, isPosManager, parkedCarts, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=f1ad31e';
-import { waitingSales } from '../caisse-offline.js?v=f1ad31e';
-import { show } from '../actions/caisse.js?v=f1ad31e';
-import { toast } from '../store.js?v=f1ad31e';
+import { cartTotals } from '../../core/pos/cart.js?v=8e8392e';
+import { daySummary, posAlerts } from '../../core/pos/home.js?v=8e8392e';
+import { PAY_SHORT } from '../../core/pos/payments.js?v=8e8392e';
+import { parisDate } from '../../core/pos/sale.js?v=8e8392e';
+import { todayParis } from '../../core/dates.js?v=8e8392e';
+import { field, html } from '../html.js?v=8e8392e';
+import { cloudState, eur, ui, ws } from '../state.js?v=8e8392e';
+import { badge, icon } from '../ui/common.js?v=8e8392e';
+import { cartLocked, cashierName, isPosManager, parkedCarts, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=8e8392e';
+import { waitingSales } from '../caisse-offline.js?v=8e8392e';
+import { show } from '../actions/caisse.js?v=8e8392e';
+import { checkPanel } from './caisse-article.js?v=8e8392e';
+import { toast } from '../store.js?v=8e8392e';
 
 const time = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
 const frDay = (day) => day.split('-').reverse().join('/');
@@ -52,7 +54,7 @@ export function viewCaisseHome() {
     day,
   });
   return html`<div class="pos-home">
-    ${hero(reg, session, day)} ${alertsBlock(alerts)} ${dayBlock(sum, mode)} ${tilesBlock(Boolean(session))} ${recentBlock()}
+    ${hero(reg, session, day)} ${checkPanel()} ${alertsBlock(alerts)} ${dayBlock(sum, mode)} ${tilesBlock(Boolean(session))} ${recentBlock()}
   </div>`;
 }
 
@@ -206,6 +208,7 @@ function tilesBlock(open) {
   const manager = isPosManager();
   const tiles = [
     { href: '#/caisse/vente', icon: 'coin', title: 'Vente', text: open ? 'Scanner et encaisser' : 'Ouvrez d’abord la caisse' },
+    { action: 'product-check-start', icon: 'search', title: 'Vérifier un produit', text: 'Scanner pour voir prix, stock et ventes' },
     { href: '#/caisse/historique', icon: 'clipboard', title: 'Historique des tickets', text: 'Tickets, retours et remboursements, factures' },
     {
       href: '#/caisse/cloture',
