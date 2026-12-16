@@ -3,33 +3,34 @@
  */
 
 /** Table de toutes les actions (clics sur un élément data-action), réparties par domaine. */
-import { actionsTable as site } from './site.js?v=8e8392e';
-import { actionsTable as shell } from './shell.js?v=8e8392e';
-import { actionsTable as sales } from './sales.js?v=8e8392e';
-import { actionsTable as expenses } from './expenses.js?v=8e8392e';
-import { actionsTable as ocr } from './ocr.js?v=8e8392e';
-import { actionsTable as bank } from './bank.js?v=8e8392e';
-import { actionsTable as compta } from './compta.js?v=8e8392e';
-import { actionsTable as vat } from './vat.js?v=8e8392e';
-import { actionsTable as closing } from './closing.js?v=8e8392e';
-import { actionsTable as micro } from './micro.js?v=8e8392e';
-import { actionsTable as settings } from './settings.js?v=8e8392e';
-import { actionsTable as clients } from './clients.js?v=8e8392e';
-import { actionsTable as pilotage } from './pilotage.js?v=8e8392e';
-import { actionsTable as rebill } from '../views/rebill.js?v=8e8392e';
-import { actionsTable as caisse } from './caisse.js?v=8e8392e';
-import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=8e8392e';
-import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=8e8392e';
-import { actionsTable as caissePlus } from './caisse-plus.js?v=8e8392e';
-import { actionsTable as caisseTools } from './caisse-tools.js?v=8e8392e';
-import { actionsTable as caisseHome } from '../views/caisse-home.js?v=8e8392e';
-import { actionsTable as productScan } from './product-scan.js?v=8e8392e'; // fiche d'un article, douchette hors de la vente
-import './caisse-keys.js?v=8e8392e'; // douchette et dialogues de la caisse (écouteurs clavier)
-import './doc-color.js?v=8e8392e'; // couleur d'une pièce choisie sur son écran (écouteur « change »)
-import { actionsTable as ventes } from './ventes.js?v=8e8392e';
-import { actionsTable as caisseOffline } from '../caisse-offline.js?v=8e8392e';
-import { actionsTable as alerts } from './alerts.js?v=8e8392e';
-import { actionsTable as devis } from './devis.js?v=8e8392e';
+import { actionsTable as site } from './site.js?v=c32d147';
+import { actionsTable as shell } from './shell.js?v=c32d147';
+import { actionsTable as sales } from './sales.js?v=c32d147';
+import { actionsTable as expenses } from './expenses.js?v=c32d147';
+import { actionsTable as ocr } from './ocr.js?v=c32d147';
+import { actionsTable as bank } from './bank.js?v=c32d147';
+import { actionsTable as compta } from './compta.js?v=c32d147';
+import { actionsTable as vat } from './vat.js?v=c32d147';
+import { actionsTable as closing } from './closing.js?v=c32d147';
+import { actionsTable as micro } from './micro.js?v=c32d147';
+import { actionsTable as settings } from './settings.js?v=c32d147';
+import { actionsTable as clients } from './clients.js?v=c32d147';
+import { actionsTable as pilotage } from './pilotage.js?v=c32d147';
+import { actionsTable as rebill } from '../views/rebill.js?v=c32d147';
+import { actionsTable as caisse } from './caisse.js?v=c32d147';
+import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=c32d147';
+import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=c32d147';
+import { actionsTable as caissePlus } from './caisse-plus.js?v=c32d147';
+import { actionsTable as caisseTools } from './caisse-tools.js?v=c32d147';
+import { actionsTable as caisseHome } from '../views/caisse-home.js?v=c32d147';
+import { actionsTable as productScan } from './product-scan.js?v=c32d147'; // fiche d'un article, douchette hors de la vente
+import './caisse-keys.js?v=c32d147'; // douchette et dialogues de la caisse (écouteurs clavier)
+import './doc-color.js?v=c32d147'; // couleur d'une pièce choisie sur son écran (écouteur « change »)
+import { actionsTable as ventes } from './ventes.js?v=c32d147';
+import { actionsTable as caisseOffline } from '../caisse-offline.js?v=c32d147';
+import { actionsTable as alerts } from './alerts.js?v=c32d147';
+import { actionsTable as devis } from './devis.js?v=c32d147';
+import { actionsTable as payments } from './payments.js?v=c32d147';
 
 const ACTIONS = {
   ...site,
@@ -57,9 +58,10 @@ const ACTIONS = {
   ...caisseOffline,
   ...alerts,
   ...devis,
+  ...payments,
 };
 
-import { ui } from '../state.js?v=8e8392e';
+import { ui } from '../state.js?v=c32d147';
 
 /** Exécute l'action demandée par un clic ; sans effet si elle est inconnue. */
 export function runAction(action, ctx) {

@@ -4,7 +4,7 @@
  * techniques anglais (« Failed to fetch », messages PostgREST) ne sont jamais montrés au client.
  */
 
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=8e8392e';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.js?v=c32d147';
 
 export const PUBLIC_MESSAGES = {
   fr: {

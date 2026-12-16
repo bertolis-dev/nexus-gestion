@@ -20,10 +20,10 @@
  *   28 TVA nette due · 32 total à payer.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=8e8392e';
-import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=8e8392e';
-import { depositsByRate, isCommercial, vatSplit } from './invoices.js?v=8e8392e';
-import { tradeZone } from './countries.js?v=8e8392e';
+import { divRound, sum, vatFromHt } from './money.js?v=c32d147';
+import { isOnReceipt, originalOf, receiptEvents } from './receipts.js?v=c32d147';
+import { depositsByRate, isCommercial, vatSplit } from './invoices.js?v=c32d147';
+import { tradeZone } from './countries.js?v=c32d147';
 
 /**
  * Lignes de la CA3 par taux de TVA, par millésime du formulaire 3310-CA3 — À VALIDER PAR L'EXPERT-
@@ -55,8 +55,23 @@ function exigibleParts(inv, payments, period) {
 }
 
 /**
+ * Tickets de caisse réels et retours remboursés de la période (jamais le mode test) : vente payée
+ * comptant, TVA exigible le jour du ticket (biens comme services). Le ticket transformé en facture
+ * n'est compté qu'ici (sa facture n'a ni écriture ni TVA propre).
+ */
+function posDocs(ws, period) {
+  const pos = ws.pos || {};
+  return [
+    ...(pos.sales || []).filter((s) => s.mode === 'live' && inPeriod(s.date, period)).map((doc) => ({ doc, sign: 1, reason: 'vente de caisse' })),
+    ...(pos.returns || [])
+      .filter((r) => r.mode === 'live' && r.refund?.status === 'done' && r.totals.totalTtc && inPeriod(r.date, period))
+      .map((doc) => ({ doc, sign: -1, reason: `retour (ticket ${doc.saleNumber})` })),
+  ];
+}
+
+/**
  * Prépare la CA3 d'une période à partir du Workspace (factures, paiements, dépenses, grand livre).
- * @param {import('./workspace.js?v=8e8392e').Workspace} ws
+ * @param {import('./workspace.js?v=c32d147').Workspace} ws
  * @param {{ from: string, to: string }} period
  * @param {{ previousCredit?: number }} opts crédit de TVA reporté de la déclaration précédente
  */
@@ -185,6 +200,25 @@ export function prepareCa3(ws, period, { previousCredit = 0 } = {}) {
     }
   }
 
+  // Caisse : TVA par taux de chaque ticket et de chaque retour (même montant que son écriture en 44571).
+  for (const { doc, sign, reason } of posDocs(ws, period)) {
+    for (const r of doc.totals.byRate) {
+      const base = sign * r.ht;
+      const vat = sign * r.vat;
+      const entry = { number: doc.number, client: 'Caisse', date: doc.date, reason, base, vat };
+      if (!r.rateBp) {
+        otherExempt += base;
+        justification.push({ line: 'E2', ...entry });
+        continue;
+      }
+      const row = byRate.get(r.rateBp) || { rateBp: r.rateBp, base: 0, vat: 0 };
+      row.base += base;
+      row.vat += vat;
+      byRate.set(r.rateBp, row);
+      justification.push({ line: rateLine(r.rateBp, year), ...entry });
+    }
+  }
+
   // Grand livre de la période : taxe réellement comptabilisée, déductible, autoliquidation.
   // Hors écritures de liquidation elles-mêmes (sinon une déclaration déjà validée s'annulerait).
   const lines = ws.ledger.lines(period).filter((l) => l.entry.source?.kind !== 'vat-return');
@@ -230,7 +264,7 @@ export function prepareCa3(ws, period, { previousCredit = 0 } = {}) {
   // La TVA comptabilisée hors factures (écritures manuelles) ou un écart d'arrondi est signalé, jamais masqué.
   if (collectedLedger !== collected) {
     warnings.push(
-      `La TVA collectée d'après les factures (${collected / 100} €) diffère de celle comptabilisée en 44571 (${collectedLedger / 100} €) : vérifiez les écritures manuelles de la période.`,
+      `La TVA collectée d'après les factures et les tickets de caisse (${collected / 100} €) diffère de celle comptabilisée en 44571 (${collectedLedger / 100} €) : vérifiez les écritures manuelles de la période.`,
     );
   }
   const drafts = ws.book.invoices.filter((i) => i.status === 'draft' && !isCommercial(i) && inPeriod(i.issueDate || '', period));

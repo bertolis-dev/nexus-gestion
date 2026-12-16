@@ -2,21 +2,21 @@
  * Écran « onboarding ».
  */
 
-import { firstFiscalYear } from '../../core/dates.js?v=8e8392e';
-import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=8e8392e';
-import { isValidSiren } from '../../core/invoices.js?v=8e8392e';
-import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=8e8392e';
-import { buildChart } from '../../core/pcg.js?v=8e8392e';
-import { Workspace } from '../../core/workspace.js?v=8e8392e';
-import * as cloud from '../cloud.js?v=8e8392e';
-import { lookupSiren } from '../company-lookup.js?v=8e8392e';
-import { companyFromOnboarding, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=8e8392e';
-import { choiceGroup, field, html, opt, raw } from '../html.js?v=8e8392e';
-import { render } from '../render.js?v=8e8392e';
-import { cloudState, eur, newId, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=8e8392e';
-import { save, toast } from '../store.js?v=8e8392e';
-import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=8e8392e';
-import { badge, brand } from '../ui/common.js?v=8e8392e';
+import { firstFiscalYear } from '../../core/dates.js?v=c32d147';
+import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=c32d147';
+import { isValidSiren } from '../../core/invoices.js?v=c32d147';
+import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=c32d147';
+import { buildChart } from '../../core/pcg.js?v=c32d147';
+import { Workspace } from '../../core/workspace.js?v=c32d147';
+import * as cloud from '../cloud.js?v=c32d147';
+import { lookupSiren } from '../company-lookup.js?v=c32d147';
+import { companyFromOnboarding, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=c32d147';
+import { choiceGroup, field, html, opt, raw } from '../html.js?v=c32d147';
+import { render } from '../render.js?v=c32d147';
+import { cloudState, eur, newId, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=c32d147';
+import { save, toast } from '../store.js?v=c32d147';
+import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=c32d147';
+import { badge, brand } from '../ui/common.js?v=c32d147';
 
 // ------------------------------------------------------------------ assistant d'installation (§3.1)
 

@@ -4,13 +4,13 @@
  * Qonto, ou empreinte date|montant|libellé|rang pour le CSV), et un ré-import ne crée aucun doublon.
  */
 
-import { divRound, sum } from './money.js?v=8e8392e';
+import { divRound, sum } from './money.js?v=c32d147';
 
 /** Compte bancaire principal (512000), créé avec l'entreprise ; « default » le relie à sa ligne en base. */
 export const DEFAULT_BANK_ACCOUNT = { id: 'default', label: 'Compte principal', glAccount: '512000', provider: 'manual', ibanLast4: null };
 
 // Lecture des relevés (CSV, OFX…) : voir bank-import.js ; réexportée pour les appels existants.
-export { parseBankCsv, parseOfx } from './bank-import.js?v=8e8392e';
+export { parseBankCsv, parseOfx } from './bank-import.js?v=c32d147';
 
 const norm = (s) =>
   s
@@ -58,7 +58,8 @@ export function suggestMatches(tx, openDocs, { maxGroup = 3 } = {}) {
   const wanted = Math.abs(tx.amount);
   // Encaissement : factures clients et avoirs fournisseurs remboursés ; décaissement : dépenses et
   // remboursements d'avoirs aux clients.
-  const kinds = tx.amount > 0 ? ['invoice', 'purchase-credit'] : ['purchase', 'credit'];
+  // Règlements déjà saisis à la main (chèque remis, espèces déposées, virement attendu) : montant exact seulement.
+  const kinds = tx.amount > 0 ? ['invoice', 'purchase-credit', 'payment-in'] : ['purchase', 'credit', 'payment-out'];
   const docs = openDocs.filter((d) => kinds.includes(d.kind) && d.outstanding > 0);
   const label = norm(tx.label);
   const labelTokens = new Set(tokens(tx.label));
@@ -75,6 +76,7 @@ export function suggestMatches(tx, openDocs, { maxGroup = 3 } = {}) {
 
   const out = [];
   for (const d of docs) {
+    if (d.kind.startsWith('payment-') && d.outstanding !== wanted) continue;
     let score = 0;
     const reasons = [];
     if (d.outstanding === wanted) {
@@ -106,7 +108,8 @@ export function suggestMatches(tx, openDocs, { maxGroup = 3 } = {}) {
 
   // Paiement groupé : combinaisons de 2 à maxGroup factures d'un même tiers dont la somme est exacte.
   const byParty = new Map();
-  for (const d of docs) byParty.set(d.partyName, [...(byParty.get(d.partyName) || []), d]);
+  // Virement ou carte déjà saisi en banque : jamais groupé (son mouvement lui est simplement associé).
+  for (const d of docs.filter((x) => !x.inBank)) byParty.set(d.partyName, [...(byParty.get(d.partyName) || []), d]);
   for (const list of byParty.values()) {
     const combos = [];
     const walk = (start, picked, total) => {

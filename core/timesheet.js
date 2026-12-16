@@ -4,7 +4,7 @@
  * proposée ; elle redevient facturable si le brouillon est supprimé.
  */
 
-import { divRound, sum } from './money.js?v=8e8392e';
+import { divRound, sum } from './money.js?v=c32d147';
 
 export class TimeError extends Error {}
 

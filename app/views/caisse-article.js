@@ -7,15 +7,15 @@
  * produit » sur l'accueil de la caisse, ou par le bouton « Fiche » du catalogue. Calculs : core/pos/scan.js.
  */
 
-import { unitTtcOf } from '../../core/pos/cart.js?v=8e8392e';
-import { productSheet } from '../../core/pos/scan.js?v=8e8392e';
-import { findByBarcode } from '../../core/pos/barcode.js?v=8e8392e';
-import { html, raw } from '../html.js?v=8e8392e';
-import { eur, pct, ui, ws } from '../state.js?v=8e8392e';
-import { badge, icon } from '../ui/common.js?v=8e8392e';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=8e8392e';
-import { cartLocked, isPosManager, posRegister, posState } from '../caisse-state.js?v=8e8392e';
-import { tint } from './caisse.js?v=8e8392e';
+import { unitTtcOf } from '../../core/pos/cart.js?v=c32d147';
+import { productSheet } from '../../core/pos/scan.js?v=c32d147';
+import { findByBarcode } from '../../core/pos/barcode.js?v=c32d147';
+import { html, raw } from '../html.js?v=c32d147';
+import { eur, pct, ui, ws } from '../state.js?v=c32d147';
+import { badge, icon } from '../ui/common.js?v=c32d147';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=c32d147';
+import { cartLocked, isPosManager, posRegister, posState } from '../caisse-state.js?v=c32d147';
+import { tint } from './caisse.js?v=c32d147';
 
 const qty = (q) => Number(q).toLocaleString('fr-FR', { maximumFractionDigits: 3 });
 const when = (iso) =>

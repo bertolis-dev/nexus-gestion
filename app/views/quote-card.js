@@ -4,14 +4,14 @@
  * l'émetteur (« EI » accolé au nom) ; points à vérifier avant l'émission ; CGV jointes.
  */
 
-import { QUOTE_EVENTS, quoteHistory, quoteState } from '../../core/quote-status.js?v=8e8392e';
-import { quoteChecklist } from '../../core/quote-terms.js?v=8e8392e';
-import { identificationLine, issuerNameParts } from '../../core/company-identity.js?v=8e8392e';
-import { docLabels, legalFormLine } from '../../core/doc-i18n.js?v=8e8392e';
-import { html, raw } from '../html.js?v=8e8392e';
-import { frDate, today, ui, ws } from '../state.js?v=8e8392e';
-import { badge } from '../ui/common.js?v=8e8392e';
-import { parisDateTime } from '../ventes-server.js?v=8e8392e';
+import { QUOTE_EVENTS, quoteHistory, quoteState } from '../../core/quote-status.js?v=c32d147';
+import { quoteChecklist } from '../../core/quote-terms.js?v=c32d147';
+import { identificationLine, issuerNameParts } from '../../core/company-identity.js?v=c32d147';
+import { docLabels, legalFormLine } from '../../core/doc-i18n.js?v=c32d147';
+import { html, raw } from '../html.js?v=c32d147';
+import { frDate, today, ui, ws } from '../state.js?v=c32d147';
+import { badge } from '../ui/common.js?v=c32d147';
+import { parisDateTime } from '../ventes-server.js?v=c32d147';
 
 /** Statut d'un devis émis (acceptation en ligne comprise). */
 export const quoteStatusOf = (inv) => quoteState(ws.book, inv, { acceptance: ui.quoteAcceptances?.[inv.id] || null, today: today() });

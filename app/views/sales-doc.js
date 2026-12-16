@@ -3,22 +3,23 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=8e8392e';
-import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=8e8392e';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=8e8392e';
-import { invoicePaymentQr } from '../../core/epc.js?v=8e8392e';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=8e8392e';
-import { html } from '../html.js?v=8e8392e';
-import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=8e8392e';
-import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=8e8392e';
-import { docColorPicker } from '../ui/doc-color.js?v=8e8392e';
-import { isUnconfirmed } from '../sync-ui.js?v=8e8392e';
-import { badge, viewHeader } from '../ui/common.js?v=8e8392e';
-import { qrSvg } from '../ui/qr.js?v=8e8392e';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=8e8392e';
-import { lifecycleCard } from './expenses.js?v=8e8392e';
-import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=8e8392e';
-import { rebillNotice } from './rebill.js?v=8e8392e';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=c32d147';
+import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=c32d147';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=c32d147';
+import { invoicePaymentQr } from '../../core/epc.js?v=c32d147';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c32d147';
+import { html } from '../html.js?v=c32d147';
+import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c32d147';
+import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=c32d147';
+import { docColorPicker } from '../ui/doc-color.js?v=c32d147';
+import { isUnconfirmed } from '../sync-ui.js?v=c32d147';
+import { badge, viewHeader } from '../ui/common.js?v=c32d147';
+import { qrSvg } from '../ui/qr.js?v=c32d147';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=c32d147';
+import { lifecycleCard } from './expenses.js?v=c32d147';
+import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=c32d147';
+import { rebillNotice } from './rebill.js?v=c32d147';
+import { paymentsCard } from './payment-card.js?v=c32d147';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {
@@ -150,7 +151,6 @@ export function viewInvoice(id) {
   const totals = issued ? inv.totals : computeTotals(inv, { franchise });
   const outstanding = issued ? ws.book.outstanding(inv) : null;
   const issues = issued ? [] : checkInvoice(inv, ws.company);
-  const payments = ws.book.payments[inv.id] || [];
   const c = inv.client;
   const history = issued ? ws.reminderHistory(inv.id) : [];
   const lateDays = Math.floor((Date.parse(today()) - Date.parse(inv.dueDate)) / 86400000);
@@ -339,22 +339,5 @@ export function viewInvoice(id) {
     </article>
     ${issued && quote && !unconfirmed ? quoteStatusCard(inv) : ''} ${issued && quote && !unconfirmed ? quoteSignatureCard(inv, invoicedFrom) : ''}
     ${issued && inv.type === 'order' && !unconfirmed ? orderCard(inv) : ''} ${issued && !commercial ? lifecycleCard(inv) : ''}
-    ${
-      payments.length
-        ? html`<div class="card table-card no-print" style="margin-top:20px">
-            <h2 style="padding:16px 16px 0">Règlements reçus</h2>
-            <table class="table">
-              <tbody>
-                ${payments.map(
-                  (p) =>
-                    html`<tr>
-                      <td>${frDate(p.date)}</td>
-                      <td class="num">${eur(p.amount)}</td>
-                    </tr>`,
-                )}
-              </tbody>
-            </table>
-          </div>`
-        : ''
-    }`;
+    ${issued && !commercial && !unconfirmed ? paymentsCard(inv, outstanding) : ''}`;
 }

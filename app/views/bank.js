@@ -2,26 +2,33 @@
  * Écran « bank ».
  */
 
-import { decodeStatement, importStatement } from '../../core/bank-import.js?v=8e8392e';
-import { reconciliationStatement } from '../../core/bank.js?v=8e8392e';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=8e8392e';
-import { parseEuros } from '../../core/money.js?v=8e8392e';
-import { CHOOSABLE_EXPENSE_CATEGORIES } from '../../core/pcg.js?v=8e8392e';
-import { INCOME_CATEGORIES, MAX_BANK_ACCOUNTS, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=8e8392e';
-import { field, html, opt, raw } from '../html.js?v=8e8392e';
-import { ICONS } from '../icons.js?v=8e8392e';
-import { cloudState, eur, frDate, isDirigeant, pct, today, ui, ws } from '../state.js?v=8e8392e';
-import { dataVersion, save, toast } from '../store.js?v=8e8392e';
-import * as cloud from '../cloud.js?v=8e8392e';
-import { render } from '../render.js?v=8e8392e';
-import { preparePhoto } from '../ui/photo.js?v=8e8392e';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=8e8392e';
-import { payoutNotice } from './caisse-payout.js?v=8e8392e';
+import { decodeStatement, importStatement } from '../../core/bank-import.js?v=c32d147';
+import { reconciliationStatement } from '../../core/bank.js?v=c32d147';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=c32d147';
+import { parseEuros } from '../../core/money.js?v=c32d147';
+import { CHOOSABLE_EXPENSE_CATEGORIES } from '../../core/pcg.js?v=c32d147';
+import { INCOME_CATEGORIES, MAX_BANK_ACCOUNTS, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=c32d147';
+import { field, html, opt, raw } from '../html.js?v=c32d147';
+import { ICONS } from '../icons.js?v=c32d147';
+import { cloudState, eur, frDate, isDirigeant, pct, today, ui, ws } from '../state.js?v=c32d147';
+import { dataVersion, save, toast } from '../store.js?v=c32d147';
+import * as cloud from '../cloud.js?v=c32d147';
+import { render } from '../render.js?v=c32d147';
+import { preparePhoto } from '../ui/photo.js?v=c32d147';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=c32d147';
+import { payoutNotice } from './caisse-payout.js?v=c32d147';
 
 // ------------------------------------------------------------------ banque (§3.4)
 
 /** Nature d'une pièce proposée au rapprochement, en langage courant. */
-export const DOC_KIND_LABELS = { invoice: 'Facture', purchase: 'Dépense', 'purchase-credit': 'Avoir fournisseur', credit: 'Remboursement de l’avoir' };
+export const DOC_KIND_LABELS = {
+  invoice: 'Facture',
+  purchase: 'Dépense',
+  'purchase-credit': 'Avoir fournisseur',
+  credit: 'Remboursement de l’avoir',
+  'payment-in': 'Règlement déjà saisi :',
+  'payment-out': 'Remboursement déjà saisi :',
+};
 
 /** Mouvements affichés par page sur l'écran Banque. */
 export const BANK_PAGE_SIZE = 25;

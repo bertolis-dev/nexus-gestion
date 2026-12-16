@@ -62,6 +62,13 @@ export const ECRANS = {
       ),
     faq: [
       {
+        q: 'Comment enregistrer un paiement reçu en espèces, par chèque ou par carte ?',
+        r: p(
+          'Sur la fiche de la facture, <strong>Enregistrer un règlement</strong> : date, montant (le reste dû, ou moins pour un paiement partiel), mode et référence. La facture passe à « Payée » et le livre des recettes se met à jour. Quand la remise de chèque ou le virement apparaît sur le relevé, associez-le à ce règlement dans Banque : rien n’est compté deux fois. Une erreur ? <strong>Annuler ce règlement</strong>. Même bouton sur un avoir pour un remboursement.',
+        ),
+        mots: 'reglement paiement especes cheque carte virement payee partiel annuler remboursement',
+      },
+      {
         q: 'Comment facturer mes heures ?',
         r: p(
           'Onglet <strong>Temps passé</strong> : notez la date, le client, ce qui a été fait, la durée (1h30, 45 min…) et votre taux horaire. Dans « À facturer », <strong>Préparer la facture</strong> crée le brouillon avec une ligne par prestation : vérifiez-le, puis émettez-le.',
@@ -274,7 +281,7 @@ export const ECRANS = {
     intro:
       capture('tva', 'Écran TVA : déclaration préparée avec les montants par case et le détail par facture') +
       p(
-        'Choisissez la période : Nexus calcule la TVA collectée sur vos ventes (à la facturation ou à l’encaissement selon la nature) et la TVA récupérable sur vos achats, et affiche le montant de chaque case du formulaire officiel.',
+        'Choisissez la période : Nexus calcule la TVA collectée sur vos ventes (à la facturation ou à l’encaissement selon la nature, tickets de caisse compris) et la TVA récupérable sur vos achats, et affiche le montant de chaque case du formulaire officiel.',
       ) +
       p(
         'Recopiez les montants sur votre espace professionnel impots.gouv.fr, puis cliquez sur <strong>Valider la déclaration</strong> : la période est enregistrée comme déclarée et la TVA à payer apparaît dans la trésorerie prévisionnelle.',
@@ -309,7 +316,7 @@ export const ECRANS = {
         'Pour chaque période, Nexus calcule le chiffre d’affaires <strong>encaissé</strong> à déclarer. Le bouton <strong>Déclarer</strong> ouvre un pas-à-pas : <strong>Copier le montant</strong>, <strong>Ouvrir mon espace URSSAF</strong> pour y déclarer, puis <strong>Enregistrer la déclaration</strong> avec les cotisations calculées par l’URSSAF.',
       ) +
       p(
-        'L’encadré <strong>À mettre de côté</strong> estime ce qu’il faut prévoir pour les cotisations. Plus bas, le suivi du seuil de franchise de TVA et le livre des recettes (exportable).',
+        'L’encadré <strong>À mettre de côté</strong> estime ce qu’il faut prévoir pour les cotisations. Plus bas, le suivi du seuil de franchise de TVA, le livre des recettes (factures réglées et ventes de caisse, avec le mode de règlement) et, pour une activité de vente, le registre des achats : exportables par année et imprimables.',
       ),
     faq: [
       {
@@ -325,6 +332,13 @@ export const ECRANS = {
           'Quand le prélèvement apparaît sur votre relevé, classez-le dans l’écran Banque avec la catégorie <strong>Cotisations URSSAF</strong> : la période passe à « Payée ».',
         ),
         mots: 'paye prelevement',
+      },
+      {
+        q: 'Une période déclarée avant Nexus apparaît « En retard » : que faire ?',
+        r: p(
+          'Cliquez sur <strong>Déjà déclarée ailleurs</strong> sur la période, indiquez si vous le souhaitez le chiffre d’affaires déclaré, puis <strong>Marquer comme déclarée</strong> : l’alerte disparaît.',
+        ),
+        mots: 'retard ancienne periode declaree ailleurs avant nexus',
       },
     ],
   },

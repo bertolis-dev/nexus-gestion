@@ -4,18 +4,17 @@
  * Sans DOM ni stockage : l'interface (app/) le sérialise, les tests l'utilisent tel quel.
  */
 
-import { buildChart, categoryById } from './pcg.js?v=8e8392e';
-import { Ledger } from './ledger.js?v=8e8392e';
-import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=8e8392e';
-import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=8e8392e';
-import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=8e8392e';
+import { buildChart, categoryById } from './pcg.js?v=c32d147';
+import { Ledger } from './ledger.js?v=c32d147';
+import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=c32d147';
+import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=c32d147';
+import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=c32d147';
 export { DEFAULT_BANK_ACCOUNT };
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=8e8392e';
-import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=8e8392e';
-import { openingEntry } from './fecimport.js?v=8e8392e';
-import { creditTargetsAsset } from './assets.js?v=8e8392e';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=8e8392e';
-import { SCHEMA_VERSION, migrateState } from './schema.js?v=8e8392e';
+import { originalOf } from './receipts.js?v=c32d147';
+import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=c32d147';
+import { openingEntry } from './fecimport.js?v=c32d147';
+import { creditTargetsAsset } from './assets.js?v=c32d147';
+import { SCHEMA_VERSION, migrateState } from './schema.js?v=c32d147';
 
 /** Entrées d'argent sans facture de vente, proposées en langage courant. */
 export const INCOME_CATEGORIES = [
@@ -61,21 +60,22 @@ export function combineEstimates(list) {
 
 export const MAX_BANK_ACCOUNTS = 10;
 
-import { recurringMethods } from './workspace/recurring.js?v=8e8392e';
-import { vatMethods } from './workspace/vat.js?v=8e8392e';
-import { receiptVatMethods } from './workspace/receipt-vat.js?v=8e8392e';
-import { paymentVatMethods } from './workspace/payment-vat.js?v=8e8392e';
-import { nexusRhMethods } from './workspace/nexusrh.js?v=8e8392e';
-import { letteringMethods } from './workspace/lettering.js?v=8e8392e';
-import { closingMethods } from './workspace/closing.js?v=8e8392e';
-import { pilotageMethods } from './workspace/pilotage.js?v=8e8392e';
-import { rebillMethods } from './workspace/rebill.js?v=8e8392e';
-import { creditMethods } from './workspace/credit.js?v=8e8392e';
-import { emptyPos, posMethods } from './workspace/pos.js?v=8e8392e';
-import { microMethods } from './workspace/micro.js?v=8e8392e';
-import { depositMethods } from './deposit.js?v=8e8392e';
-import { categorizationMethods, learnRule } from './categorization.js?v=8e8392e';
-import { reminderMethods } from './reminders.js?v=8e8392e';
+import { recurringMethods } from './workspace/recurring.js?v=c32d147';
+import { vatMethods } from './workspace/vat.js?v=c32d147';
+import { receiptVatMethods } from './workspace/receipt-vat.js?v=c32d147';
+import { paymentVatMethods } from './workspace/payment-vat.js?v=c32d147';
+import { nexusRhMethods } from './workspace/nexusrh.js?v=c32d147';
+import { letteringMethods } from './workspace/lettering.js?v=c32d147';
+import { closingMethods } from './workspace/closing.js?v=c32d147';
+import { pilotageMethods } from './workspace/pilotage.js?v=c32d147';
+import { rebillMethods } from './workspace/rebill.js?v=c32d147';
+import { creditMethods } from './workspace/credit.js?v=c32d147';
+import { emptyPos, posMethods } from './workspace/pos.js?v=c32d147';
+import { microMethods } from './workspace/micro.js?v=c32d147';
+import { paymentMethods } from './workspace/payments.js?v=c32d147';
+import { depositMethods } from './deposit.js?v=c32d147';
+import { categorizationMethods, learnRule } from './categorization.js?v=c32d147';
+import { reminderMethods } from './reminders.js?v=c32d147';
 
 export class Workspace {
   constructor({ company, state: saved = {}, now, newId } = {}) {
@@ -193,28 +193,9 @@ export class Workspace {
     const original = issued.type === 'credit' ? originalOf(this.book.invoices, issued) : null;
     if (original) {
       this._syncReceiptVat(original, issued.issueDate);
-      this.#letterGroupIfSettled(original, issued.issueDate);
+      this._letterGroupIfSettled(original, issued.issueDate);
     }
     return issued;
-  }
-
-  /** Groupe soldé (facture + avoirs + règlements) : lettrage de toutes ses lignes client. */
-  #letterGroupIfSettled(inv, date) {
-    if (groupBalance(this.book.invoices, this.book.payments, inv) !== 0) return;
-    const docs = [inv, ...creditsOf(this.book.invoices, inv)];
-    const refs = [
-      ...docs.filter((d) => this.ledger.entries.some((e) => e.id === d.entryId)).map((d) => ({ entryId: d.entryId, lineIndex: 0 })),
-      ...docs.flatMap((d) => (this.book.payments[d.id] || []).map((p) => ({ entryId: p.entryId, lineIndex: p.lineIndex }))),
-    ]
-      .filter((r) => this.ledger.entries.some((e) => e.id === r.entryId))
-      // Lignes déjà lettrées (facture soldée avant l'avoir) : seules les autres restent à lettrer ensemble.
-      .filter((r) => !this.ledger.entries.find((e) => e.id === r.entryId).lines[r.lineIndex]?.letter);
-    if (refs.length < 2) return;
-    try {
-      this.ledger.letter(refs, date);
-    } catch {
-      // Solde non nul dans l'exercice (pièce d'un exercice précédent, écart absorbé) : lettrage manuel.
-    }
   }
 
   invoiceAux(inv) {
@@ -389,7 +370,7 @@ export class Workspace {
         thirdPartyAccount: '411000',
         aux: this.invoiceAux(originalOf(this.book.invoices, c) || c),
       }));
-    return [...sales, ...buys, ...refunds];
+    return [...sales, ...buys, ...refunds, ...this._manualPaymentDocs()];
   }
 
   suggestionsFor(txId, docs = this.openDocs()) {
@@ -408,6 +389,7 @@ export class Workspace {
    * automatique des pièces soldées (§3.4 « lettrage automatique à chaque rapprochement »).
    */
   matchTransaction(txId, allocations) {
+    if (allocations.some((a) => a.doc.inBank)) return this._confirmBankPayment(txId, allocations); // règlement déjà saisi en banque
     const tx = this._openTx(txId);
     const entry = this.ledger.addDraft(settlementEntry(tx, allocations, { bankAccount: this.bankGlOf(tx) }));
     // Rapproché après la déclaration de TVA de son mois : la TVA sur encaissement passe dans la première
@@ -416,32 +398,14 @@ export class Workspace {
     const vatDate = undeclared && tx.date < undeclared ? { vatDate: undeclared } : {};
     allocations.forEach(({ doc, amount }, i) => {
       const lineIndex = i + 1; // ligne 0 = banque, puis une ligne par pièce dans l'ordre des allocations
-      if (doc.kind === 'credit') {
+      if (doc.kind === 'credit' || doc.kind === 'invoice') {
         // Remboursement d'un avoir au client : règlement négatif sur l'avoir.
-        const cn = this.book.get(doc.id);
-        this.book.recordPayment(cn.id, { amount: -amount, date: tx.date, ref: tx.id, entryId: entry.id, lineIndex, ...vatDate });
-        const original = originalOf(this.book.invoices, cn);
-        if (original) {
-          this._syncReceiptVat(original, tx.date);
-          this.#letterGroupIfSettled(original, tx.date);
-        }
-      } else if (doc.kind === 'invoice') {
         const inv = this.book.get(doc.id);
-        const left = this.book.recordPayment(inv.id, { amount, date: tx.date, ref: tx.id, entryId: entry.id, lineIndex, ...vatDate });
-        this._syncReceiptVat(inv, tx.date);
-        if (left === 0) {
-          if (creditsOf(this.book.invoices, inv).length) this.#letterGroupIfSettled(inv, tx.date);
-          else if (this.ledger.entries.some((e) => e.id === inv.entryId))
-            this.#letterSettled({ entryId: inv.entryId, lineIndex: 0 }, this.book.payments[inv.id], tx.date);
-          // Facture d'un exercice précédent : sa ligne d'à-nouveau avec ses règlements, sinon (réglée en partie
-          // l'an passé) tout le compte du client dès qu'il revient à zéro.
-          else this._letterPriorYear(inv, doc, this.book.payments[inv.id] || [], tx.date);
-          const events = this.book.lifecycle[inv.id] || [];
-          const last = currentStatus(events);
-          // Pas de statut automatique après un statut final (facture refusée puis payée : à traiter à la main).
-          if (!last || !LIFECYCLE[last.status].final)
-            this.book.recordStatus(inv.id, { status: 'encaissee', date: tx.date, source: 'banque', detail: tx.label });
-        }
+        const pay = { amount: doc.kind === 'credit' ? -amount : amount, date: tx.date, ref: tx.id, entryId: entry.id, lineIndex, ...vatDate };
+        this.book.recordPayment(inv.id, pay);
+        this._afterSalePayment(inv, doc, tx.date, { source: 'banque', detail: tx.label });
+      } else if (doc.kind.startsWith('payment-')) {
+        this._depositManualPayment(doc, amount, { entryId: entry.id, lineIndex }, tx.date);
       } else {
         const p = this.purchases.find((x) => x.id === doc.id);
         p.paid += amount;
@@ -449,22 +413,13 @@ export class Workspace {
         this._syncPurchaseVat(p, tx.date);
         const purchaseEntryRow = this.ledger.entries.find((e) => e.id === p.entryId);
         if (p.paid === p.totalTtc && purchaseEntryRow) {
-          this.#letterSettled({ entryId: p.entryId, lineIndex: purchaseEntryRow.lines.length - 1 }, p.payments, tx.date);
+          this._letterSettled({ entryId: p.entryId, lineIndex: purchaseEntryRow.lines.length - 1 }, p.payments, tx.date);
         }
       }
     });
     tx.status = 'matched';
     tx.entryId = entry.id;
     return entry;
-  }
-
-  #letterSettled(docRef, payments, date) {
-    const refs = [docRef, ...payments.map((p) => ({ entryId: p.entryId, lineIndex: p.lineIndex }))];
-    try {
-      this.ledger.letter(refs, date);
-    } catch {
-      // Solde non nul (écart absorbé ailleurs, trop-perçu) : la pièce reste à lettrer manuellement.
-    }
   }
 
   /** Transaction sans facture : dépense ou recette catégorisée directement, signalée sans justificatif. */
@@ -554,6 +509,7 @@ for (const methods of [
   creditMethods,
   posMethods,
   microMethods,
+  paymentMethods,
   depositMethods,
   categorizationMethods,
   reminderMethods,
@@ -573,6 +529,8 @@ for (const name of [
   'importTransactions',
   'addBankAccount',
   'matchTransaction',
+  'recordManualPayment',
+  'cancelManualPayment',
   'categorizeTransaction',
   'ignoreTransaction',
   'saveRecurring',

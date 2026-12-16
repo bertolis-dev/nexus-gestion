@@ -3,8 +3,8 @@
  * en attente, rôle du caissier. La caisse de démonstration a un terminal simulé (aucun prestataire).
  */
 
-import { newCart } from '../core/pos/cart.js?v=8e8392e';
-import { cloudState, ui, ws } from './state.js?v=8e8392e';
+import { newCart } from '../core/pos/cart.js?v=c32d147';
+import { cloudState, ui, ws } from './state.js?v=c32d147';
 
 const POSTE_KEY = 'nexus_caisse_poste_';
 const PARKED_KEY = 'nexus_caisse_attente_';

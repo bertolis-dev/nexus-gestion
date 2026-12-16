@@ -3,8 +3,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum } from '../money.js?v=8e8392e';
-import { isCommercial, lineHt } from '../invoices.js?v=8e8392e';
+import { isCommercial } from '../invoices.js?v=c32d147';
+import { microReceiptMethods } from './micro-receipts.js?v=c32d147';
 import {
   ACTIVITY_TYPES,
   acreReminder,
@@ -17,38 +17,17 @@ import {
   urssafDeadline,
   urssafDeclaration,
   vatFranchiseMessage,
-} from '../micro.js?v=8e8392e';
-import { combineEstimates } from '../workspace.js?v=8e8392e';
-import { dueReminderLevel } from '../reminders.js?v=8e8392e';
-import { cashForecast } from '../forecast.js?v=8e8392e';
-import { fiscalTodo } from '../fiscal-calendar.js?v=8e8392e';
+} from '../micro.js?v=c32d147';
+import { combineEstimates } from '../workspace.js?v=c32d147';
+import { dueReminderLevel } from '../reminders.js?v=c32d147';
+import { cashForecast } from '../forecast.js?v=c32d147';
+import { fiscalTodo } from '../fiscal-calendar.js?v=c32d147';
+
+/** Gravité croissante des états du seuil de franchise. */
+const SEVERITY = ['ok', 'alerte-80', 'depasse-base', 'depasse-majore'];
 
 export const microMethods = {
-  /** Liste « À faire » classée par urgence (§5). */
-
-  /** Encaissements de l'année (base du chiffre d'affaires à déclarer en micro-entreprise). */
-  microReceipts() {
-    // Chiffre d'affaires encaissé : hors taxes si l'entreprise facture la TVA ; réparti entre ventes
-    // (lignes « biens ») et prestations (lignes « services ») pour une activité mixte ; les
-    // remboursements d'avoirs (règlements négatifs) le diminuent.
-    const franchise = this.company.vatRegime === 'franchise';
-    const servicesActivity = this.company.microActivity === 'bnc' ? 'bnc' : 'bic-services';
-    const out = [];
-    for (const inv of this.book.invoices) {
-      const payments = this.book.payments[inv.id] || [];
-      if (!payments.length) continue;
-      const goodsHt = sum(inv.lines.filter((l) => l.nature !== 'services').map(lineHt));
-      const totalHt = sum(inv.lines.map(lineHt));
-      for (const p of payments) {
-        const amount = franchise || !inv.totals.totalTtc ? p.amount : divRound(p.amount * inv.totals.totalHt, inv.totals.totalTtc);
-        const goods = totalHt ? divRound(amount * goodsHt, totalHt) : 0;
-        const base = { date: p.date, invoiceNumber: inv.number, clientName: inv.client.name, method: 'Virement' };
-        if (goods) out.push({ ...base, amount: goods, activity: 'bic-vente' });
-        if (amount - goods) out.push({ ...base, amount: amount - goods, activity: servicesActivity });
-      }
-    }
-    return out;
-  },
+  ...microReceiptMethods,
 
   /**
    * SIREN, forme juridique et régime fiscal figés dès la première facture émise ou écriture validée
@@ -73,19 +52,44 @@ export const microMethods = {
   /**
    * Situation vis-à-vis de la franchise de TVA, avec le message à afficher. L'année précédente n'est
    * connue que si Nexus tenait déjà la comptabilité au 1er janvier de cette année-là.
+   * Activité mixte (ventes et prestations encaissées) : deux seuils contrôlés — le total contre le seuil
+   * « biens », la part services contre le seuil « services » ; le plus grave décide des alertes.
+   * `checks` détaille chaque contrôle : { family, status, turnover } (turnover = montant comparé au seuil).
    */
   vatFranchiseStatus(today) {
     if (this.company.vatRegime !== 'franchise') return null;
     const year = Number(today.slice(0, 4));
     const receipts = this.microReceipts();
-    const family = ACTIVITY_TYPES[this.company.microActivity]?.family || (this.company.defaultNature === 'biens' ? 'biens' : 'services');
+    const declared = ACTIVITY_TYPES[this.company.microActivity]?.family || (this.company.defaultNature === 'biens' ? 'biens' : 'services');
     const current = thresholdStatus(receipts, year);
+    const mixed = current.ca.biens > 0 && current.ca.services > 0;
+    const families = mixed ? ['biens', 'services'] : [declared];
+    const checks = families.map((family) => ({
+      family,
+      status: current.vat[family],
+      turnover: family === 'biens' && mixed ? current.ca.biens + current.ca.services : current.ca[family],
+    }));
+    const worst = checks.reduce((a, b) => (SEVERITY.indexOf(b.status) > SEVERITY.indexOf(a.status) ? b : a));
     const since = this.archives?.[0]?.fiscalYear.start || this.company.fiscalYear.start;
     const previousKnown = since <= `${year - 1}-01-01`;
-    const previous = thresholdStatus(receipts, year - 1).vat[family];
-    const previousYearOverBase = previousKnown ? previous === 'depasse-base' || previous === 'depasse-majore' : null;
-    const status = current.vat[family];
-    return { status, family, turnover: current.ca[family], message: vatFranchiseMessage(status, family, { year, previousYearOverBase }) };
+    const prev = thresholdStatus(receipts, year - 1);
+    const prevMixed = prev.ca.biens > 0 && prev.ca.services > 0;
+    const previousOver = (prevMixed ? ['biens', 'services'] : [worst.family]).some((f) => prev.vat[f] === 'depasse-base' || prev.vat[f] === 'depasse-majore');
+    const previousYearOverBase = previousKnown ? previousOver : null;
+    const { status, family, turnover } = worst;
+    return { status, family, turnover, mixed, checks, message: vatFranchiseMessage(status, family, { year, previousYearOverBase }) };
+  },
+
+  /**
+   * Période URSSAF déclarée avant l'arrivée dans Nexus (ou hors Nexus) : plus d'alerte « En retard ».
+   * Montant déclaré facultatif (null si inconnu).
+   */
+  markUrssafDeclaredElsewhere({ from, to, turnover = null, date }) {
+    if (this.urssafDeclarations.some((r) => r.from <= to && r.to >= from)) throw new Error('Cette période a déjà été déclarée.');
+    if (turnover !== null && (!Number.isSafeInteger(turnover) || turnover < 0)) throw new Error('Le montant déclaré est invalide.');
+    const record = { from, to, turnover, contributions: null, declaredAt: date, paidAt: null, txId: null, elsewhere: true };
+    this.company.urssafDeclarations = [...this.urssafDeclarations, record];
+    return record;
   },
 
   get urssafDeclarations() {
@@ -105,8 +109,9 @@ export const microMethods = {
       .map((p) => {
         const record = this._urssafRecordFor(p);
         const deadline = urssafDeadline(p);
-        const status =
-          record && !record.contributions
+        const status = record?.elsewhere
+          ? 'declaree-ailleurs'
+          : record && !record.contributions
             ? 'rien-a-payer'
             : record?.paidAt
               ? 'payee'
@@ -154,6 +159,7 @@ export const microMethods = {
       turnover: parts.reduce((a, r) => a + (r.turnover || 0), 0),
       contributions: parts.reduce((a, r) => a + (r.contributions || 0), 0),
       declaredAt: parts.at(-1).declaredAt,
+      ...(parts.every((r) => r.elsewhere) ? { elsewhere: true } : {}),
       paidAt: paid
         ? parts
             .map((r) => r.paidAt)

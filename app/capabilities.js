@@ -6,8 +6,8 @@
  * passager garde la dernière réponse connue sur cet appareil (la caisse peut s'ouvrir hors connexion).
  */
 
-import * as cloud from './cloud.js?v=8e8392e';
-import { cloudState, ui } from './state.js?v=8e8392e';
+import * as cloud from './cloud.js?v=c32d147';
+import { cloudState, ui } from './state.js?v=c32d147';
 
 const KEY = 'nexus_capacites_';
 const NONE = { posOffline: false, alerts: false, docColors: false };

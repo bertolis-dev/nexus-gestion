@@ -2,12 +2,13 @@
  * Écran « micro ».
  */
 
-import { ESTIMATE_MISSING_LABELS, incomeDeclaration, receiptsBook } from '../../core/micro.js?v=8e8392e';
-import { formatDecimalComma } from '../../core/money.js?v=8e8392e';
-import { field, html, opt } from '../html.js?v=8e8392e';
-import { isMicro } from '../render.js?v=8e8392e';
-import { eur, frDate, today, ui, ws } from '../state.js?v=8e8392e';
-import { badge, icon, viewHeader } from '../ui/common.js?v=8e8392e';
+import { ESTIMATE_MISSING_LABELS, incomeDeclaration } from '../../core/micro.js?v=c32d147';
+import { purchasesCard, receiptsCard } from './micro-books.js?v=c32d147';
+import { formatDecimalComma } from '../../core/money.js?v=c32d147';
+import { field, html, opt } from '../html.js?v=c32d147';
+import { isMicro } from '../render.js?v=c32d147';
+import { eur, frDate, today, ui, ws } from '../state.js?v=c32d147';
+import { badge, icon, viewHeader } from '../ui/common.js?v=c32d147';
 
 // ------------------------------------------------------------------ micro-entrepreneur
 
@@ -22,6 +23,7 @@ export const URSSAF_STATUS = {
   'en-retard': ['En retard', 'warning'],
   declaree: ['Déclarée, à payer', 'info'],
   'rien-a-payer': ['Déclarée, rien à payer', 'success'],
+  'declaree-ailleurs': ['Déclarée hors Nexus', 'success'],
   payee: ['Payée', 'success'],
 };
 
@@ -29,6 +31,7 @@ export const URSSAF_STATUS = {
 export function urssafCard(year) {
   const periods = ws.urssafPeriods(year, today());
   const open = periods.find((p) => p.from === ui.urssafDeclare);
+  const elsewhere = periods.find((p) => p.from === ui.urssafElsewhere);
   const freq = ws.company.urssafFrequency || 'trimestrielle';
   return html`<div class="card table-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 16px 0">
@@ -68,13 +71,20 @@ export function urssafCard(year) {
                     ${
                       !p.record
                         ? '—'
-                        : p.record.from < p.from || p.record.to > p.to
-                          ? html`<span class="text-muted">Déclarées du ${frDate(p.record.from)} au ${frDate(p.record.to)}</span>`
-                          : eur(p.record.contributions)
+                        : p.record.elsewhere
+                          ? html`<span class="text-muted">${p.record.turnover === null ? 'Hors Nexus' : `CA déclaré : ${eur(p.record.turnover)}`}</span>`
+                          : p.record.from < p.from || p.record.to > p.to
+                            ? html`<span class="text-muted">Déclarées du ${frDate(p.record.from)} au ${frDate(p.record.to)}</span>`
+                            : eur(p.record.contributions)
                     }
                   </td>
                   <td class="num cards-action">
-                    ${p.status === 'a-declarer' || p.status === 'en-retard' ? html`<button class="btn btn-primary btn-sm" data-action="urssaf-declare-open" data-from="${p.from}">Déclarer</button>` : ''}
+                    ${
+                      p.status === 'a-declarer' || p.status === 'en-retard'
+                        ? html`<button class="btn btn-primary btn-sm" data-action="urssaf-declare-open" data-from="${p.from}">Déclarer</button>
+                            <button class="btn-link" data-action="urssaf-elsewhere-open" data-from="${p.from}">Déjà déclarée ailleurs</button>`
+                        : ''
+                    }
                   </td>
                 </tr>`,
             )}
@@ -85,7 +95,7 @@ export function urssafCard(year) {
         Cotisations estimées : calcul de Nexus à partir de votre chiffre d'affaires encaissé et de votre situation (Paramètres). Le montant qui fait foi est
         celui affiché par l'URSSAF.
       </p>
-      ${open ? urssafDeclarePanel(open) : ''}
+      ${open ? urssafDeclarePanel(open) : ''} ${elsewhere ? urssafElsewherePanel(elsewhere) : ''}
     </div>
     ${setAsideCard(periods)} ${incomeDeclarationCard()}`;
 }
@@ -169,6 +179,21 @@ export function urssafDeclarePanel(p) {
   </div>`;
 }
 
+/** Période déclarée avant l'arrivée dans Nexus (ou ailleurs) : plus d'alerte, montant facultatif. */
+export function urssafElsewherePanel(p) {
+  return html`<div style="padding:16px;border-top:1px solid var(--color-border);display:flex;flex-direction:column;gap:12px" data-urssaf-elsewhere-panel>
+    <h3 style="margin:0">${p.label} déjà déclarée hors Nexus</h3>
+    <p class="form-hint" style="margin:0">
+      Pour une période déclarée avant votre arrivée dans Nexus (ou directement sur le site de l’URSSAF) : elle n’apparaîtra plus « En retard ».
+    </p>
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+      ${field('Chiffre d’affaires déclaré (facultatif)', html`<input class="input" data-urssaf-elsewhere-amount inputmode="decimal" placeholder="0,00" style="max-width:200px" />`)}
+      <button class="btn btn-primary" data-action="urssaf-elsewhere" data-from="${p.from}" style="margin-bottom:2px">Marquer comme déclarée</button>
+      <button class="btn btn-secondary" data-action="urssaf-elsewhere-cancel" style="margin-bottom:2px">Annuler</button>
+    </div>
+  </div>`;
+}
+
 export function thresholdCard() {
   const f = ws.vatFranchiseStatus(today());
   if (!f) return '';
@@ -180,7 +205,20 @@ export function thresholdCard() {
   };
   const m = f.message;
   return html`<h2>Suivi du seuil de franchise de TVA</h2>
-    <p>Chiffre d'affaires encaissé cette année : <strong>${eur(f.turnover)}</strong> ${badge(...label[f.status])}</p>
+    ${
+      f.mixed
+        ? html`<p>Activité mixte : deux seuils contrôlés.</p>
+            <ul style="margin:0 0 12px;line-height:1.8" data-franchise-checks>
+              ${f.checks.map(
+                (c) =>
+                  html`<li>
+                    ${c.family === 'biens' ? 'Total ventes et prestations (seuil de 85 000 €)' : 'Part prestations de services (seuil de 37 500 €)'} :
+                    <strong>${eur(c.turnover)}</strong> ${badge(...label[c.status])}
+                  </li>`,
+              )}
+            </ul>`
+        : html`<p>Chiffre d'affaires encaissé cette année : <strong>${eur(f.turnover)}</strong> ${badge(...label[f.status])}</p>`
+    }
     ${f.status === 'ok' ? '' : html`<p style="line-height:1.6">${m.consequence}</p>`}
     ${m.regimeAfter ? html`<p style="line-height:1.6">${m.regimeAfter}</p>` : ''}
     ${m.action ? html`<p style="line-height:1.6"><strong>${m.action}</strong></p>` : ''}
@@ -232,54 +270,14 @@ function incomeDeclarationCard() {
 }
 
 export function viewUrssaf() {
-  const receipts = microReceipts();
   const year = Number(today().slice(0, 4));
-  const book = receiptsBook(receipts, { from: `${year}-01-01`, to: `${year}-12-31` });
   const periods = ws.urssafPeriods(year, today());
   const current = periods.find((p) => p.status === 'en-cours') || periods.at(-1);
   return html` ${viewHeader('URSSAF et seuils', 'Le montant à déclarer est votre chiffre d’affaires encaissé sur la période.')}
-    ${estimateCaveat(current?.estimate)} ${franchiseBanner()} ${urssafCard(year)}
-    ${(() => {
-      const t = thresholdCard();
-      return t ? html`<div class="card">${t}</div>` : '';
-    })()}
-    <div class="card table-card">
-      <div class="view-header-row" style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0">
-        <h2>Livre des recettes ${year}</h2>
-        <button class="btn btn-secondary btn-sm" data-action="export-receipts">Exporter (Excel)</button>
-      </div>
-      ${
-        book.rows.length
-          ? html`<table class="table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Facture</th>
-                  <th>Client</th>
-                  <th>Mode</th>
-                  <th class="num">Montant</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${book.rows.map(
-                  (r) =>
-                    html`<tr>
-                      <td>${frDate(r.date)}</td>
-                      <td class="mono">${r.invoiceNumber}</td>
-                      <td>${r.clientName}</td>
-                      <td>${r.method}</td>
-                      <td class="num">${eur(r.amount)}</td>
-                    </tr>`,
-                )}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="4">Total</td>
-                  <td class="num">${eur(book.total)}</td>
-                </tr>
-              </tfoot>
-            </table>`
-          : html`<div class="empty-state"><p class="text-muted">Les encaissements rapprochés dans « Banque » apparaissent ici automatiquement.</p></div>`
-      }
-    </div>`;
+  ${estimateCaveat(current?.estimate)} ${franchiseBanner()} ${urssafCard(year)}
+  ${(() => {
+    const t = thresholdCard();
+    return t ? html`<div class="card">${t}</div>` : '';
+  })()}
+  ${receiptsCard()} ${purchasesCard()}`;
 }

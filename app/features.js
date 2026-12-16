@@ -5,18 +5,18 @@
  * Règle de rédaction : ne décrire que ce que l'application fait réellement aujourd'hui ; ce qui
  * dépend d'un partenaire pas encore branché est annoncé comme tel.
  */
-import factures from './site/pages/factures.js?v=8e8392e';
-import devis from './site/pages/devis.js?v=8e8392e';
-import banque from './site/pages/banque.js?v=8e8392e';
-import depenses from './site/pages/depenses.js?v=8e8392e';
-import tva from './site/pages/tva.js?v=8e8392e';
-import micro from './site/pages/micro.js?v=8e8392e';
-import relances from './site/pages/relances.js?v=8e8392e';
-import compta from './site/pages/compta.js?v=8e8392e';
-import cloture from './site/pages/cloture.js?v=8e8392e';
-import securite from './site/pages/securite.js?v=8e8392e';
-import conformite from './site/pages/conformite.js?v=8e8392e';
-import pilotage from './site/pages/pilotage.js?v=8e8392e';
+import factures from './site/pages/factures.js?v=c32d147';
+import devis from './site/pages/devis.js?v=c32d147';
+import banque from './site/pages/banque.js?v=c32d147';
+import depenses from './site/pages/depenses.js?v=c32d147';
+import tva from './site/pages/tva.js?v=c32d147';
+import micro from './site/pages/micro.js?v=c32d147';
+import relances from './site/pages/relances.js?v=c32d147';
+import compta from './site/pages/compta.js?v=c32d147';
+import cloture from './site/pages/cloture.js?v=c32d147';
+import securite from './site/pages/securite.js?v=c32d147';
+import conformite from './site/pages/conformite.js?v=c32d147';
+import pilotage from './site/pages/pilotage.js?v=c32d147';
 
 /** Ordre d'affichage sur la page d'accueil. */
 export const FEATURE_PAGES = [factures, devis, banque, depenses, tva, micro, relances, compta, cloture, pilotage, securite, conformite];

@@ -5,8 +5,8 @@
  * La démonstration (données locales) les propose toujours, sauf la signature en ligne (lien public).
  */
 
-import * as cloud from './cloud.js?v=8e8392e';
-import { cloudState, ui } from './state.js?v=8e8392e';
+import * as cloud from './cloud.js?v=c32d147';
+import { cloudState, ui } from './state.js?v=c32d147';
 
 export const SERVER_UPDATE = {
   orders:
