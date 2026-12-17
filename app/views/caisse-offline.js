@@ -4,14 +4,14 @@
  * imprimable. Règles : core/pos/offline.js ; file et envoi : caisse-offline.js.
  */
 
-import { issuerName } from '../../core/invoices.js?v=c32d147';
-import { PAY_LABELS } from '../../core/pos/payments.js?v=c32d147';
-import { lineTtc } from '../../core/pos/cart.js?v=c32d147';
-import { html } from '../html.js?v=c32d147';
-import { eur, ws } from '../state.js?v=c32d147';
-import { icon, viewHeader } from '../ui/common.js?v=c32d147';
-import { posRegister, posState } from '../caisse-state.js?v=c32d147';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineQueue, offlineReady, refreshPending, waitingSales } from '../caisse-offline.js?v=c32d147';
+import { FRANCHISE_MENTION, issuerName } from '../../core/invoices.js?v=a23c12d';
+import { PAY_LABELS } from '../../core/pos/payments.js?v=a23c12d';
+import { lineTtc } from '../../core/pos/cart.js?v=a23c12d';
+import { html } from '../html.js?v=a23c12d';
+import { eur, ws } from '../state.js?v=a23c12d';
+import { icon, viewHeader } from '../ui/common.js?v=a23c12d';
+import { posRegister, posState } from '../caisse-state.js?v=a23c12d';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineQueue, offlineReady, refreshPending, waitingSales } from '../caisse-offline.js?v=a23c12d';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -118,8 +118,13 @@ export function viewPendingTicket(id) {
           )}
         </tbody>
       </table>
-      <p class="pos-ticket-total">TOTAL TTC <strong>${eur(e.totals.totalTtc)}</strong></p>
-      <p>${e.totals.byRate.map((r) => html`TVA ${pctTxt(r.rateBp)} : ${eur(r.vat)} sur ${eur(r.ht)} HT<br />`)}</p>
+      ${
+        c.vatRegime === 'franchise' && e.totals.byRate.every((r) => !r.vat)
+          ? html`<p class="pos-ticket-total">TOTAL <strong>${eur(e.totals.totalTtc)}</strong></p>
+              <p class="pos-ticket-mention">${FRANCHISE_MENTION}</p>`
+          : html`<p class="pos-ticket-total">TOTAL TTC <strong>${eur(e.totals.totalTtc)}</strong></p>
+              <p>${e.totals.byRate.map((r) => html`TVA ${pctTxt(r.rateBp)} : ${eur(r.vat)} sur ${eur(r.ht)} HT<br />`)}</p>`
+      }
       <p>
         ${e.payments.map((p) => html`${PAY_LABELS[p.method] || p.method} : ${eur(p.amount)}<br />`)}
         ${cash.map((p) => html`Espèces remises : ${eur(p.given)} · Rendu : ${eur(p.given - p.amount)}<br />`)}

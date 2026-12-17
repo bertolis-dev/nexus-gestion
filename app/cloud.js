@@ -9,11 +9,12 @@
  * nombre d'écritures validées), l'état est rechargé depuis la base, qui fait foi.
  */
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=c32d147';
-import { stateFromRows, refusedUpdate } from '../core/sync.js?v=c32d147';
-import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=c32d147';
-import { ACCOUNTS } from '../core/pcg.js?v=c32d147';
-import { mfaState, canRemoveFactor } from '../core/mfa.js?v=c32d147';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=a23c12d';
+import { stateFromRows, refusedUpdate } from '../core/sync.js?v=a23c12d';
+import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=a23c12d';
+import { ACCOUNTS } from '../core/pcg.js?v=a23c12d';
+import { mfaState, canRemoveFactor } from '../core/mfa.js?v=a23c12d';
+import { frenchError, isNetworkError } from '../core/errors.js?v=a23c12d';
 
 // supabase-js (copie locale, app/vendor/) n'est chargé qu'en mode connecté : la démonstration et
 // le site public ne téléchargent pas ces 220 Ko.
@@ -56,7 +57,7 @@ const authStorage = {
 
 async function connect() {
   if (!client) {
-    const { createClient } = await import('./vendor/supabase.js?v=c32d147');
+    const { createClient } = await import('./vendor/supabase.js?v=a23c12d');
     // Session gardée dans le navigateur et renouvelée automatiquement : on reste connecté d'une visite
     // à l'autre, jusqu'à « Se déconnecter » (comme Nexus RH).
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -108,9 +109,10 @@ const AUTH_MESSAGES = [
   [/Invalid TOTP code|invalid.*code/i, 'Code incorrect : vérifiez l’heure de votre téléphone et saisissez le code affiché.'],
   [/Failed to fetch|NetworkError|Load failed|fetch failed/i, 'Connexion impossible : vérifiez votre accès à internet. La démonstration reste disponible.'],
 ];
+/** Message en français pour toute erreur : connexion d'abord, sinon traducteur commun (core/errors.js). */
 export function friendly(error) {
   const msg = error?.message || String(error);
-  return AUTH_MESSAGES.find(([re]) => re.test(msg))?.[1] || msg;
+  return AUTH_MESSAGES.find(([re]) => re.test(msg))?.[1] || frenchError(error);
 }
 const check = ({ data, error }) => {
   if (error) throw error;
@@ -591,6 +593,6 @@ export { OUTBOX_PREFIX };
 /** File d'envoi (core/outbox.js) branchée sur Supabase, le stockage du navigateur et Web Locks. */
 export class Outbox extends CoreOutbox {
   constructor({ key, onStatus, onResult }) {
-    super({ key, run, storage: localStorage, lock: browserLock, friendly, onStatus, onResult });
+    super({ key, run, storage: localStorage, lock: browserLock, friendly: frenchError, onStatus, onResult, isTransient: isNetworkError });
   }
 }

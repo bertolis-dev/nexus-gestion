@@ -4,9 +4,9 @@
  * destiné à un client étranger : mêmes mentions, traduites). Réexporté par core/invoices.js.
  */
 
-import { tradeZone } from './countries.js?v=c32d147';
-import { isVatExempt, operationNature } from './invoices.js?v=c32d147';
-import { commercialMentions } from './quote-terms.js?v=c32d147';
+import { tradeZone } from './countries.js?v=a23c12d';
+import { isVatExempt, operationNature } from './invoices.js?v=a23c12d';
+import { commercialMentions } from './quote-terms.js?v=a23c12d';
 
 export const FRANCHISE_MENTION = 'TVA non applicable, art. 293 B du CGI';
 export const LATE_PAYMENT_MENTION =
@@ -59,7 +59,8 @@ export function legalMentions(invoice, company, { lang = 'fr' } = {}) {
   const t = TEXTS[lang] || TEXTS.fr;
   const m = [];
   if (company.vatRegime === 'franchise' && !invoice.keepVat) m.push(t.franchise);
-  if (company.vatOnDebits) m.push(t.debits);
+  // Option pour les débits : sans objet pour une entreprise en franchise, qui ne facture pas de TVA.
+  if (company.vatOnDebits && company.vatRegime !== 'franchise') m.push(t.debits);
   const c = invoice.client || {};
   const zone = tradeZone(c.country);
   const nature = operationNature(invoice.lines || []);

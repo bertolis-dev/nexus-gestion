@@ -4,11 +4,11 @@
  * logiciel de facturation).
  */
 
-import { parseCsv } from './bank-import.js?v=c32d147';
-import { isCommercial, isValidSiren } from './invoices.js?v=c32d147';
-import { isIsoCountry } from './countries.js?v=c32d147';
-import { creditsOf } from './receipts.js?v=c32d147';
-import { shiftMonth } from './stats.js?v=c32d147';
+import { parseCsv } from './bank-import.js?v=a23c12d';
+import { isCommercial, isValidSiren } from './invoices.js?v=a23c12d';
+import { isIsoCountry } from './countries.js?v=a23c12d';
+import { creditsOf } from './receipts.js?v=a23c12d';
+import { shiftMonth } from './stats.js?v=a23c12d';
 
 const DAY = 86400000;
 
@@ -260,4 +260,20 @@ export function importClientsCsv(text, existing = []) {
     seenName.add(norm(name));
   }
   return { clients, duplicates, errors };
+}
+
+/**
+ * Client créé en cours de saisie (devis, facture, facture sur ticket de caisse) : premier problème
+ * bloquant { field, message }, ou null. Particulier ou entreprise choisi explicitement, nom, et SIREN
+ * valide pour une entreprise française — le même contrôle au devis qu'à la facture.
+ */
+export function newClientProblem(c = {}) {
+  if (c.type !== 'B2B' && c.type !== 'B2C') return { field: 'newClient.type', message: 'Indiquez si ce client est un particulier ou une entreprise.' };
+  if (!String(c.name || '').trim()) return { field: 'client.name', message: 'Le nom du client est manquant.' };
+  if (c.type === 'B2B' && (c.country || 'FR') === 'FR' && !isValidSiren(String(c.siren || '').replace(/\s/g, '')))
+    return {
+      field: 'client.siren',
+      message: 'Le SIREN de ce client professionnel est manquant ou invalide (9 chiffres) : il est obligatoire sur ses factures.',
+    };
+  return null;
 }

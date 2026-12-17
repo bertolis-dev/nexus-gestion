@@ -2,9 +2,9 @@
  * État partagé de l'interface : entreprise affichée, écran, mode connecté, formats d'affichage.
  */
 
-import { todayParis } from '../core/dates.js?v=c32d147';
-import { formatEuros } from '../core/money.js?v=c32d147';
-import { getDemo, removeDemo, setDemo } from './demo-store.js?v=c32d147';
+import { todayParis } from '../core/dates.js?v=a23c12d';
+import { formatEuros } from '../core/money.js?v=a23c12d';
+import { getDemo, removeDemo, setDemo } from './demo-store.js?v=a23c12d';
 
 /**
  * Nexus Gestion — interface (lot 1).
@@ -58,7 +58,8 @@ export const cloudState = { session: null, meta: null, outbox: null, synced: nul
 
 export const freshOnboarding = () => ({
   step: 1,
-  data: { fyEnd: `${todayParis().slice(0, 4)}-12-31`, chargesVat: 'oui', vatFrequency: 'mensuelle', nature: 'services', micro: 'non' },
+  // Aucune réponse présélectionnée (micro, TVA, fréquence, nature) : chaque question est posée explicitement.
+  data: { fyEnd: `${todayParis().slice(0, 4)}-12-31` },
 });
 
 export const ui = {

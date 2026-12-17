@@ -7,8 +7,8 @@
  * (nombres décimaux), taux de TVA en pourcentage (20 pour 20 %), catégories en clair.
  */
 
-import { formatEuros } from './money.js?v=c32d147';
-import { parsePayroll } from './payroll.js?v=c32d147';
+import { formatEuros } from './money.js?v=a23c12d';
+import { parsePayroll } from './payroll.js?v=a23c12d';
 
 export const NEXUS_RH_FORMAT = 'nexus-rh-export';
 export const NEXUS_RH_VERSION = 1;
@@ -73,7 +73,7 @@ export const ticketsRef = (siren, period) => `nexus-rh:tickets:${siren}:${period
 export const payrollRef = (siren, period) => `nexus-rh:paie:${siren}:${period}`;
 
 /**
- * @param {import('./workspace.js?v=c32d147').Workspace} ws
+ * @param {import('./workspace.js?v=a23c12d').Workspace} ws
  * @param {string} text contenu du fichier choisi par l'utilisateur
  * @param {{ serverRefs?: string[] }} opts références déjà enregistrées sur le serveur (import fait depuis un
  *   autre appareil, pas encore rechargé ici)
@@ -226,4 +226,16 @@ export function previewNexusRhImport(ws, text, { serverRefs = [] } = {}) {
   out.siren = String(d.siren);
   out.toCreate = out.notes.filter((n) => n.status === 'new').length + (out.tickets?.status === 'new' ? 1 : 0) + (out.payroll?.status === 'new' ? 1 : 0);
   return out;
+}
+
+/**
+ * Nexus RH utilisé par l'entreprise : liaison activée dans les Paramètres, salaires saisis par Nexus,
+ * ou un import déjà fait (dépense ou paie venue de Nexus RH) ; liaison désactivée : jamais. Sinon, les réglages et le
+ * bouton d'import propres à Nexus RH ne sont pas affichés (la liaison reste proposée).
+ */
+export function nexusRhInUse(company = {}, { purchases = [], payrolls = [] } = {}) {
+  if (company.nexusRh === true || company.payrollBy === 'nexus') return true;
+  if (company.nexusRh === false) return false;
+  const fromRh = (ref) => String(ref || '').startsWith('nexus-rh:');
+  return purchases.some((p) => fromRh(p.externalRef)) || payrolls.some((p) => fromRh(p.ref));
 }

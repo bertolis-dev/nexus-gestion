@@ -2,26 +2,29 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=c32d147';
-import { isMicro } from '../render.js?v=c32d147';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=c32d147';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=c32d147';
-import { catalogCategories } from '../../core/catalog.js?v=c32d147';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { badge, viewHeader } from '../ui/common.js?v=c32d147';
-import * as cloud from '../cloud.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=c32d147';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=c32d147';
-import { normalizeIban } from '../../core/epc.js?v=c32d147';
-import { stockPanel } from './pilotage.js?v=c32d147';
-import { caisseSettingsTab } from './caisse-settings.js?v=c32d147';
-import { alertsSettingsTab } from './alerts-settings.js?v=c32d147';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=c32d147';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=c32d147';
-import { REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=c32d147';
-import { salesTermsTab } from './sales-terms-settings.js?v=c32d147';
+import { field, html, opt, raw } from '../html.js?v=a23c12d';
+import { isMicro } from '../render.js?v=a23c12d';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=a23c12d';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=a23c12d';
+import { catalogCategories } from '../../core/catalog.js?v=a23c12d';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=a23c12d';
+import { ICONS } from '../icons.js?v=a23c12d';
+import { badge, viewHeader } from '../ui/common.js?v=a23c12d';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=a23c12d';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=a23c12d';
+import { normalizeIban } from '../../core/epc.js?v=a23c12d';
+import { stockPanel } from './pilotage.js?v=a23c12d';
+import { caisseSettingsTab } from './caisse-settings.js?v=a23c12d';
+import { alertsSettingsTab } from './alerts-settings.js?v=a23c12d';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=a23c12d';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=a23c12d';
+import { PROFESSIONS, REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=a23c12d';
+import { nexusRhSettings } from './nexusrh-import.js?v=a23c12d';
+import { salesTermsTab } from './sales-terms-settings.js?v=a23c12d';
+import { backupViewer, exportZipCard, restoreCard } from './data-portability.js?v=a23c12d';
+import { domainCheckBlock } from './email-check.js?v=a23c12d';
 
 // ------------------------------------------------------------------ paramètres
 
@@ -52,6 +55,7 @@ function emailCard() {
     return html`<div class="card">
       <h2>Envoi par e-mail</h2>
       <p class="text-muted" style="margin:0">En démonstration, aucun e-mail ne part : factures et relances s’ouvrent dans votre messagerie.</p>
+      ${deliverabilityBlock()}
     </div>`;
   const st = cloudState.emailStatus;
   const testBlock = emailTestBlock();
@@ -65,7 +69,7 @@ function emailCard() {
             : 'L’envoi direct par Nexus Gestion n’est pas encore en service : factures et relances s’ouvrent dans votre messagerie, prêtes à partir.'
         }
       </p>
-      ${testBlock}
+      ${testBlock}${deliverabilityBlock()}
     </div>`;
   if (!ui.emails && cloudState.meta) {
     const structureId = cloudState.meta.structureId;
@@ -87,7 +91,7 @@ function emailCard() {
       Factures et relances partent directement chez votre client, à l’adresse de sa fiche ; ses réponses arrivent dans votre boîte
       e-mail.${st?.sender ? ` Expéditeur : ${st.sender}.` : ''}
     </p>
-    ${testBlock}
+    ${testBlock}${deliverabilityBlock()}
     <label class="form-field-checkbox" style="display:flex;gap:8px;align-items:center"
       ><input type="checkbox" data-action="auto-reminders" ${ws.company.autoReminders ? raw('checked') : ''} ${ownerOnly() ? raw('disabled') : ''} />Relancer
       automatiquement les factures impayées (3, 15 puis 30 jours après l’échéance, chaque matin)</label
@@ -248,6 +252,14 @@ function catalogTab() {
     }`;
 }
 
+/** Délivrabilité : le domaine d'envoi autorise-t-il Brevo (SPF, DKIM, DMARC) ? */
+function deliverabilityBlock() {
+  return html`<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-border-soft);padding-top:10px">
+    <p class="text-muted" style="margin:0">Un client ne reçoit pas vos factures ? Vérifiez que votre domaine d’envoi autorise Brevo.</p>
+    ${domainCheckBlock()}
+  </div>`;
+}
+
 /** Bouton « M'envoyer un e-mail de test » (dirigeant) et résultat, avec la cause exacte d'un échec. */
 function emailTestBlock() {
   if (ownerOnly()) return '';
@@ -380,7 +392,19 @@ function companyTab() {
               </select>`,
               { hint: locked ? lockedHint : '' },
             )}
-            ${field('Capital social', html`<input class="input" name="capital" value="${c.capital || ''}" placeholder="Ex. : 1 000 €" />`, { hint: 'Obligatoire sur les factures d’une société.' })}
+            ${
+              c.legalForm === 'EI'
+                ? field(
+                    'Votre activité',
+                    html`<select class="input" name="profession">
+                      ${opt('', 'À préciser', !PROFESSIONS[c.profession])}${Object.entries(PROFESSIONS).map(([k, l]) => opt(k, l, c.profession === k))}
+                    </select>`,
+                    { hint: 'Décide de l’immatriculation exigée sur vos factures (RCS, registre national des entreprises, ou aucune).' },
+                  )
+                : field('Capital social', html`<input class="input" name="capital" value="${c.capital || ''}" placeholder="Ex. : 1 000 €" />`, {
+                    hint: 'Obligatoire sur les factures d’une société.',
+                  })
+            }
             ${field(
               'Immatriculation',
               html`<select class="input" name="registrationKind">
@@ -414,18 +438,15 @@ function companyTab() {
                 )
               : ''
           }
-          <label class="form-field-checkbox" style="display:flex;gap:8px;align-items:center"
-            ><input type="checkbox" name="vatOnDebits" ${c.vatOnDebits ? raw('checked') : ''} />J'ai opté pour le paiement de la TVA d'après les débits</label
-          >
-          ${field(
-            'Qui saisit les salaires ?',
-            html`<select class="input" name="payrollBy" style="max-width:360px">
-              ${opt('expert', 'Mon expert-comptable (depuis le journal de paie)', c.payrollBy !== 'nexus')}${opt('nexus', 'Nexus, à l’import depuis Nexus RH', c.payrollBy === 'nexus')}
-            </select>`,
-            {
-              hint: 'Expert-comptable : les salaires importés de Nexus RH servent seulement à prévoir votre trésorerie, pour ne pas les compter deux fois. Nexus : ils sont aussi enregistrés en comptabilité.',
-            },
-          )}
+          ${
+            c.vatRegime === 'franchise'
+              ? ''
+              : html`<label class="form-field-checkbox" style="display:flex;gap:8px;align-items:center"
+                  ><input type="checkbox" name="vatOnDebits" ${c.vatOnDebits ? raw('checked') : ''} />J'ai opté pour le paiement de la TVA d'après les
+                  débits</label
+                >`
+          }
+          ${nexusRhSettings()}
           <div><button class="btn btn-primary" type="submit">Enregistrer</button></div>
         </form>
         <div class="card" style="display:flex;flex-direction:column;gap:10px">
@@ -474,6 +495,8 @@ function openingTab() {
 }
 
 function dataTab() {
+  // Sauvegarde ouverte en lecture seule (mode connecté) : affichée seule, à part des données en ligne.
+  if (ui.backupView) return backupViewer();
   return html`${backupCard()}
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <h2>Mes données</h2>
@@ -489,7 +512,8 @@ function dataTab() {
           ${ui.demo ? 'Quitter la démonstration' : 'Se déconnecter'}
         </button>
       </div>
-    </div>`;
+    </div>
+    ${exportZipCard()}${restoreCard()}`;
 }
 
 /** Sauvegarde automatique quotidienne dans un dossier de l'ordinateur (app/backup-folder.js). */

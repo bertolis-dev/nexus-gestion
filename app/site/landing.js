@@ -2,16 +2,16 @@
  * Site public : page d’accueil, pages Fonctionnalités, agrandissement des captures.
  */
 
-import { html, raw } from '../html.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { $ } from '../render.js?v=c32d147';
-import { CONTACT_EMAIL, ui } from '../state.js?v=c32d147';
-import { brand, icon } from '../ui/common.js?v=c32d147';
+import { html, raw } from '../html.js?v=a23c12d';
+import { ICONS } from '../icons.js?v=a23c12d';
+import { $ } from '../render.js?v=a23c12d';
+import { CONTACT_EMAIL, ui } from '../state.js?v=a23c12d';
+import { brand, icon } from '../ui/common.js?v=a23c12d';
 
 // Pages « Fonctionnalités » du site public (50 Ko) : chargées seulement quand le site public s'affiche.
 export let features = null;
 
-export const loadFeatures = async () => (features ??= await import('../features.js?v=c32d147'));
+export const loadFeatures = async () => (features ??= await import('../features.js?v=a23c12d'));
 
 export const featureBySlug = (slug) => features?.featureBySlug(slug);
 
@@ -147,7 +147,8 @@ export function viewLanding() {
         <strong class="landing-gradient-number">0</strong><span>Numéro de compte comptable à connaître : vous choisissez une catégorie en français</span>
       </div>
       <div class="landing-stat-tile">
-        <strong class="landing-gradient-number">100%</strong><span>Des écritures générées automatiquement à partir de vos factures et de votre banque</span>
+        <strong class="landing-gradient-number">100%</strong
+        ><span>Des écritures générées automatiquement à partir de vos factures et de vos relevés bancaires importés</span>
       </div>
     </section>
 

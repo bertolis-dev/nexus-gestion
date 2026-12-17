@@ -3,23 +3,25 @@
  * aperçu imprimable dans la langue de la pièce, actions, signature du devis en ligne, livraisons.
  */
 
-import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=c32d147';
-import { descriptionPoints, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=c32d147';
-import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=c32d147';
-import { invoicePaymentQr } from '../../core/epc.js?v=c32d147';
-import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c32d147';
-import { html } from '../html.js?v=c32d147';
-import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c32d147';
-import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=c32d147';
-import { docColorPicker } from '../ui/doc-color.js?v=c32d147';
-import { isUnconfirmed } from '../sync-ui.js?v=c32d147';
-import { badge, viewHeader } from '../ui/common.js?v=c32d147';
-import { qrSvg } from '../ui/qr.js?v=c32d147';
-import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=c32d147';
-import { lifecycleCard } from './expenses.js?v=c32d147';
-import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=c32d147';
-import { rebillNotice } from './rebill.js?v=c32d147';
-import { paymentsCard } from './payment-card.js?v=c32d147';
+import { checkInvoice, computeTotals, isCommercial, isVatExempt, lineHt } from '../../core/invoices.js?v=a23c12d';
+import { descriptionPoints, docLabels, docLang, docMoney, docRate, isFranchiseDoc, lineDiscount, natureLine, printedMentions } from '../../core/doc-i18n.js?v=a23c12d';
+import { qtyWithUnit } from '../../core/units.js?v=a23c12d';
+import { DELIVERY_STATUS, ORDER_DIRECTIONS, deliveryStatus, invoiceOf, orderDeliveries } from '../../core/orders.js?v=a23c12d';
+import { invoicePaymentQr } from '../../core/epc.js?v=a23c12d';
+import { REMINDER_STEPS, dueReminderLevel, invoiceEmail, reminderMessage } from '../../core/reminders.js?v=a23c12d';
+import { html } from '../html.js?v=a23c12d';
+import { canStoreDocColors, cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=a23c12d';
+import { cssVars, pieceColorId } from '../../core/doc-colors.js?v=a23c12d';
+import { docColorPicker } from '../ui/doc-color.js?v=a23c12d';
+import { isUnconfirmed } from '../sync-ui.js?v=a23c12d';
+import { badge, viewHeader } from '../ui/common.js?v=a23c12d';
+import { qrSvg } from '../ui/qr.js?v=a23c12d';
+import { SERVER_UPDATE, parisDateTime, serverReady } from '../ventes-server.js?v=a23c12d';
+import { lifecycleCard } from './expenses.js?v=a23c12d';
+import { checklistBox, issuerBlock, quoteStatusCard, termsPreview } from './quote-card.js?v=a23c12d';
+import { rebillNotice } from './rebill.js?v=a23c12d';
+import { invoiceEmailsCard } from './invoice-emails.js?v=a23c12d';
+import { paymentsCard } from './payment-card.js?v=a23c12d';
 
 /** QR code de virement SEPA sous la facture (reste dû), pour payer depuis l'application de sa banque. */
 function paymentQrBlock(inv, company, outstanding) {
@@ -210,7 +212,9 @@ export function viewInvoice(id) {
     : '';
   // Aperçu dans la langue de la pièce (fiche client ou choix sur la pièce).
   const lang = docLang(inv);
-  const L = docLabels(lang);
+  // Franchise en base de TVA : « Prix unitaire », « Total », « Total à payer » (ni HT ni TTC).
+  const vatFree = isFranchiseDoc(inv, company);
+  const L = docLabels(lang, { franchise: vatFree });
   const m = lang === 'en' ? (x) => docMoney(x, 'en') : eur;
   const r = lang === 'en' ? (x) => docRate(x, 'en') : pct;
   const colon = lang === 'en' ? ':' : ' :';
@@ -222,7 +226,7 @@ export function viewInvoice(id) {
       <button class="btn-link" data-href="#/ventes">← Retour aux ${listed}</button
       >${viewHeader(unconfirmed ? `${name} en cours d’émission` : inv.number || `Brouillon (${name.toLowerCase()})`, subtitle, actions)}
     </div>
-    ${historyNote}${rebillNotice(inv)}
+    ${historyNote}${rebillNotice(inv)}${commercial ? '' : invoiceEmailsCard(inv)}
     ${
       issues.length
         ? html`<div class="issues-box no-print" style="margin-bottom:14px">
@@ -275,7 +279,7 @@ export function viewInvoice(id) {
                       : ''
                   }
                 </td>
-                <td class="num">${docQty(l.qty, lang)}</td>
+                <td class="num">${qtyWithUnit(l, lang)}</td>
                 ${noPrices ? '' : html`<td class="num">${m(l.unitPrice)}</td>`} ${franchise || noPrices ? '' : html`<td class="num">${r(l.vatRateBp)}</td>`}
                 ${noPrices ? '' : html`<td class="num">${m(lineHt(l))}</td>`}
               </tr>`,
@@ -287,10 +291,14 @@ export function viewInvoice(id) {
           ? ''
           : html`<table class="totals-table" style="margin-top:14px">
               <tbody>
-                <tr>
-                  <td>${L.totalHt}</td>
-                  <td class="num">${m(totals.totalHt)}</td>
-                </tr>
+                ${
+                  vatFree
+                    ? ''
+                    : html`<tr>
+                        <td>${L.totalHt}</td>
+                        <td class="num">${m(totals.totalHt)}</td>
+                      </tr>`
+                }
                 ${totals.vatBreakdown
                   .filter((v) => v.vat)
                   .map(
@@ -301,7 +309,7 @@ export function viewInvoice(id) {
                       </tr>`,
                   )}
                 <tr class="grand">
-                  <td>${L.totalTtc}</td>
+                  <td>${vatFree && inv.deposits?.length ? L.totalHt : L.totalTtc}</td>
                   <td class="num">${m(totals.totalTtc)}</td>
                 </tr>
                 ${(inv.deposits || []).map(

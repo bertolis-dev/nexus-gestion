@@ -90,6 +90,13 @@ export const ECRANS = {
         mots: 'devis accepte refuse marquer statut envoyer email client expire facture filtre historique',
       },
       {
+        q: 'Où voir les e-mails envoyés pour une facture ?',
+        r: p(
+          'Sur sa fiche, bloc <strong>E-mails envoyés</strong> : date, destinataire et statut de chaque envoi (facture et relances). Après un envoi, un message rappelle quoi faire si le client ne reçoit rien : indésirables, puis Paramètres › Relances clients › <strong>Vérifier mon domaine d’envoi</strong>.',
+        ),
+        mots: 'email envoye historique statut recu indesirable delivre rejete',
+      },
+      {
         q: 'Comment décrire la prestation sur un devis ou une facture ?',
         r: p(
           'Dans le formulaire, rubrique Document : <strong>Description de la prestation / objet du devis</strong>, sur plusieurs lignes. Sous chaque désignation, une <strong>description détaillée</strong> facultative. Elles s’impriment sur l’aperçu et le PDF (sur plusieurs pages si besoin), sur la page de signature en ligne, et sont reprises quand le devis devient une facture.',
@@ -408,6 +415,13 @@ export const ECRANS = {
         mots: 'alerte email recapitulatif solde echeance retard stock',
       },
       {
+        q: 'Que contrôle « Vérifier mon domaine d’envoi » ?',
+        r: p(
+          'Paramètres → <strong>Relances clients</strong> : Nexus lit le DNS public de votre domaine et indique ✅, ⚠️ ou ❌ pour le SPF (Brevo autorisé ?), la signature DKIM de Brevo et le DMARC. Si le SPF est à corriger, copiez la ligne proposée et remplacez l’ancienne chez votre hébergeur (OVH : Noms de domaine › Zone DNS).',
+        ),
+        mots: 'domaine dns spf dkim dmarc brevo ovh indesirable delivrabilite',
+      },
+      {
         q: 'Comment inviter mon expert-comptable ?',
         r: p(
           'Paramètres → <strong>Utilisateurs</strong> : saisissez son adresse e-mail et choisissez le rôle « Expert-comptable ». Il accède à vos comptes depuis son propre compte, avec la double authentification.',
@@ -417,9 +431,16 @@ export const ECRANS = {
       {
         q: 'Comment récupérer toutes mes données ?',
         r: p(
-          'Paramètres → Mes données → <strong>Exporter toutes mes données</strong> (réservé au dirigeant) : un fichier complet, conforme au droit à la portabilité.',
+          'Paramètres → Mes données → <strong>Exporter tout en ZIP</strong> : un seul fichier avec la sauvegarde, le FEC de chaque exercice, les PDF de vos factures et avoirs, vos justificatifs et un LISEZMOI. Vous pouvez continuer à travailler pendant la préparation.',
         ),
-        mots: 'export rgpd sauvegarde',
+        mots: 'export rgpd sauvegarde zip archive portabilite fec pdf justificatifs',
+      },
+      {
+        q: 'Comment restaurer une sauvegarde ?',
+        r: p(
+          'Paramètres → Mes données → <strong>Restaurer une sauvegarde</strong> : choisissez le fichier .json. Un aperçu s’affiche (entreprise, factures, période ; un SIREN différent est signalé). En démonstration, la sauvegarde remplace les données. En ligne, rien n’est remplacé : elle s’ouvre en lecture seule, à part.',
+        ),
+        mots: 'restaurer restauration importer sauvegarde json lecture seule',
       },
     ],
   },

@@ -8,10 +8,16 @@
  *
  * Dépendances injectées (testable sans navigateur ni réseau) :
  *   run(op) → résultat du serveur ; storage { getItem, setItem } ; lock(name, fn) exclusif ;
- *   friendly(error) → message ; onStatus(status) ; onResult(op, result).
+ *   friendly(error) → message ; onStatus(status) ; onResult(op, result) ;
+ *   isTransient(error) → panne réseau passagère ? ; schedule(fn, ms) / cancel(t) → minuterie.
+ *
+ * Panne réseau (hors connexion, serveur injoignable) : ce n'est pas un refus. La file garde les
+ * modifications, signale « hors connexion » et se relance seule avec un délai croissant (2 s, 4 s,
+ * 8 s… jusqu'à 1 min) ; l'interface la relance aussi dès le retour du réseau (retryNow).
  */
 
-import { planSync, isDivergence } from './sync.js?v=c32d147';
+import { planSync, isDivergence } from './sync.js?v=a23c12d';
+import { offlineMessage, retryDelay } from './errors.js?v=a23c12d';
 
 const DIVERGENCE_MESSAGE = 'Des modifications ont été enregistrées ailleurs (autre appareil ou autre onglet) : rechargez les données depuis la base.';
 const directLock = (_name, fn) => fn();
@@ -26,10 +32,24 @@ const STORAGE_WARNING = 'Le stockage de ce navigateur est plein : gardez cette p
 const NEWER_MESSAGE = 'Des modifications en attente viennent d’une version plus récente de Nexus Gestion : rechargez la page.';
 
 export class Outbox {
-  constructor({ key, run, storage, lock = directLock, friendly = (e) => e?.message || String(e), onStatus = () => {}, onResult = () => {} }) {
-    Object.assign(this, { key, run, storage, lock, friendly, onStatus, onResult });
+  constructor({
+    key,
+    run,
+    storage,
+    lock = directLock,
+    friendly = (e) => e?.message || String(e),
+    onStatus = () => {},
+    onResult = () => {},
+    isTransient = () => false,
+    schedule = (fn, ms) => setTimeout(fn, ms),
+    cancel = (t) => clearTimeout(t),
+  }) {
+    Object.assign(this, { key, run, storage, lock, friendly, onStatus, onResult, isTransient, schedule, cancel });
     this.running = false;
     this.error = null;
+    this.offline = false;
+    this.attempts = 0;
+    this.retryTimer = null;
     this.queue = this.#load();
   }
 
@@ -83,6 +103,7 @@ export class Outbox {
 
   async flush() {
     if (this.running) return;
+    this.#cancelRetry();
     this.queue = this.#load();
     if (this.newer) {
       this.error = NEWER_MESSAGE;
@@ -118,6 +139,9 @@ export class Outbox {
       // bloquante : elle se corrige par une migration, sans perdre l'opération.
       const invalid = /^22/.test(e?.code || '') || ['23514', '23502'].includes(e?.code);
       const refused = Boolean(e?.code) && e.code !== '23505' && (isDivergence(e) || invalid);
+      if (!refused && !isDivergence(e) && this.isTransient(e)) return this.#offline();
+      this.offline = false;
+      this.attempts = 0;
       this.error = refused ? this.friendly(e) : isDivergence(e) ? DIVERGENCE_MESSAGE : this.friendly(e);
       this.refusedOp = refused ? this.queue[0] : null;
       this.onStatus({ pending: this.queue.length, error: this.error, divergence: isDivergence(e), refused });
@@ -125,7 +149,37 @@ export class Outbox {
       return;
     }
     this.running = false;
+    this.offline = false;
+    this.attempts = 0;
     this.onStatus({ pending: 0, error: null });
+  }
+
+  /** Panne réseau : rien n'est refusé, la file attend et se relance seule (délai croissant). */
+  #offline() {
+    this.running = false;
+    this.offline = true;
+    this.attempts += 1;
+    this.error = offlineMessage(this.queue.length);
+    this.refusedOp = null;
+    const delay = retryDelay(this.attempts);
+    this.retryTimer = this.schedule(() => {
+      this.retryTimer = null;
+      return this.flush();
+    }, delay);
+    this.onStatus({ pending: this.queue.length, error: this.error, offline: true, retryIn: delay });
+  }
+
+  #cancelRetry() {
+    if (this.retryTimer === null) return;
+    this.cancel(this.retryTimer);
+    this.retryTimer = null;
+  }
+
+  /** Retour du réseau (événement « online ») : nouvel essai immédiat si la file attendait. */
+  retryNow() {
+    if (!this.offline && !this.queue.length) return Promise.resolve();
+    this.attempts = 0;
+    return this.flush();
   }
 
   /** Attend que toutes les opérations soient envoyées ; échoue si le serveur en refuse une. */
@@ -166,6 +220,8 @@ export class Outbox {
 
   /** Abandonne les opérations en attente (après rechargement depuis la base, qui fait foi). */
   clear() {
+    this.#cancelRetry();
+    this.offline = false;
     this.queue = [];
     this.#persist();
   }

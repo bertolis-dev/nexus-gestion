@@ -1,16 +1,17 @@
 /**
- * Fonctions qui exigent la migration 0040 (caisse sans internet, alertes par e-mail) ou 0042 (couleur des
- * pièces émises enregistrable par l'expert-comptable et les collaborateurs) : détectées à
+ * Fonctions qui exigent la migration 0040 (caisse sans internet, alertes par e-mail), 0042 (couleur des
+ * pièces émises enregistrable par l'expert-comptable et les collaborateurs) ou 0043 (statut de
+ * distribution des e-mails chez Brevo, emailDelivery) : détectées à
  * l'ouverture de l'entreprise (nexus_capabilities). Tant que la migration manque, ces fonctions se
  * désactivent avec un message clair (même modèle que ventes-server.js pour 0039). Un échec réseau
  * passager garde la dernière réponse connue sur cet appareil (la caisse peut s'ouvrir hors connexion).
  */
 
-import * as cloud from './cloud.js?v=c32d147';
-import { cloudState, ui } from './state.js?v=c32d147';
+import * as cloud from './cloud.js?v=a23c12d';
+import { cloudState, ui } from './state.js?v=a23c12d';
 
 const KEY = 'nexus_capacites_';
-const NONE = { posOffline: false, alerts: false, docColors: false };
+const NONE = { posOffline: false, alerts: false, docColors: false, emailDelivery: false };
 const missing = (err) => ['42P01', 'PGRST205', 'PGRST202', '42883'].includes(err?.code);
 
 export const SERVER_UPDATE_0040 = {

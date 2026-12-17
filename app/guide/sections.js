@@ -4,8 +4,8 @@
  * (micro-entrepreneur ou société, TVA ou franchise, mode avancé).
  */
 
-import { ECRANS, p, liste } from './screens.js?v=c32d147';
-import { THEMES } from './themes.js?v=c32d147';
+import { ECRANS, p, liste } from './screens.js?v=a23c12d';
+import { THEMES } from './themes.js?v=a23c12d';
 
 const dl = (paires) => `<dl class="guide-defs">${paires.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
 
@@ -35,7 +35,7 @@ const PREMIERS_PAS = [
         ['Le rond avec vos initiales', 'Votre compte : ce guide, le thème clair ou sombre, les paramètres et la déconnexion.'],
         [
           'En bas du menu',
-          '« Toutes les modifications sont enregistrées » confirme que tout est parti ; hors connexion, vos saisies attendent et partent au retour du réseau.',
+          '« Toutes les modifications sont enregistrées » confirme que tout est parti. Hors connexion, « N modifications en attente » : elles partent seules au retour du réseau, sans rien cliquer.',
         ],
       ]) +
       p('Le <strong>mode avancé</strong> (Paramètres → Affichage) ajoute la comptabilité détaillée : journaux, balance, grand livre et FEC.'),
@@ -87,6 +87,7 @@ function pertinent(item, profil) {
   if (item.pour === 'micro') return profil.micro;
   if (item.pour === 'societe') return !profil.micro;
   if (item.pour === 'tva') return profil.tva;
+  if (item.pour === 'franchise') return profil.tva === false;
   return true;
 }
 

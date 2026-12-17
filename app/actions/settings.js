@@ -2,15 +2,15 @@
  * Écran « settings ».
  */
 
-import * as cloud from '../cloud.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { cloudState, frDate, today, ui, ws } from '../state.js?v=c32d147';
-import { download, save, toast } from '../store.js?v=c32d147';
-import { forgetRule } from '../../core/categorization.js?v=c32d147';
-import { explainEmailError } from '../email-errors.js?v=c32d147';
-import { refreshEmailStatus } from '../sync-ui.js?v=c32d147';
-import { removeCatalogItem, saveCatalogItem } from '../../core/catalog.js?v=c32d147';
-import { readPrice } from '../views/invoice-form.js?v=c32d147';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { cloudState, frDate, today, ui, ws } from '../state.js?v=a23c12d';
+import { download, save, toast } from '../store.js?v=a23c12d';
+import { forgetRule } from '../../core/categorization.js?v=a23c12d';
+import { explainEmailError } from '../email-errors.js?v=a23c12d';
+import { refreshEmailStatus } from '../sync-ui.js?v=a23c12d';
+import { removeCatalogItem, saveCatalogItem } from '../../core/catalog.js?v=a23c12d';
+import { readPrice } from '../views/invoice-form.js?v=a23c12d';
 
 /** Ajout au catalogue (formulaire de Paramètres > Prestations et articles). */
 export function catalogSubmit(f, form) {
@@ -96,6 +96,13 @@ export const actionsTable = {
     save();
     render();
     toast('Règle oubliée.');
+  },
+  'nexusrh-enable': async () => {
+    ws.company.nexusRh = true;
+    save();
+    ui.focusTarget = '[name="payrollBy"]';
+    render();
+    toast('Liaison avec Nexus RH activée : l’import se fait depuis l’écran Dépenses.');
   },
   'logo-remove': async () => {
     delete ws.company.logo;

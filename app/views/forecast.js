@@ -3,9 +3,9 @@
  * trésorerie passe sous zéro, détail des mouvements pris en compte.
  */
 
-import { cashForecast } from '../../core/forecast.js?v=c32d147';
-import { html } from '../html.js?v=c32d147';
-import { eur, frDate, today, ui, ws } from '../state.js?v=c32d147';
+import { cashForecast } from '../../core/forecast.js?v=a23c12d';
+import { html } from '../html.js?v=a23c12d';
+import { eur, frDate, today, ui, ws } from '../state.js?v=a23c12d';
 
 export function forecastCard() {
   const f = cashForecast(ws, today());

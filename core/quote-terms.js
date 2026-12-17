@@ -19,8 +19,8 @@
  *  - C. com. art. L526-22 et R526-27 (« EI » accolé au nom), R123-237 (SIREN, RCS ou RM).
  */
 
-import { docDate } from './doc-i18n.js?v=c32d147';
-import { addressIncomplete, registrationKindOf } from './company-identity.js?v=c32d147';
+import { docDate } from './doc-i18n.js?v=a23c12d';
+import { addressIncomplete, registrationKindOf } from './company-identity.js?v=a23c12d';
 
 /** Modèle de départ des conditions générales de vente, à adapter et à faire relire. */
 export const CGV_TEMPLATE = `CONDITIONS GÉNÉRALES DE VENTE (modèle à adapter et à faire relire par un professionnel du droit)
@@ -183,17 +183,23 @@ const TEXTS = {
   },
 };
 
+/** Pièces qui portent l'assurance professionnelle d'un artisan du bâtiment : devis, factures et acomptes. */
+const insuredDoc = (inv) => ['quote', 'invoice', 'deposit'].includes(inv.type || 'invoice');
+
 /** Vente hors établissement à un particulier (droit de rétractation) : choisie sur le devis. */
 export const offPremises = (inv) => Boolean(inv.offPremises) && inv.client?.type === 'B2C';
 
 /**
- * Mentions commerciales imprimées sur un devis (et la mention des CGV jointes sur une facture), dans la
- * langue de la pièce ; seules les informations renseignées sont imprimées.
+ * Mentions commerciales imprimées sur un devis (et, sur une facture, l'assurance d'un artisan du bâtiment
+ * et la mention des CGV jointes), dans la langue de la pièce ; seules les informations renseignées sont imprimées.
  */
 export function commercialMentions(inv, company, lang = 'fr') {
   const t = TEXTS[lang] || TEXTS.fr;
   const s = salesTerms(company);
   const m = [];
+  // Artisans du bâtiment : assurance professionnelle sur les devis et sur les factures (loi n° 96-603, art. 22-2).
+  const insured = s.buildingTrade && s.insurer && insuredDoc(inv);
+  const insurance = insured ? t.insurance(s.insurer, s.insuranceContract, s.insuranceArea) : '';
   if (inv.type === 'quote') {
     if (s.quoteFee === 'free') m.push(t.free);
     else if (s.quoteFee === 'paid') m.push(t.paid(s.quoteFeeText));
@@ -204,9 +210,9 @@ export function commercialMentions(inv, company, lang = 'fr') {
     if (String(inv.executionDelay || '').trim()) m.push(t.execution(String(inv.executionDelay).trim()));
     else if (inv.deliveryDate) m.push(t.executionOn(docDate(inv.deliveryDate)));
     if (s.travelFees) m.push(t.travel(s.travelFees));
-    if (s.buildingTrade && s.insurer) m.push(t.insurance(s.insurer, s.insuranceContract, s.insuranceArea));
+    if (insured) m.push(insurance);
     if (offPremises(inv)) m.push(t.withdrawal);
-  }
+  } else if (insured) m.push(insurance);
   if (termsAttached(inv, company)) m.push(inv.type === 'quote' ? t.termsQuote : t.terms);
   return m;
 }
@@ -224,15 +230,15 @@ export function quoteChecklist(inv, company) {
   if (c.name && addressIncomplete(c, c.country)) add('obligatoire', 'L’adresse du client est incomplète : indiquez son code postal et sa ville.');
   if (!registrationKindOf(company).kind)
     add('conseil', 'Précisez votre immatriculation (RCS, registre national des entreprises / RM, ou aucune).', '#/parametres/entreprise');
-  if (inv.type !== 'quote') return out;
-  if (!String(inv.executionDelay || '').trim() && !inv.deliveryDate)
-    add('obligatoire', 'Indiquez la date de début ou le délai d’exécution de la prestation (champ « Délai d’exécution » ou date d’exécution).');
-  if (s.buildingTrade && !s.insurer)
+  if (s.buildingTrade && !s.insurer && insuredDoc(inv))
     add(
       'obligatoire',
       'Artisan du bâtiment : indiquez votre assurance professionnelle (assureur, contrat, couverture géographique).',
       '#/parametres/conditions',
     );
+  if (inv.type !== 'quote') return out;
+  if (!String(inv.executionDelay || '').trim() && !inv.deliveryDate)
+    add('obligatoire', 'Indiquez la date de début ou le délai d’exécution de la prestation (champ « Délai d’exécution » ou date d’exécution).');
   if (!s.quoteFee)
     add(
       'conseil',

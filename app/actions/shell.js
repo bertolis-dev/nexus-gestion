@@ -2,16 +2,17 @@
  * Écran « shell ».
  */
 
-import * as cloud from '../cloud.js?v=c32d147';
-import { removeDemo } from '../demo-store.js?v=c32d147';
-import { $, render, renderApp } from '../render.js?v=c32d147';
-import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=c32d147';
-import { download, setTheme, toast } from '../store.js?v=c32d147';
-import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=c32d147';
-import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=c32d147';
-import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=c32d147';
-import { dropSnapshots } from '../caisse-snapshot.js?v=c32d147';
-import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=c32d147';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { removeDemo } from '../demo-store.js?v=a23c12d';
+import { $, render, renderApp } from '../render.js?v=a23c12d';
+import { cloudState, freshOnboarding, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=a23c12d';
+import { download, setTheme, toast } from '../store.js?v=a23c12d';
+import { chooseBackupFolder, resumeBackup, stopBackup } from '../backup-folder.js?v=a23c12d';
+import { afterSignIn, openStructure, openStructureAndShow, refreshEmailStatus, showSessionError } from '../sync-ui.js?v=a23c12d';
+import { closeNav, toggleNav } from '../ui/mobile-nav.js?v=a23c12d';
+import { dropSnapshots } from '../caisse-snapshot.js?v=a23c12d';
+import { makeBackup } from '../../core/backup.js?v=a23c12d';
+import { openGuide, openGuideForCurrentScreen } from '../views/guide.js?v=a23c12d';
 
 /** Version publiée plus récente que celle chargée ? (numéro ?v=… ajouté à la mise en ligne) */
 async function newerVersionAvailable() {
@@ -154,7 +155,8 @@ export const actionsTable = {
     return render();
   },
   backup: async () => {
-    return download(`nexus-gestion-${today()}.json`, JSON.stringify(ws.toJSON(), null, 2), 'application/json');
+    // Format daté et versionné, relu par Paramètres › Mes données › Restaurer une sauvegarde (core/backup.js).
+    return download(`nexus-gestion-${today()}.json`, JSON.stringify(makeBackup(ws.toJSON()), null, 2), 'application/json');
   },
   'demo-exit': async () => {
     removeDemo();
@@ -221,7 +223,8 @@ export const actionsTable = {
     return render();
   },
   'sync-retry': async () => {
-    return cloudState.outbox?.flush();
+    // Hors connexion : nouvel essai immédiat (la file réessaie aussi seule, et au retour du réseau).
+    return cloudState.outbox?.retryNow();
   },
   'sync-skip': async () => {
     if (!confirm('Écarter cette modification refusée par la base ? Les autres modifications en attente seront enregistrées, puis les données rechargées.'))

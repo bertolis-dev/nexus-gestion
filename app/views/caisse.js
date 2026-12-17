@@ -6,21 +6,22 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=c32d147';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=c32d147';
-import { field, html, raw } from '../html.js?v=c32d147';
-import { eur, ui, ws } from '../state.js?v=c32d147';
-import { badge, icon } from '../ui/common.js?v=c32d147';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=c32d147';
-import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=c32d147';
-import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=c32d147';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=c32d147';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=c32d147';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=c32d147';
-import { viewProduct, viewUnknownCode } from './caisse-article.js?v=c32d147';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=c32d147';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=c32d147';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=c32d147';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=a23c12d';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=a23c12d';
+import { field, html, raw } from '../html.js?v=a23c12d';
+import { eur, ui, ws } from '../state.js?v=a23c12d';
+import { badge, icon } from '../ui/common.js?v=a23c12d';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=a23c12d';
+import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=a23c12d';
+import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=a23c12d';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=a23c12d';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=a23c12d';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=a23c12d';
+import { viewProduct, viewUnknownCode } from './caisse-article.js?v=a23c12d';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=a23c12d';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=a23c12d';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=a23c12d';
+import { FRANCHISE_MENTION } from '../../core/invoices.js?v=a23c12d';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -249,6 +250,8 @@ function cartPanel(reg) {
   const st = posState();
   const lines = st.cart.lines;
   const totals = cartTotals(lines);
+  // Franchise en base de TVA : ni ventilation « TVA 0 % sur … HT » ni « TTC ».
+  const vatFree = ws.company.vatRegime === 'franchise' && totals.byRate.every((r) => !r.vat);
   const locked = cartLocked();
   const manager = isPosManager();
   const parked = parkedCarts();
@@ -278,7 +281,8 @@ function cartPanel(reg) {
                         <div class="pos-line-main">
                           <span class="pos-line-label">${l.label}</span>
                           <span class="text-muted pos-line-unit"
-                            >${eur(l.unitTtc)} × ${qtyTxt(l.qty)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''} · TVA ${pctTxt(l.vatRateBp)}</span
+                            >${eur(l.unitTtc)} ×
+                            ${qtyTxt(l.qty)}${l.discountBp ? ` − ${pctTxt(l.discountBp)}` : ''}${vatFree ? '' : ` · TVA ${pctTxt(l.vatRateBp)}`}</span
                           >
                         </div>
                         <strong class="pos-line-total">${eur(lineTtc(l))}</strong>
@@ -329,15 +333,19 @@ function cartPanel(reg) {
                     </li>`,
                 )}
               </ul>
-              <dl class="pos-vat">
-                ${totals.byRate.map(
-                  (r) =>
-                    html`<div>
-                      <dt>TVA ${pctTxt(r.rateBp)} sur ${eur(r.ht)} HT</dt>
-                      <dd>${eur(r.vat)}</dd>
-                    </div>`,
-                )}
-              </dl>`
+              ${
+                vatFree
+                  ? html`<p class="pos-vat-mention">${FRANCHISE_MENTION}</p>`
+                  : html`<dl class="pos-vat">
+                      ${totals.byRate.map(
+                        (r) =>
+                          html`<div>
+                            <dt>TVA ${pctTxt(r.rateBp)} sur ${eur(r.ht)} HT</dt>
+                            <dd>${eur(r.vat)}</dd>
+                          </div>`,
+                      )}
+                    </dl>`
+              }`
           : html`<div class="pos-cart-empty">
               <span class="pos-cart-empty-icon" aria-hidden="true">${icon('scanFrame', 34)}</span>
               <p>Scannez un article ou touchez une tuile à gauche.</p>
@@ -346,7 +354,7 @@ function cartPanel(reg) {
     </div>
     <div class="pos-cart-foot">
       ${loyaltyPanel()}
-      <div class="pos-total" aria-live="polite"><span>Total TTC</span><strong>${eur(totals.totalTtc)}</strong></div>
+      <div class="pos-total" aria-live="polite"><span>${vatFree ? 'Total' : 'Total TTC'}</span><strong>${eur(totals.totalTtc)}</strong></div>
       ${paidSoFar(totals.totalTtc)}
       <div class="pos-pay pos-pay-main">
         <button

@@ -2,16 +2,16 @@
  * Entreprise de démonstration.
  */
 
-import { parseBankCsv } from '../core/bank.js?v=c32d147';
-import { Workspace } from '../core/workspace.js?v=c32d147';
-import { createDeliveryFromOrder } from '../core/orders.js?v=c32d147';
-import { vatNumberFromSiren } from '../core/company.js?v=c32d147';
-import { render } from './render.js?v=c32d147';
-import { frDate, setWs, today, ui, ws } from './state.js?v=c32d147';
-import { save, toast } from './store.js?v=c32d147';
-import { resetDemoQueue } from './caisse-offline.js?v=c32d147';
-import { CGV_TEMPLATE } from '../core/quote-terms.js?v=c32d147';
-import { markQuote, recordQuoteSent } from '../core/quote-status.js?v=c32d147';
+import { parseBankCsv } from '../core/bank.js?v=a23c12d';
+import { Workspace } from '../core/workspace.js?v=a23c12d';
+import { createDeliveryFromOrder } from '../core/orders.js?v=a23c12d';
+import { vatNumberFromSiren } from '../core/company.js?v=a23c12d';
+import { render } from './render.js?v=a23c12d';
+import { frDate, setWs, today, ui, ws } from './state.js?v=a23c12d';
+import { save, toast } from './store.js?v=a23c12d';
+import { resetDemoQueue } from './caisse-offline.js?v=a23c12d';
+import { CGV_TEMPLATE } from '../core/quote-terms.js?v=a23c12d';
+import { markQuote, recordQuoteSent } from '../core/quote-status.js?v=a23c12d';
 
 // ------------------------------------------------------------------ démonstration
 
@@ -46,6 +46,8 @@ export function seedDemo() {
         fiscalYear: { start: d(1, 1), end: d(12, 31) },
         paymentTermsDays: 30,
         iban: 'FR76 3000 6000 0112 3456 7890 189',
+        // Entreprise de démonstration cliente de Nexus RH : import et réglage des salaires affichés.
+        nexusRh: true,
         // Caisse : quelques articles avec code-barres (dont un code commençant par des zéros), module affiché,
         // carte de fidélité proposée (1 point par euro, 5 € de remise pour 100 points).
         posEnabled: true,

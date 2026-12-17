@@ -2,16 +2,28 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { isMicro } from '../render.js?v=c32d147';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=c32d147';
-import { allocationCard } from './closing.js?v=c32d147';
-import { franchiseBanner } from './micro.js?v=c32d147';
-import { forecastCard } from './forecast.js?v=c32d147';
-import { activityCard } from './stats.js?v=c32d147';
+import { html, raw } from '../html.js?v=a23c12d';
+import { ICONS } from '../icons.js?v=a23c12d';
+import { isMicro } from '../render.js?v=a23c12d';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=a23c12d';
+import { allocationCard } from './closing.js?v=a23c12d';
+import { franchiseBanner } from './micro.js?v=a23c12d';
+import { forecastCard } from './forecast.js?v=a23c12d';
+import { activityCard } from './stats.js?v=a23c12d';
 
 // ------------------------------------------------------------------ accueil
+
+/** Cotisations URSSAF estimées de l'année, sur le chiffre d'affaires encaissé jusqu'à aujourd'hui. */
+function microContributions(day) {
+  try {
+    return ws
+      .urssafPeriods(Number(day.slice(0, 4)), day)
+      .filter((p) => p.from <= day)
+      .reduce((s, p) => s + (p.record?.contributions ?? p.estimate?.total ?? 0), 0);
+  } catch {
+    return 0; // activité non renseignée : l'écran URSSAF explique quoi compléter
+  }
+}
 
 export function viewHome() {
   const t = today();
@@ -47,7 +59,12 @@ export function viewHome() {
     <div class="kpi-grid">
       ${kpi('coin', d.cash, 'Trésorerie', '#/banque', true)} ${kpi('receipt', d.receivable, 'Ce que mes clients me doivent', '#/ventes/factures')}
       ${kpi('trendingUp', d.revenue, "Chiffre d'affaires de l'exercice", '#/ventes/factures')}
-      ${kpi('chart', d.result, 'Résultat estimé', ui.mode === 'avance' ? '#/compta' : '#/depenses')}
+      ${
+        // Micro-entrepreneur : pas de résultat comptable (abattement forfaitaire) ; ses cotisations URSSAF estimées.
+        isMicro()
+          ? kpi('scale', microContributions(t), `Cotisations URSSAF estimées ${t.slice(0, 4)}`, '#/urssaf')
+          : kpi('chart', d.result, 'Résultat estimé', ui.mode === 'avance' ? '#/compta' : '#/depenses')
+      }
     </div>
     ${isMicro() ? '' : allocationCard()}
     <div class="card action-center">

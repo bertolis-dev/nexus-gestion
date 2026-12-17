@@ -2,23 +2,23 @@
  * Mode connecté : ouverture d’une entreprise, file d’envoi, état de la synchronisation.
  */
 
-import { pickStructure } from '../core/company.js?v=c32d147';
-import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=c32d147';
-import { Workspace } from '../core/workspace.js?v=c32d147';
-import * as cloud from './cloud.js?v=c32d147';
-import { html } from './html.js?v=c32d147';
-import { render } from './render.js?v=c32d147';
-import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=c32d147';
-import { save, toast } from './store.js?v=c32d147';
-import { loadPos, refundStart } from './caisse-cloud.js?v=c32d147';
-import { posState } from './caisse-state.js?v=c32d147';
-import { resumeCardAttempt } from './actions/caisse.js?v=c32d147';
-import { loadVentesCapabilities } from './ventes-server.js?v=c32d147';
-import { loadCapabilities } from './capabilities.js?v=c32d147';
-import { refreshPending } from './caisse-offline.js?v=c32d147';
-import { keepSnapshot } from './caisse-snapshot.js?v=c32d147';
-import { refreshAlertDeadlines } from './actions/alerts.js?v=c32d147';
-import { startTour } from './ui/tour.js?v=c32d147';
+import { pickStructure } from '../core/company.js?v=a23c12d';
+import { applySyncResult, ledgerStateFromRows } from '../core/sync.js?v=a23c12d';
+import { Workspace } from '../core/workspace.js?v=a23c12d';
+import * as cloud from './cloud.js?v=a23c12d';
+import { html } from './html.js?v=a23c12d';
+import { render } from './render.js?v=a23c12d';
+import { cloudState, newId, resetCompanyUi, setWs, ui, ws } from './state.js?v=a23c12d';
+import { save, toast } from './store.js?v=a23c12d';
+import { loadPos, refundStart } from './caisse-cloud.js?v=a23c12d';
+import { posState } from './caisse-state.js?v=a23c12d';
+import { resumeCardAttempt } from './actions/caisse.js?v=a23c12d';
+import { loadVentesCapabilities } from './ventes-server.js?v=a23c12d';
+import { loadCapabilities } from './capabilities.js?v=a23c12d';
+import { refreshPending } from './caisse-offline.js?v=a23c12d';
+import { keepSnapshot } from './caisse-snapshot.js?v=a23c12d';
+import { refreshAlertDeadlines } from './actions/alerts.js?v=a23c12d';
+import { startTour } from './ui/tour.js?v=a23c12d';
 
 // ------------------------------------------------------------------ synchronisation
 
@@ -42,13 +42,33 @@ export function onSyncStatus(status) {
   if (wasPending && !status.pending && /^#\/ventes\/(?!modifier-|nouve)[^/]+$/.test(location.hash)) render();
   const el = document.getElementById('sync-status');
   if (el) el.outerHTML = syncStatusHtml().s;
-  if (status.error) toast(`Enregistrement refusé : ${status.error}`, true);
+  // Hors connexion : pas un refus. Un seul message au passage hors ligne, la file repart seule.
+  if (status.offline) {
+    if (!wasOffline) toast(status.error);
+    wasOffline = true;
+  } else if (status.error) {
+    wasOffline = false;
+    toast(`Enregistrement refusé par le serveur : ${status.error}`, true);
+  } else if (!status.pending) {
+    if (wasOffline) toast('Réseau revenu : modifications enregistrées.');
+    wasOffline = false;
+  }
   if (status.warning) toast(status.warning, true);
 }
+let wasOffline = false;
+
+// Retour du réseau : la file d'envoi repart d'elle-même, sans attendre le prochain essai programmé.
+if (typeof window !== 'undefined') window.addEventListener('online', () => cloudState.outbox?.retryNow());
 
 export function syncStatusHtml() {
   const s = cloudState.status;
   if (ui.demo) return html`<div id="sync-status" class="sync-status">Démonstration : données dans ce navigateur</div>`;
+  if (s.offline) {
+    return html`<div id="sync-status" class="sync-status sync-offline" role="status">
+      ${s.error}<br />
+      <button class="btn btn-secondary btn-sm" data-action="sync-retry">Réessayer maintenant</button>
+    </div>`;
+  }
   if (s.error) {
     return html`<div id="sync-status" class="sync-status sync-error">
       Non enregistré : ${s.error}<br />

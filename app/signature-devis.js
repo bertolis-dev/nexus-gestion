@@ -8,12 +8,13 @@
  * fournisseur ; sans elle, bleu marine.
  */
 
-import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=c32d147';
-import { html } from './html.js?v=c32d147';
-import { descriptionPoints, docDate, docLabels, docLang, docMoney, docQty, docRate, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=c32d147';
-import { lineHt } from '../core/invoices.js?v=c32d147';
-import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=c32d147';
-import { cssVars, isDocColor } from '../core/doc-colors.js?v=c32d147';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=a23c12d';
+import { html } from './html.js?v=a23c12d';
+import { descriptionPoints, docDate, docLabels, docLang, docMoney, docRate, isFranchiseDoc, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=a23c12d';
+import { qtyWithUnit } from '../core/units.js?v=a23c12d';
+import { lineHt } from '../core/invoices.js?v=a23c12d';
+import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=a23c12d';
+import { cssVars, isDocColor } from '../core/doc-colors.js?v=a23c12d';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -88,7 +89,9 @@ function toast(message, error = false) {
 
 /** Le devis lui-même : lignes, totaux et mentions, comme sur le PDF. */
 function quoteSheet(q, lang) {
-  const L = docLabels(lang);
+  // Franchise en base de TVA : ni HT ni TTC (« Prix unitaire », « Total à payer »).
+  const vatFree = isFranchiseDoc(q, q.issuer);
+  const L = docLabels(lang, { franchise: vatFree });
   const m = (c) => docMoney(c, lang);
   const exempt = q.totals.vatBreakdown.every((v) => v.rateBp === 0);
   const colored = isDocColor(data.docColor);
@@ -132,7 +135,7 @@ function quoteSheet(q, lang) {
                       : ''
                   }
                 </td>
-                <td class="num">${docQty(l.qty, lang)}</td>
+                <td class="num">${qtyWithUnit(l, lang)}</td>
                 <td class="num">${m(l.unitPrice)}</td>
                 ${exempt ? '' : html`<td class="num">${docRate(l.vatRateBp, lang)}</td>`}
                 <td class="num">${m(lineHt(l))}</td>
@@ -143,10 +146,14 @@ function quoteSheet(q, lang) {
     </div>
     <table class="totals-table" style="margin-top:12px">
       <tbody>
-        <tr>
-          <td>${L.totalHt}</td>
-          <td class="num">${m(q.totals.totalHt)}</td>
-        </tr>
+        ${
+          vatFree
+            ? ''
+            : html`<tr>
+                <td>${L.totalHt}</td>
+                <td class="num">${m(q.totals.totalHt)}</td>
+              </tr>`
+        }
         ${q.totals.vatBreakdown
           .filter((v) => v.vat)
           .map(
@@ -242,7 +249,7 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=c32d147');
+    const { invoicePdf } = await import('./facturx-ui.js?v=a23c12d');
     const bytes = await invoicePdf(q, q.issuer, { docColor: isDocColor(data.docColor) ? data.docColor : undefined });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });

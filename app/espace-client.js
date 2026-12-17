@@ -5,11 +5,11 @@
  * client_portal / accept_quote de la base (migration 0034), jamais dans une adresse ni un journal.
  */
 
-import { publicRpc as rpc } from './public-rpc.js?v=c32d147';
-import { html } from './html.js?v=c32d147';
-import { formatEuros } from '../core/money.js?v=c32d147';
-import { invoicePaymentQr } from '../core/epc.js?v=c32d147';
-import { qrSvg } from './ui/qr.js?v=c32d147';
+import { publicRpc as rpc } from './public-rpc.js?v=a23c12d';
+import { html } from './html.js?v=a23c12d';
+import { formatEuros } from '../core/money.js?v=a23c12d';
+import { invoicePaymentQr } from '../core/epc.js?v=a23c12d';
+import { qrSvg } from './ui/qr.js?v=a23c12d';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -44,9 +44,12 @@ function status(d) {
   return html`<span class="badge ${d.dueDate < todayIso() ? 'badge-warning' : 'badge-info'}">Reste ${formatEuros(due)} · échéance ${frDate(d.dueDate)}</span>`;
 }
 
+/** « TTC » seulement sur une pièce qui porte de la TVA (rien en franchise ni sans TVA française). */
+const ttc = (d) => (d.totals?.totalVat ? ' TTC' : '');
+
 function acceptForm(d) {
   return html`<form class="portal-accept" data-accept="${d.id}">
-    <p><strong>Accepter le devis ${d.number}</strong> (${formatEuros(d.totals.totalTtc)} TTC).</p>
+    <p><strong>Accepter le devis ${d.number}</strong> (${formatEuros(d.totals.totalTtc)}${ttc(d)}).</p>
     <label class="form-field" for="accept-name"
       >Vos prénom et nom<input class="input" id="accept-name" name="name" required minlength="2" maxlength="120" autocomplete="name"
     /></label>
@@ -111,7 +114,7 @@ function render() {
                   <div class="portal-doc-head">
                     <div>
                       <strong>${KIND[d.type] || 'Facture'} ${d.number}</strong>
-                      <span class="text-muted"> · ${frDate(d.issueDate)} · ${formatEuros(d.totals.totalTtc)} TTC</span>
+                      <span class="text-muted"> · ${frDate(d.issueDate)} · ${formatEuros(d.totals.totalTtc)}${ttc(d)}</span>
                     </div>
                     ${status(d)}
                   </div>
@@ -142,7 +145,7 @@ function fail(message) {
 async function downloadPdf(id) {
   const d = data.documents.find((x) => x.id === id);
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=c32d147');
+    const { invoicePdf } = await import('./facturx-ui.js?v=a23c12d');
     const bytes = await invoicePdf(d, d.issuer, { outstanding: outstanding(d) });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), {

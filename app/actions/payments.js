@@ -3,11 +3,11 @@
  * enregistrement, annulation par extourne.
  */
 
-import { parseEuros } from '../../core/money.js?v=c32d147';
-import { PAYMENT_MODES } from '../../core/workspace/payments.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { eur, frDate, today, ui, ws } from '../state.js?v=c32d147';
-import { save, toast } from '../store.js?v=c32d147';
+import { parseEuros } from '../../core/money.js?v=a23c12d';
+import { PAYMENT_MODES } from '../../core/workspace/payments.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { eur, frDate, today, ui, ws } from '../state.js?v=a23c12d';
+import { save, toast } from '../store.js?v=a23c12d';
 
 const value = (form, sel) => form?.querySelector(sel)?.value?.trim() ?? '';
 

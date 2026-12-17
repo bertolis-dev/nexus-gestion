@@ -12,7 +12,7 @@
  * (artisans : « RM » et département ; depuis 2023, immatriculation au registre national des entreprises).
  */
 
-import { splitAddress } from './einvoice.js?v=c32d147';
+import { splitAddress } from './einvoice.js?v=a23c12d';
 
 /** Adresse découpée : champs saisis s'ils existent, sinon `address` redécoupée. */
 export function addressParts(entity = {}) {
@@ -130,4 +130,46 @@ export function identityFromForm(f) {
     address: composeAddress({ street, postalCode, city }),
     ...(kind ? { registrationKind: kind, registrationPlace: place, registration: registrationFromKind(kind, place) } : {}),
   };
+}
+
+// ------------------------------------------------------------------ activité de l'entrepreneur individuel
+
+/** Activité d'un entrepreneur individuel : elle décide du registre où il est immatriculé. */
+export const PROFESSIONS = {
+  artisan: 'Artisan (registre national des entreprises, ex-répertoire des métiers)',
+  commercant: 'Commerçant (registre du commerce et des sociétés)',
+  liberal: 'Profession libérale (aucune immatriculation)',
+};
+
+/** Immatriculation déduite de l'activité choisie à la création : RNE pour un artisan, aucune pour un libéral. */
+export function registrationFromProfession(profession, greffe = '') {
+  if (profession === 'artisan') return { registrationKind: 'rne', registrationPlace: '', registration: 'RNE' };
+  if (profession === 'liberal') return { registrationKind: 'none', registrationPlace: '', registration: '' };
+  const place = String(greffe || '').trim();
+  if (profession === 'commercant' && place) return { registrationKind: 'rcs', registrationPlace: place, registration: `RCS ${place}` };
+  return {};
+}
+
+/**
+ * Immatriculation d'un entrepreneur individuel avant d'émettre une facture : { field, message } ou
+ * null. Le choix doit être explicite (RCS, RNE / RM, ou « aucune ») ; « aucune » est réservé aux
+ * professions libérales ; le RCS s'accompagne de la ville du greffe (C. com. art. R123-237).
+ */
+export function eiRegistrationProblem(company = {}) {
+  if (company.legalForm !== 'EI') return null;
+  const { kind, place } = registrationKindOf(company);
+  const field = 'company.registration';
+  const where = 'Paramètres › Mon entreprise';
+  if (!kind)
+    return {
+      field,
+      message: `Précisez votre immatriculation (${where}) : RCS pour un commerçant, registre national des entreprises pour un artisan, ou « aucune » pour une profession libérale.`,
+    };
+  if (kind === 'none' && (company.profession === 'artisan' || company.profession === 'commercant'))
+    return {
+      field,
+      message: `Vous êtes ${company.profession === 'artisan' ? 'artisan' : 'commerçant'} : votre immatriculation (${company.profession === 'artisan' ? 'registre national des entreprises ou RM' : 'RCS et ville du greffe'}) doit figurer sur vos factures (${where}). « Aucune » est réservé aux professions libérales.`,
+    };
+  if (kind === 'rcs' && !place) return { field, message: `Indiquez la ville du greffe de votre immatriculation au RCS (${where}).` };
+  return null;
 }

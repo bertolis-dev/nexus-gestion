@@ -3,8 +3,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { isCommercial } from '../invoices.js?v=c32d147';
-import { microReceiptMethods } from './micro-receipts.js?v=c32d147';
+import { isCommercial } from '../invoices.js?v=a23c12d';
+import { microReceiptMethods } from './micro-receipts.js?v=a23c12d';
 import {
   ACTIVITY_TYPES,
   acreReminder,
@@ -17,11 +17,11 @@ import {
   urssafDeadline,
   urssafDeclaration,
   vatFranchiseMessage,
-} from '../micro.js?v=c32d147';
-import { combineEstimates } from '../workspace.js?v=c32d147';
-import { dueReminderLevel } from '../reminders.js?v=c32d147';
-import { cashForecast } from '../forecast.js?v=c32d147';
-import { fiscalTodo } from '../fiscal-calendar.js?v=c32d147';
+} from '../micro.js?v=a23c12d';
+import { combineEstimates } from '../workspace.js?v=a23c12d';
+import { dueReminderLevel } from '../reminders.js?v=a23c12d';
+import { cashForecast } from '../forecast.js?v=a23c12d';
+import { fiscalTodo } from '../fiscal-calendar.js?v=a23c12d';
 
 /** Gravité croissante des états du seuil de franchise. */
 const SEVERITY = ['ok', 'alerte-80', 'depasse-base', 'depasse-majore'];

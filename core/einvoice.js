@@ -12,9 +12,10 @@
  * le validateur de la PA retenue.
  */
 
-import { tradeZone } from './countries.js?v=c32d147';
-import { isCommercial, lineHt, issuerName } from './invoices.js?v=c32d147';
-import { sum, vatFromHt } from './money.js?v=c32d147';
+import { tradeZone } from './countries.js?v=a23c12d';
+import { isCommercial, lineHt, issuerName } from './invoices.js?v=a23c12d';
+import { sum, vatFromHt } from './money.js?v=a23c12d';
+import { unitCode } from './units.js?v=a23c12d';
 
 const NS = {
   rsm: 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
@@ -150,7 +151,7 @@ export function buildCii(inv) {
       <ram:SpecifiedLineTradeAgreement>
         <ram:NetPriceProductTradePrice><ram:ChargeAmount>${amount(l.unitPrice)}</ram:ChargeAmount></ram:NetPriceProductTradePrice>
       </ram:SpecifiedLineTradeAgreement>
-      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="C62">${quantity(l.qty)}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="${unitCode(l)}">${quantity(l.qty)}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
       <ram:SpecifiedLineTradeSettlement>
         <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${categoryFor(lc, lineRate)}</ram:CategoryCode>${lc.code === 'O' ? '' : `<ram:RateApplicablePercent>${rate(lineRate)}</ram:RateApplicablePercent>`}</ram:ApplicableTradeTax>
         ${l.discountBp ? `<ram:SpecifiedTradeAllowanceCharge><ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator><ram:ActualAmount>${amount(lineHt({ ...l, discountBp: 0 }) - net)}</ram:ActualAmount><ram:Reason>Remise</ram:Reason></ram:SpecifiedTradeAllowanceCharge>` : ''}

@@ -2,11 +2,11 @@
  * Écran « assets ».
  */
 
-import { fixedAssets } from '../../core/assets.js?v=c32d147';
-import { html, opt, raw } from '../html.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { eur, frDate, ws } from '../state.js?v=c32d147';
-import { term } from '../ui/common.js?v=c32d147';
+import { fixedAssets } from '../../core/assets.js?v=a23c12d';
+import { html, opt, raw } from '../html.js?v=a23c12d';
+import { ICONS } from '../icons.js?v=a23c12d';
+import { eur, frDate, ws } from '../state.js?v=a23c12d';
+import { term } from '../ui/common.js?v=a23c12d';
 
 // ------------------------------------------------------------------ immobilisations
 

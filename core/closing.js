@@ -16,10 +16,10 @@
  * cahier des charges pour limiter la responsabilité de BERTOLIS) : ce contrôle est fait en base.
  */
 
-import { divRound, sum, vatFromHt } from './money.js?v=c32d147';
-import { fixedAssets, assetsCrossCheck } from './assets.js?v=c32d147';
-import { balancesOf } from './statements.js?v=c32d147';
-import { isCommercial } from './invoices.js?v=c32d147';
+import { divRound, sum, vatFromHt } from './money.js?v=a23c12d';
+import { fixedAssets, assetsCrossCheck } from './assets.js?v=a23c12d';
+import { balancesOf } from './statements.js?v=a23c12d';
+import { isCommercial } from './invoices.js?v=a23c12d';
 
 /** Nom d'un exercice : « 2026 », ou « 2025-2026 » s'il est à cheval sur deux années civiles. */
 export function fiscalYearLabel(fy) {
@@ -224,7 +224,7 @@ export function depreciationEntry(ws) {
 }
 
 // États financiers (compte de résultat, bilan) : core/statements.js, réexportés ici.
-export { incomeStatement, balanceSheet, pnlRubric } from './statements.js?v=c32d147';
+export { incomeStatement, balanceSheet, pnlRubric } from './statements.js?v=a23c12d';
 
 // ------------------------------------------------------------------ impôt sur les sociétés
 

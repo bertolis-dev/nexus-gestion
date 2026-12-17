@@ -2,22 +2,23 @@
  * Écran « expenses ».
  */
 
-import { VAT_RATES_BP } from '../../core/invoices.js?v=c32d147';
-import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=c32d147';
-import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=c32d147';
-import * as cloud from '../cloud.js?v=c32d147';
-import { field, html, opt, raw } from '../html.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { isMicro, render } from '../render.js?v=c32d147';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=c32d147';
-import { toast } from '../store.js?v=c32d147';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=c32d147';
-import { preparePhoto } from '../ui/photo.js?v=c32d147';
-import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=c32d147';
-import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=c32d147';
-import { viewAssets } from './assets.js?v=c32d147';
-import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=c32d147';
-import { viewMileage } from './pilotage.js?v=c32d147';
+import { EREPORTING_NOTE, isEInvoicingSale } from '../../core/deposit.js?v=a23c12d';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=a23c12d';
+import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=a23c12d';
+import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=a23c12d';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { field, html, opt, raw } from '../html.js?v=a23c12d';
+import { ICONS } from '../icons.js?v=a23c12d';
+import { isMicro, render } from '../render.js?v=a23c12d';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=a23c12d';
+import { toast } from '../store.js?v=a23c12d';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=a23c12d';
+import { preparePhoto } from '../ui/photo.js?v=a23c12d';
+import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=a23c12d';
+import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=a23c12d';
+import { viewAssets } from './assets.js?v=a23c12d';
+import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=a23c12d';
+import { viewMileage } from './pilotage.js?v=a23c12d';
 
 // ------------------------------------------------------------------ dépenses (§3.3)
 
@@ -167,6 +168,8 @@ export function viewExpenses() {
 
 /** Suivi des statuts d'une facture émise (cycle de vie de la facturation électronique). */
 export function lifecycleCard(inv) {
+  // Particulier ou client étranger : la facture ne passe pas par la plateforme agréée, pas de statuts à suivre.
+  if (!isEInvoicingSale(inv)) return html`<p class="text-muted no-print" data-ereporting style="margin-top:20px">${EREPORTING_NOTE}</p>`;
   const events = ws.book.lifecycle[inv.id] || [];
   const next = nextStatuses(events);
   const sourceLabel = { manuel: 'saisi', banque: 'paiement rapproché', PA: 'plateforme agréée' };

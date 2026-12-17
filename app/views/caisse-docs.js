@@ -3,15 +3,15 @@
  * demandée par le client, clôture de caisse avec récapitulatif par mode de paiement.
  */
 
-import { issuerName } from '../../core/invoices.js?v=c32d147';
-import { returnedByLine } from '../../core/pos/sale.js?v=c32d147';
-import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=c32d147';
-import { field, html, opt, raw } from '../html.js?v=c32d147';
-import { eur, ui, ws } from '../state.js?v=c32d147';
-import { badge, icon, viewHeader } from '../ui/common.js?v=c32d147';
-import { isPosManager, posRegister } from '../caisse-state.js?v=c32d147';
-import { waitingSales } from '../caisse-offline.js?v=c32d147';
-import { pendingCloseMessage } from '../../core/workspace/pos.js?v=c32d147';
+import { FRANCHISE_MENTION, issuerName } from '../../core/invoices.js?v=a23c12d';
+import { returnedByLine } from '../../core/pos/sale.js?v=a23c12d';
+import { PAY_LABELS, PAY_SHORT } from '../../core/pos/payments.js?v=a23c12d';
+import { field, html, opt, raw } from '../html.js?v=a23c12d';
+import { eur, ui, ws } from '../state.js?v=a23c12d';
+import { badge, icon, viewHeader } from '../ui/common.js?v=a23c12d';
+import { isPosManager, posRegister } from '../caisse-state.js?v=a23c12d';
+import { waitingSales } from '../caisse-offline.js?v=a23c12d';
+import { pendingCloseMessage } from '../../core/workspace/pos.js?v=a23c12d';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');
@@ -53,28 +53,7 @@ export function viewTicket(id) {
             )}
           </tbody>
         </table>
-        <p class="pos-ticket-total">TOTAL TTC <strong>${eur(sale.totals.totalTtc)}</strong></p>
-        <table class="pos-ticket-vat">
-          <thead>
-            <tr>
-              <th>TVA</th>
-              <th class="num">HT</th>
-              <th class="num">TVA</th>
-              <th class="num">TTC</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sale.totals.byRate.map(
-              (r) =>
-                html`<tr>
-                  <td>${pctTxt(r.rateBp)}</td>
-                  <td class="num">${eur(r.ht)}</td>
-                  <td class="num">${eur(r.vat)}</td>
-                  <td class="num">${eur(r.ttc)}</td>
-                </tr>`,
-            )}
-          </tbody>
-        </table>
+        ${ticketTotals(sale)}
         <p>
           ${sale.payments.map((p) => html`${PAY_LABELS[p.method] || p.method} : ${eur(p.amount)}${p.paymentIntentId ? html` <span class="mono">(${p.paymentIntentId})</span>` : ''}<br />`)}
           ${cash.map((p) => html`Espèces remises : ${eur(p.given)} · Rendu : ${eur(p.given - p.amount)}<br />`)}
@@ -103,6 +82,39 @@ export function viewTicket(id) {
     </div>`;
 }
 
+/**
+ * Total du ticket et ventilation de la TVA. Entreprise en franchise (aucune TVA sur le ticket) : un seul
+ * « Total », sans tableau « TVA 0 % / HT / TTC », et la mention de l'article 293 B du CGI.
+ */
+export function ticketTotals(sale, company = ws.company) {
+  const vatFree = company.vatRegime === 'franchise' && sale.totals.byRate.every((r) => !r.vat);
+  if (vatFree)
+    return html`<p class="pos-ticket-total">TOTAL <strong>${eur(sale.totals.totalTtc)}</strong></p>
+      <p class="pos-ticket-mention">${FRANCHISE_MENTION}</p>`;
+  return html`<p class="pos-ticket-total">TOTAL TTC <strong>${eur(sale.totals.totalTtc)}</strong></p>
+    <table class="pos-ticket-vat">
+      <thead>
+        <tr>
+          <th>TVA</th>
+          <th class="num">HT</th>
+          <th class="num">TVA</th>
+          <th class="num">TTC</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sale.totals.byRate.map(
+          (r) =>
+            html`<tr>
+              <td>${pctTxt(r.rateBp)}</td>
+              <td class="num">${eur(r.ht)}</td>
+              <td class="num">${eur(r.vat)}</td>
+              <td class="num">${eur(r.ttc)}</td>
+            </tr>`,
+        )}
+      </tbody>
+    </table>`;
+}
+
 /** Vente hors connexion enregistrée au prix du ticket alors que le catalogue avait changé : écart affiché. */
 function priceGaps(sale) {
   const gaps = sale.offline?.priceGaps || [];
@@ -117,21 +129,44 @@ function priceGaps(sale) {
   </p>`;
 }
 
+/**
+ * Facture demandée par le client : client existant, ou créé sur place (particulier ou entreprise,
+ * nom, adresse, SIREN pour une entreprise) sans quitter la caisse.
+ */
 function invoiceCard(sale) {
+  const q = ui.posInvoice?.saleId === sale.id ? ui.posInvoice : {};
+  const creating = !ws.clients.length || q.clientId === '__new';
+  const type = q.type || '';
+  const radio = (value, label) =>
+    html`<label class="choice-card"
+      ><input type="radio" name="type" value="${value}" data-pos-invoice="type" ${type === value ? raw('checked') : ''} />${label}</label
+    >`;
   return html`<form class="card" data-form="pos-invoice" data-id="${sale.id}" style="display:flex;flex-direction:column;gap:10px">
     <h2 style="margin:0">Le client demande une facture</h2>
     <p class="text-muted" style="margin:0">La facture reprend le ticket, déjà réglé : ni nouvelle recette ni nouvelle sortie de stock.</p>
+    ${q.error ? html`<div class="issues-box" role="alert">${q.error}</div>` : ''}
     ${
       ws.clients.length
-        ? html`${field(
-              'Client',
-              html`<select class="input" name="clientId">
-                ${ws.clients.map((c) => opt(c.id, c.name, false))}
-              </select>`,
-            )}
-            <div><button class="btn btn-secondary" type="submit">Préparer la facture</button></div>`
-        : html`<p class="form-hint" style="margin:0">Créez d’abord le client dans l’écran Clients.</p>`
+        ? field(
+            'Client',
+            html`<select class="input" name="clientId" data-pos-invoice="clientId">
+              ${ws.clients.map((c) => opt(c.id, c.name, q.clientId === c.id))}${opt('__new', '+ Nouveau client', q.clientId === '__new')}
+            </select>`,
+          )
+        : ''
     }
+    ${
+      creating
+        ? html`<fieldset class="choice-group">
+              <legend>Nouveau client :</legend>
+              <div class="choice-cards">${radio('B2C', 'Un particulier')}${radio('B2B', 'Une entreprise')}</div>
+            </fieldset>
+            ${field('Nom ou raison sociale', html`<input class="input" name="name" maxlength="200" value="${q.name || ''}" />`)}
+            ${field('Adresse', html`<input class="input" name="address" maxlength="300" value="${q.address || ''}" />`, { hint: 'Numéro et rue, code postal et ville.' })}
+            ${type === 'B2B' ? field('SIREN', html`<input class="input" name="siren" inputmode="numeric" maxlength="11" value="${q.siren || ''}" />`, { hint: 'Obligatoire pour une entreprise française.' }) : ''}`
+        : ''
+    }
+    <div><button class="btn btn-secondary" type="submit">${creating ? 'Créer le client et préparer la facture' : 'Préparer la facture'}</button></div>
   </form>`;
 }
 
@@ -279,7 +314,7 @@ function summaryTable(sum, extra = '') {
         <td class="num">${sum.tickets}</td>
       </tr>
       <tr>
-        <td>Ventes TTC (dont TVA ${eur(sum.salesVat)})</td>
+        <td>${ws.company.vatRegime === 'franchise' && !sum.salesVat ? 'Ventes (TVA non applicable)' : html`Ventes TTC (dont TVA ${eur(sum.salesVat)})`}</td>
         <td class="num">${eur(sum.salesTtc)}</td>
       </tr>
       <tr>

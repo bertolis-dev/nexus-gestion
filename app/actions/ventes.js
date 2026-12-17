@@ -3,14 +3,15 @@
  * acompte et signature en ligne d'un devis, export des échéances fiscales (.ics).
  */
 
-import { defaultDueDate } from '../../core/invoices.js?v=c32d147';
-import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=c32d147';
-import { agendaDeadlines, buildIcs } from '../../core/agenda-ics.js?v=c32d147';
-import * as cloud from '../cloud.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { cloudState, today, ui, ws } from '../state.js?v=c32d147';
-import { download, save, toast } from '../store.js?v=c32d147';
-import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=c32d147';
+import { defaultDueDate } from '../../core/invoices.js?v=a23c12d';
+import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=a23c12d';
+import { agendaDeadlines, buildIcs } from '../../core/agenda-ics.js?v=a23c12d';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { cloudState, today, ui, ws } from '../state.js?v=a23c12d';
+import { download, save, toast } from '../store.js?v=a23c12d';
+import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=a23c12d';
+import { DEPOSIT_READ_KEY } from '../views/sales.js?v=a23c12d';
 
 /** Nouveau brouillon ouvert dans le formulaire. */
 function openDraft(draft, message) {
@@ -21,6 +22,23 @@ function openDraft(draft, message) {
 }
 
 export const actionsTable = {
+  // Encadré « plateforme agréée » (téléphone) : déplié / replié ; « Compris » le garde replié.
+  'deposit-fold': async () => {
+    const open = document.querySelector('[data-action="deposit-fold"]')?.getAttribute('aria-expanded') === 'true';
+    ui.depositOpen = !open;
+    ui.focusTarget = '[data-action="deposit-fold"]';
+    render();
+  },
+  'deposit-read': async () => {
+    try {
+      localStorage.setItem(DEPOSIT_READ_KEY, '1');
+    } catch {
+      // stockage indisponible (navigation privée) : replié pour cette session seulement
+    }
+    ui.depositOpen = false;
+    ui.focusTarget = '[data-action="deposit-fold"]';
+    render();
+  },
   'order-deliver': async ({ id }) => {
     if (!serverReady('orders')) return toast(SERVER_UPDATE.orders, true);
     try {

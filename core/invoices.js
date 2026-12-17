@@ -4,20 +4,21 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=c32d147';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=c32d147';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=c32d147';
-import { tradeZone } from './countries.js?v=c32d147';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=c32d147';
-import { addDays } from './dates.js?v=c32d147';
-import { legalMentions } from './mentions.js?v=c32d147';
-import { salesTerms, termsAttached } from './quote-terms.js?v=c32d147';
-import { vatSplit } from './invoice-vat.js?v=c32d147';
-import { docLang } from './doc-i18n.js?v=c32d147';
-import { inheritedColor, pinIssuedColor } from './doc-colors.js?v=c32d147';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=a23c12d';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=a23c12d';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=a23c12d';
+import { tradeZone } from './countries.js?v=a23c12d';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=a23c12d';
+import { addDays } from './dates.js?v=a23c12d';
+import { legalMentions } from './mentions.js?v=a23c12d';
+import { salesTerms, termsAttached } from './quote-terms.js?v=a23c12d';
+import { vatSplit } from './invoice-vat.js?v=a23c12d';
+import { docLang } from './doc-i18n.js?v=a23c12d';
+import { inheritedColor, pinIssuedColor } from './doc-colors.js?v=a23c12d';
+import { eiRegistrationProblem } from './company-identity.js?v=a23c12d';
 
-export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=c32d147';
-export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=c32d147';
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=a23c12d';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=a23c12d';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 
@@ -148,6 +149,9 @@ export function checkInvoice(invoice, company) {
       'company.registration',
     );
   }
+  // Entrepreneur individuel : immatriculation choisie (RCS, RNE / RM, ou « aucune » pour un libéral).
+  const reg = eiRegistrationProblem(company);
+  if (reg) issues.push(reg);
   if (company.vatRegime !== 'franchise') {
     need(
       /^FR[0-9A-Z]{2}\d{9}$/.test(company.vatNumber || ''),
@@ -159,8 +163,15 @@ export function checkInvoice(invoice, company) {
   need(c.name, 'Le nom du client est manquant.', 'client.name');
   need(c.address, 'L’adresse du client est manquante.', 'client.address');
   const b2bFrance = c.type !== 'B2C' && (c.country || 'FR') === 'FR';
-  if (b2bFrance && !isCommercial(invoice)) {
-    need(isValidSiren(c.siren), 'Le SIREN de ce client est manquant : il est obligatoire pour envoyer la facture.', 'client.siren');
+  // Devis : même contrôle qu'à la facture, pour ne pas découvrir le SIREN manquant à la transformation.
+  if (b2bFrance && (!isCommercial(invoice) || invoice.type === 'quote')) {
+    need(
+      isValidSiren(c.siren),
+      invoice.type === 'quote'
+        ? 'Le SIREN de ce client professionnel est manquant ou invalide : il sera obligatoire sur la facture de ce devis.'
+        : 'Le SIREN de ce client est manquant : il est obligatoire pour envoyer la facture.',
+      'client.siren',
+    );
   }
   if (c.type !== 'B2C' && tradeZone(c.country) === 'UE' && company.vatRegime !== 'franchise') {
     need(c.vatNumber, 'Le numéro de TVA intracommunautaire de ce client européen est manquant (autoliquidation).', 'client.vatNumber');

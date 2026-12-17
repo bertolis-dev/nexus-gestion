@@ -23,6 +23,10 @@ const RULES = [
     /Extension http|extensions\.http|function .*http.* does not exist|schema "extensions"/i,
     'L’extension http est inactive dans Supabase : ouvrez Database › Extensions, cherchez « http » et activez-la.',
   ],
+  [
+    /déjà été envoyée? (\d+) fois aujourd/i,
+    'Limite de sécurité atteinte pour cette pièce aujourd’hui (elle protège votre adresse d’envoi des filtres anti-indésirables). Envoyez-la depuis votre messagerie.',
+  ],
   [/pas encore configuré/i, 'L’envoi n’est pas encore configuré : lancez courriel.configurer(clé Brevo, adresse d’expéditeur) dans l’éditeur SQL de Supabase.'],
   [/timeout|timed out|canceling statement/i, 'Brevo n’a pas répondu à temps : réessayez dans un instant.'],
 ];
@@ -30,4 +34,10 @@ const RULES = [
 export function explainEmailError(detail) {
   const text = String(detail || '');
   return RULES.find(([re]) => re.test(text))?.[1] || (text ? `Refus du service d’e-mails : ${text}` : 'Refus du service d’e-mails, sans motif indiqué.');
+}
+
+/** Refus de la base « déjà envoyée N fois aujourd'hui » (3 par pièce et par jour, 5 avec la migration 0043). */
+export function sendLimitReached(detail) {
+  const m = /déjà été envoyée? (\d+) fois aujourd/i.exec(String(detail || ''));
+  return m ? Number(m[1]) : 0;
 }

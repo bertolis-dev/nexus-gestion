@@ -3,8 +3,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { dueOccurrences, periodLabel, validateTemplate } from '../recurring.js?v=c32d147';
-import { addDays } from '../dates.js?v=c32d147';
+import { dueOccurrences, periodLabel, validateTemplate } from '../recurring.js?v=a23c12d';
+import { addDays } from '../dates.js?v=a23c12d';
 
 export const recurringMethods = {
   /**

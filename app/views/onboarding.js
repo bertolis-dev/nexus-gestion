@@ -2,23 +2,26 @@
  * Écran « onboarding ».
  */
 
-import { firstFiscalYear } from '../../core/dates.js?v=c32d147';
-import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=c32d147';
-import { isValidSiren } from '../../core/invoices.js?v=c32d147';
-import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=c32d147';
-import { buildChart } from '../../core/pcg.js?v=c32d147';
-import { Workspace } from '../../core/workspace.js?v=c32d147';
-import * as cloud from '../cloud.js?v=c32d147';
-import { lookupSiren } from '../company-lookup.js?v=c32d147';
-import { companyFromOnboarding, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=c32d147';
-import { choiceGroup, field, html, opt, raw } from '../html.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { cloudState, eur, newId, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=c32d147';
-import { save, toast } from '../store.js?v=c32d147';
-import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=c32d147';
-import { badge, brand } from '../ui/common.js?v=c32d147';
+import { firstFiscalYear } from '../../core/dates.js?v=a23c12d';
+import { openingBalanceFromFec, parseFec } from '../../core/fecimport.js?v=a23c12d';
+import { isValidSiren } from '../../core/invoices.js?v=a23c12d';
+import { ACTIVITY_TYPES, CIPAV_PROFESSIONS } from '../../core/micro.js?v=a23c12d';
+import { buildChart } from '../../core/pcg.js?v=a23c12d';
+import { Workspace } from '../../core/workspace.js?v=a23c12d';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { lookupSiren } from '../company-lookup.js?v=a23c12d';
+import { companyFromOnboarding, onboardingAnswersProblem, onboardingSummary, SUPPORTED_LEGAL_FORMS } from '../../core/company.js?v=a23c12d';
+import { choiceGroup, field, html, opt, raw } from '../html.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { cloudState, eur, newId, resetCompanyUi, setWs, today, ui, ws } from '../state.js?v=a23c12d';
+import { save, toast } from '../store.js?v=a23c12d';
+import { onSyncResult, onSyncStatus } from '../sync-ui.js?v=a23c12d';
+import { badge, brand } from '../ui/common.js?v=a23c12d';
 
 // ------------------------------------------------------------------ assistant d'installation (§3.1)
+
+/** Étapes : entreprise, questions, banque, facturation électronique, récapitulatif. */
+const OB_STEPS = 5;
 
 export function viewOnboarding() {
   const { step, data, error, loading } = ui.ob;
@@ -54,15 +57,40 @@ export function viewOnboarding() {
         // échouer la dernière étape (« forme juridique manquante ») alors que l'utilisateur croyait l'avoir choisie.
         html`<select class="input" id="ob-form" data-ob="legalForm">
           <option value="" disabled ${SUPPORTED_LEGAL_FORMS.includes(data.legalForm) ? '' : raw('selected')}>Choisissez la forme juridique…</option>
-          ${SUPPORTED_LEGAL_FORMS.map((f) => opt(f, f === 'EI' ? 'Entreprise individuelle (EI, micro)' : f, data.legalForm === f))}
+          ${SUPPORTED_LEGAL_FORMS.map((f) => opt(f, f === 'EI' ? 'Entreprise individuelle (EI)' : f, data.legalForm === f))}
         </select>`,
         { id: 'ob-form' },
       )}
       ${field('Adresse', html`<input class="input" id="ob-address" data-ob="address" value="${data.address || ''}" />`, { id: 'ob-address' })} ${errBox}${nav()}`;
   } else if (step === 2) {
+    const ei = data.legalForm === 'EI';
     body = html`<h1>Quelques questions simples</h1>
-      <p class="text-muted">Vos réponses suffisent à déterminer votre régime et votre plan comptable.</p>
-      ${data.legalForm === 'EI' ? choiceGroup('Êtes-vous micro-entrepreneur (auto-entrepreneur) ?', html`<div class="choice-cards">${choice('micro', 'oui', 'Oui')}${choice('micro', 'non', 'Non, au régime réel')}</div>`) : ''}
+      <p class="text-muted">Vos réponses suffisent à déterminer votre régime et votre plan comptable. Toutes les questions sont obligatoires.</p>
+      ${ei ? choiceGroup('Êtes-vous micro-entrepreneur (auto-entrepreneur) ?', html`<div class="choice-cards">${choice('micro', 'oui', 'Oui, micro-entrepreneur')}${choice('micro', 'non', 'Non, au régime réel')}</div>`) : ''}
+      ${
+        ei
+          ? choiceGroup(
+              'Votre activité',
+              html`<div class="choice-cards">
+                  ${choice('profession', 'artisan', 'Artisan')}${choice('profession', 'commercant', 'Commerçant')}${choice('profession', 'liberal', 'Profession libérale')}
+                </div>
+                <p class="form-hint">
+                  Elle décide de l’immatriculation imprimée sur vos factures : registre national des entreprises (artisan), RCS (commerçant) ou aucune
+                  (libéral).
+                </p>`,
+            )
+          : ''
+      }
+      ${ei && data.profession === 'commercant' ? field('Ville du greffe de votre immatriculation au RCS', html`<input class="input" id="ob-greffe" data-ob="greffe" value="${data.greffe || ''}" placeholder="Ex. : Lyon" />`, { id: 'ob-greffe', hint: 'Imprimée sur vos factures (« RCS Lyon »). Vous pourrez la compléter plus tard dans les Paramètres.' }) : ''}
+      ${
+        ei && data.micro === 'oui'
+          ? choiceGroup(
+              'Catégorie de votre activité à l’URSSAF',
+              html`<div class="choice-cards">${Object.entries(ACTIVITY_TYPES).map(([k, a]) => choice('microActivity', k, a.label))}</div>
+                <p class="form-hint">Indiquée sur votre attestation d’immatriculation : elle fixe vos taux de cotisations et vos seuils.</p>`,
+            )
+          : ''
+      }
       ${choiceGroup(
         'Facturez-vous la TVA à vos clients ?',
         html`${html`<div class="choice-cards">${choice('chargesVat', 'oui', 'Oui')}${choice('chargesVat', 'non', 'Non (franchise en base)')}</div>`}
@@ -89,15 +117,24 @@ export function viewOnboarding() {
         devient obligatoire pour les TPE le 1er septembre 2027.
       </p>
       <div class="notice-gold">
-        Vos factures sont déjà conformes. Pour recevoir et transmettre vos factures électroniques, utilisez la plateforme agréée de votre banque ou de votre
-        logiciel (souvent gratuite) : le mode « dépôt » de Nexus prépare vos factures pour elle, et vous importez celles que vous y recevez dans Dépenses.
+        Nexus prépare vos factures au format électronique (Factur-X). Aucune plateforme agréée n’est encore raccordée : pour recevoir et transmettre vos
+        factures électroniques, choisissez celle de votre banque ou de votre logiciel (souvent gratuite). Le mode « dépôt » de Nexus prépare vos factures pour
+        elle, et vous importez celles que vous y recevez dans Dépenses.
       </div>
+      ${errBox}${nav()}`;
+  } else if (step === 5) {
+    body = html`<h1>Vous êtes :</h1>
+      <p class="text-muted">Vérifiez ce récapitulatif. Une réponse à corriger ? Revenez en arrière avec « Retour ».</p>
+      <ul class="onboarding-summary">
+        <li><strong>${data.name || ''}</strong> — SIREN ${data.siren || ''}</li>
+        ${onboardingSummary(data).map((line) => html`<li>${line}</li>`)}
+      </ul>
       ${errBox}${nav('Terminer et ouvrir mon espace')}`;
   }
   return html`<div class="login-card onboarding-card">
     <div class="login-logo">${brand}</div>
-    <div class="onboarding-steps" role="img" aria-label="Étape ${step} sur 4">
-      ${[1, 2, 3, 4].map((i) => html`<span class="${i <= step ? 'done' : ''}"></span>`)}
+    <div class="onboarding-steps" role="img" aria-label="Étape ${step} sur ${OB_STEPS}">
+      ${Array.from({ length: OB_STEPS }, (_, i) => html`<span class="${i + 1 <= step ? 'done' : ''}"></span>`)}
     </div>
     ${body}<button type="button" class="btn-link" data-action="sign-out">Se déconnecter</button>
   </div>`;
@@ -386,6 +423,16 @@ export async function onboardingAction(action) {
       if (ob.error) return render();
     }
     if (ob.step === 2) {
+      // Réponses obligatoires, sans présélection : message clair et focus sur la première question manquante.
+      const missing = onboardingAnswersProblem(ob.data);
+      if (missing) {
+        ob.error = missing;
+        const first = ['micro', 'profession', 'microActivity', 'chargesVat', 'vatFrequency', 'nature'].find(
+          (k) => document.querySelector(`#login-root [data-ob="${k}"]`) && !ob.data[k],
+        );
+        if (first) ui.focusTarget = `[data-ob="${first}"]`;
+        return render();
+      }
       let fy;
       try {
         fy = firstFiscalYear({ end: ob.data.fyEnd, activityStart: ob.data.activityStart || null });
@@ -401,7 +448,7 @@ export async function onboardingAction(action) {
         return render();
       }
     }
-    if (ob.step === 4) return finishOnboarding();
+    if (ob.step === OB_STEPS) return finishOnboarding();
     ob.step++;
     return render();
   }

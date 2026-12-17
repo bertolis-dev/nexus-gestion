@@ -2,25 +2,25 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=c32d147';
-import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=c32d147';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=c32d147';
-import { lookupSiren } from '../company-lookup.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import * as cloud from '../cloud.js?v=c32d147';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=c32d147';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=c32d147';
-import { explainEmailError } from '../email-errors.js?v=c32d147';
-import { download, save, toast, whenSaved } from '../store.js?v=c32d147';
-import { isUnconfirmed } from '../sync-ui.js?v=c32d147';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=a23c12d';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=a23c12d';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=a23c12d';
+import { lookupSiren } from '../company-lookup.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=a23c12d';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=a23c12d';
+import { explainEmailError, sendLimitReached } from '../email-errors.js?v=a23c12d';
+import { download, save, toast, whenSaved } from '../store.js?v=a23c12d';
+import { isUnconfirmed } from '../sync-ui.js?v=a23c12d';
 
 // Réponse du serveur quand l'envoi d'e-mails n'est pas configuré (ou fonction absente sur une ancienne base).
 const NOT_CONFIGURED = /pas encore configuré|could not find the function|PGRST202/i;
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=c32d147';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=c32d147';
-import { depositCandidates } from '../../core/deposit.js?v=c32d147';
-import { createZip } from '../../core/zip.js?v=c32d147';
-import { sendQuote } from './devis.js?v=c32d147';
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=a23c12d';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=a23c12d';
+import { depositCandidates } from '../../core/deposit.js?v=a23c12d';
+import { createZip } from '../../core/zip.js?v=a23c12d';
+import { sendQuote } from './devis.js?v=a23c12d';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la
@@ -87,21 +87,36 @@ async function issueDraft(fromForm, id) {
   return null;
 }
 
-/** Envoi de la facture : par Nexus (Brevo) si en service, sinon partage ou messagerie. */
-async function sendInvoice(id) {
-  const inv = ws.book.get(id);
-  let pdf;
-  try {
-    pdf = await invoicePdf(inv, ws.company, { outstanding: ws.book.outstanding(inv), einvoice: false });
-  } catch (err) {
-    return toast(`PDF impossible : ${err.message}`, true);
-  }
+/** PDF simple (sans facture électronique jointe : souvent écarté par les filtres), objet et texte de l'e-mail. */
+async function invoiceMail(inv) {
+  const pdf = await invoicePdf(inv, ws.company, { outstanding: ws.book.outstanding(inv), einvoice: false });
   const name = pdfFileName(inv);
   const subject = `${inv.type === 'credit' ? 'Avoir' : 'Facture'} ${inv.number} — ${ws.company.name}`;
   const net = inv.totals.netToPay ?? inv.totals.totalTtc;
   const due = inv.type === 'credit' ? net : ws.book.outstanding(inv);
   const rest = inv.type !== 'credit' && due > 0 && due < net ? ` (reste à régler : ${eur(due)})` : '';
   const body = `Bonjour,\n\nVeuillez trouver ci-joint ${inv.type === 'credit' ? "l'avoir" : 'la facture'} ${inv.number} d'un montant de ${eur(net)}${rest}${inv.type === 'credit' ? '' : `, à régler avant le ${frDate(inv.dueDate)}`}.\n\nCordialement,\n${ws.company.name}`;
+  return { pdf, name, subject, body };
+}
+
+/** PDF téléchargé, puis message prêt dans la messagerie, à l'adresse du client (la pièce jointe s'ajoute à la main). */
+function mailWithPdf({ pdf, name, subject, body }, email) {
+  download(name, pdf, 'application/pdf');
+  const to = email ? encodeURIComponent(email) : '';
+  location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  toast(`${name} est téléchargé : joignez-le au message qui s’ouvre.`);
+}
+
+/** Envoi de la facture : par Nexus (Brevo) si en service, sinon partage ou messagerie. */
+async function sendInvoice(id) {
+  const inv = ws.book.get(id);
+  let mail;
+  try {
+    mail = await invoiceMail(inv);
+  } catch (err) {
+    return toast(`PDF impossible : ${err.message}`, true);
+  }
+  const { pdf, name, subject, body } = mail;
   // Envoi par Nexus Gestion (Brevo) : directement au client, PDF joint.
   const email = invoiceEmail(ws, inv);
   // On tente toujours l'envoi direct par le serveur (sans dépendre d'une vérification préalable qui peut
@@ -114,6 +129,11 @@ async function sendInvoice(id) {
       if (r.ok) {
         ui.emails = null;
         cloudState.emailReady = true;
+        // Message gardé sur la fiche de la facture (historique des envois rechargé).
+        ui.invoiceSent = { id: inv.id, recipient: r.recipient };
+        ui.invoiceLimit = null;
+        ui.invoiceEmails = null;
+        render();
         return toast(`Facture envoyée par e-mail à ${r.recipient}, PDF joint.`);
       }
       detail = r.detail;
@@ -121,6 +141,14 @@ async function sendInvoice(id) {
       detail = cloud.friendly(err);
     }
     notConfigured = NOT_CONFIGURED.test(String(detail || ''));
+    // Limite par pièce et par jour : explication et envoi par la messagerie proposés sur la fiche.
+    const limit = sendLimitReached(detail);
+    if (limit) {
+      ui.invoiceLimit = { id: inv.id, count: limit };
+      ui.invoiceSent = null;
+      render();
+      return toast(`Déjà envoyée ${limit} fois aujourd’hui : envoyez-la depuis votre messagerie (bouton sur la facture).`, true);
+    }
     if (!notConfigured) return toast(`La facture n’est pas partie. ${explainEmailError(detail)}`, true);
   }
   // Démonstration : client fictif (adresse en .example) ; rien ne part, la facture est seulement montrée.
@@ -143,11 +171,7 @@ async function sendInvoice(id) {
       if (err.name === 'AbortError') return;
     }
   }
-  // Sinon : PDF téléchargé, puis message préparé dans la messagerie (la pièce jointe s'ajoute à la main).
-  download(name, pdf, 'application/pdf');
-  const to = email ? encodeURIComponent(email) : '';
-  location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  toast(`${name} est téléchargé : joignez-le au message qui s’ouvre.`);
+  mailWithPdf(mail, email);
 }
 
 /** Actions « sales » : data-action → fonction. */
@@ -271,10 +295,12 @@ export const actionsTable = {
       ws.recordReminder(id, { level, date: today() });
       save();
       ui.emails = null;
+      ui.invoiceEmails = null;
       render();
       toast(`Relance envoyée par e-mail à ${r.recipient}.`);
     } catch (err) {
-      toast(cloud.friendly(err), true);
+      const detail = cloud.friendly(err);
+      toast(sendLimitReached(detail) ? `La relance n’est pas partie. ${explainEmailError(detail)}` : detail, true);
     } finally {
       ui.sending = false;
     }
@@ -290,6 +316,15 @@ export const actionsTable = {
       const pdf = await invoicePdf(inv, ws.company, { outstanding: ws.book.outstanding(inv), attachments: await receiptAttachments(inv) });
       download(pdfFileName(inv), pdf, 'application/pdf');
       toast(isCommercial(inv) ? `${pdfFileName(inv)} téléchargé.` : 'Facture PDF téléchargée (Factur-X : la facture électronique est jointe au PDF).');
+    } catch (err) {
+      toast(`PDF impossible : ${err.message}`, true);
+    }
+  },
+  // Limite d'envois du jour atteinte : PDF téléchargé et messagerie ouverte à l'adresse du client.
+  'invoice-send-mail': async ({ id }) => {
+    const inv = ws.book.get(id);
+    try {
+      mailWithPdf(await invoiceMail(inv), invoiceEmail(ws, inv));
     } catch (err) {
       toast(`PDF impossible : ${err.message}`, true);
     }

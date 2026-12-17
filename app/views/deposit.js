@@ -4,9 +4,9 @@
  * « Déposée ».
  */
 
-import { depositCandidates, PLATFORMS } from '../../core/deposit.js?v=c32d147';
-import { field, html, opt } from '../html.js?v=c32d147';
-import { ui, ws } from '../state.js?v=c32d147';
+import { depositCandidates, PLATFORMS } from '../../core/deposit.js?v=a23c12d';
+import { field, html, opt } from '../html.js?v=a23c12d';
+import { ui, ws } from '../state.js?v=a23c12d';
 
 export function depositCard() {
   const todo = depositCandidates(ws.book);
@@ -18,6 +18,9 @@ export function depositCard() {
     <p class="text-muted" style="margin:0">
       Déposez vos factures (PDF Factur-X, qui contient la facture électronique) dans l’espace facturation de la plateforme agréée que vous utilisez déjà,
       souvent gratuite avec votre banque ou votre logiciel. Nexus les marque ensuite « Déposée ».
+    </p>
+    <p class="text-muted" style="margin:0;font-size:13px">
+      Seules les factures à des clients professionnels français sont concernées : les ventes aux particuliers et à l’étranger relèveront de l’e-reporting.
     </p>
     ${
       pending

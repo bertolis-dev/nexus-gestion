@@ -19,10 +19,10 @@
  * est un règlement négatif (« annulation:<écriture> ») ; rien n'est jamais modifié ni supprimé en base.
  */
 
-import { MAX_AMOUNT_CENTS, TOO_HIGH } from '../money.js?v=c32d147';
-import { creditsOf, originalOf } from '../receipts.js?v=c32d147';
-import { isCommercial } from '../invoices.js?v=c32d147';
-import { LIFECYCLE, currentStatus } from '../lifecycle.js?v=c32d147';
+import { MAX_AMOUNT_CENTS, TOO_HIGH } from '../money.js?v=a23c12d';
+import { creditsOf, originalOf } from '../receipts.js?v=a23c12d';
+import { isCommercial } from '../invoices.js?v=a23c12d';
+import { LIFECYCLE, currentStatus } from '../lifecycle.js?v=a23c12d';
 
 /** Modes de règlement proposés, avec leur compte de trésorerie (bank : 512 du compte bancaire choisi). */
 export const PAYMENT_MODES = {

@@ -2,29 +2,29 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { autoBackup } from './backup-folder.js?v=c32d147';
-import { html, raw } from './html.js?v=c32d147';
-import { ICONS } from './icons.js?v=c32d147';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=c32d147';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=c32d147';
-import { getTheme } from './store.js?v=c32d147';
-import { syncStatusHtml } from './sync-ui.js?v=c32d147';
-import { LOGO, badge, brand } from './ui/common.js?v=c32d147';
-import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=c32d147';
-import { viewBank } from './views/bank.js?v=c32d147';
-import { viewClosing } from './views/closing.js?v=c32d147';
-import { viewCompta } from './views/compta.js?v=c32d147';
-import { viewExpenses } from './views/expenses.js?v=c32d147';
-import { viewHome } from './views/home.js?v=c32d147';
-import { viewUrssaf } from './views/micro.js?v=c32d147';
-import { viewOnboarding } from './views/onboarding.js?v=c32d147';
-import { runRecurring, viewSales } from './views/sales.js?v=c32d147';
-import { viewSettings } from './views/settings.js?v=c32d147';
-import { viewClients } from './views/clients.js?v=c32d147';
-import { viewPilotage } from './views/pilotage.js?v=c32d147';
-import { viewCaisse } from './views/caisse.js?v=c32d147';
-import { focusScan } from './actions/caisse.js?v=c32d147';
-import { viewVat } from './views/vat.js?v=c32d147';
+import { autoBackup } from './backup-folder.js?v=a23c12d';
+import { html, raw } from './html.js?v=a23c12d';
+import { ICONS } from './icons.js?v=a23c12d';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=a23c12d';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=a23c12d';
+import { getTheme } from './store.js?v=a23c12d';
+import { syncStatusHtml } from './sync-ui.js?v=a23c12d';
+import { LOGO, badge, brand } from './ui/common.js?v=a23c12d';
+import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=a23c12d';
+import { viewBank } from './views/bank.js?v=a23c12d';
+import { viewClosing } from './views/closing.js?v=a23c12d';
+import { viewCompta } from './views/compta.js?v=a23c12d';
+import { viewExpenses } from './views/expenses.js?v=a23c12d';
+import { viewHome } from './views/home.js?v=a23c12d';
+import { viewUrssaf } from './views/micro.js?v=a23c12d';
+import { viewOnboarding } from './views/onboarding.js?v=a23c12d';
+import { runRecurring, viewSales } from './views/sales.js?v=a23c12d';
+import { viewSettings } from './views/settings.js?v=a23c12d';
+import { viewClients } from './views/clients.js?v=a23c12d';
+import { viewPilotage } from './views/pilotage.js?v=a23c12d';
+import { viewCaisse } from './views/caisse.js?v=a23c12d';
+import { focusScan } from './actions/caisse.js?v=a23c12d';
+import { viewVat } from './views/vat.js?v=a23c12d';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -328,6 +328,7 @@ export function issueTarget(fieldName, d) {
   if (!fieldName) return null;
   if (fieldName.startsWith('client.')) return `[name="${d.clientId === '__new' ? 'newClient' : 'clientEdit'}.${fieldName.slice(7)}"]`;
   if (fieldName === 'issueDate' || fieldName === 'dueDate') return `[name="${fieldName}"]`;
+  if (fieldName === 'newClient.type') return '[name="newClient.type"]';
   if (fieldName === 'lines') return '[name="lines.0.label"]';
   // Champs d'une ligne : le prix se saisit dans « priceText ».
   const line = /^lines\.(\d+)\.(label|qty|unitPrice|vatRateBp|discountText)$/.exec(fieldName);

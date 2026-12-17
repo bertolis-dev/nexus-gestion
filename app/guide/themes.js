@@ -4,7 +4,8 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=c32d147';
+import { capture, etapes, p } from './screens.js?v=a23c12d';
+import { THEMES_SUITE } from './themes-suite.js?v=a23c12d';
 
 export const THEMES = [
   {
@@ -21,7 +22,7 @@ export const THEMES = [
         r:
           etapes(
             'Ouvrez <strong>Factures</strong> et cliquez sur <strong>Créer une facture</strong>.',
-            'Choisissez le client (ou créez-le), puis ajoutez les lignes : désignation, quantité, prix HT, TVA et nature (service ou bien).',
+            'Choisissez le client, ou créez-le : particulier ou entreprise d’abord (SIREN exigé pour une entreprise française). Ajoutez les lignes : désignation, quantité, unité, prix, TVA et nature.',
             'Cliquez sur <strong>Émettre et envoyer au client</strong> : la facture reçoit son numéro et part par e-mail avec le PDF joint.',
           ) + p('Pour la garder en brouillon, utilisez <strong>Enregistrer le brouillon</strong> : vous l’émettrez plus tard depuis sa fiche.'),
       },
@@ -31,6 +32,23 @@ export const THEMES = [
         mots: 'reduction rabais pourcentage',
         r: p(
           'Dans le formulaire de facture, remplissez la case <strong>Remise</strong> de la ligne en pourcentage (par exemple 10). Le total se recalcule aussitôt et la remise est imprimée sous la désignation, sur le PDF.',
+        ),
+      },
+      {
+        id: 'f-unites',
+        q: 'Comment facturer à l’heure, au jour, au forfait ou au m² ?',
+        mots: 'unite heure jour forfait m2 metre carre kg litre quantite',
+        r: p(
+          'Choisissez l’<strong>Unité</strong> de chaque ligne (heure, jour, forfait, m², kg…). Elle s’imprime après la quantité (« 3 h », « 2 jours ») sur l’aperçu et le PDF, passe dans la facture électronique et suit le devis transformé en facture.',
+        ),
+      },
+      {
+        id: 'f-franchise',
+        q: 'Je suis en franchise de TVA : que montrent mes factures ?',
+        pour: 'franchise',
+        mots: 'franchise tva 293 b non applicable ht ttc micro ticket',
+        r: p(
+          'Ni « HT » ni « TTC » : « Prix unitaire », « Total » ou « Total à payer », et la mention « TVA non applicable, art. 293 B du CGI ». Même chose sur les tickets de caisse. L’option « TVA d’après les débits » est masquée.',
         ),
       },
       {
@@ -59,6 +77,18 @@ export const THEMES = [
         ),
       },
       {
+        id: 'f-non-recue',
+        q: 'Ma facture est partie, mais le client ne la reçoit pas',
+        vue: 'parametres',
+        mots: 'email recu indesirable spam courrier domaine spf dkim dmarc brevo delivre rejete limite',
+        r:
+          etapes(
+            'Sur la fiche de la facture, <strong>E-mails envoyés</strong> montre chaque envoi (date, destinataire, statut).',
+            'Le client regarde ses <strong>indésirables</strong>.',
+            'Paramètres → Relances clients : <strong>Vérifier mon domaine d’envoi</strong>. Copiez la ligne proposée chez votre hébergeur (OVH : Zone DNS).',
+          ) + p('Limite d’envois du jour atteinte pour une facture ? Nexus propose de télécharger le PDF et d’ouvrir votre messagerie.'),
+      },
+      {
         id: 'f-devis',
         q: 'Comment faire un devis et le transformer en facture ?',
         vue: 'ventes',
@@ -79,8 +109,8 @@ export const THEMES = [
             'Nexus imprime automatiquement votre identité (nom, « EI » accolé au nom d’un entrepreneur individuel, adresse, SIREN et immatriculation RCS ou RM / RNE), le client, la date, la durée de validité, le détail chiffré (quantités, prix unitaires, total HT, TVA ou mention de franchise, TTC) et la zone « Bon pour accord ».',
           ) +
           etapes(
-            'Paramètres › Mon entreprise : adresse en trois champs (rue, code postal, ville) et immatriculation.',
-            'Paramètres › Conditions de vente : conditions de paiement, acompte, devis gratuit ou payant, frais de déplacement, assurance professionnelle si vous êtes artisan du bâtiment, CGV.',
+            'Paramètres › Mon entreprise : adresse en trois champs (rue, code postal, ville) et immatriculation. Entrepreneur individuel : RCS (commerçant) ou registre national des entreprises (artisan) exigé avant d’émettre ; « aucune » pour un libéral.',
+            'Paramètres › Conditions de vente : conditions de paiement, acompte, devis gratuit ou payant, frais de déplacement, assurance professionnelle si vous êtes artisan du bâtiment (imprimée sur devis et factures), CGV.',
             'Sur le devis : date de début ou délai d’exécution ; pour un particulier démarché chez lui, « Vente hors établissement » ajoute l’information sur le droit de rétractation de 14 jours et le formulaire.',
           ) +
           p(
@@ -154,7 +184,7 @@ export const THEMES = [
         q: 'Mes factures sont-elles prêtes pour la facturation électronique ?',
         mots: 'facture electronique factur x plateforme agreee depot 2027',
         r: p(
-          'Oui : chaque facture contient les nouvelles mentions obligatoires et se télécharge en PDF Factur-X (la facture électronique est jointe au PDF). Le mode <strong>dépôt</strong> prépare vos factures pour la plateforme agréée que vous utilisez (souvent gratuite avec votre banque ou votre logiciel), et vous importez dans Dépenses celles que vous y recevez.',
+          'Oui : chaque facture contient les nouvelles mentions obligatoires et se télécharge en PDF Factur-X (la facture électronique est jointe au PDF). Le mode <strong>dépôt</strong> prépare vos factures pour la plateforme agréée que vous utilisez (souvent gratuite avec votre banque ou votre logiciel), et vous importez dans Dépenses celles que vous y recevez. Seules les factures à des clients professionnels français s’y déposent ; les ventes aux particuliers et à l’étranger relèveront de l’e-reporting.',
         ),
       },
     ],
@@ -421,6 +451,7 @@ export const THEMES = [
         mots: 'nexus rh note frais ticket restaurant salaire paie import',
         r:
           etapes(
+            'Pas encore de bouton d’import ? Paramètres → Mon entreprise → <strong>Activer la liaison avec Nexus RH</strong>.',
             'Dans Nexus RH, exportez le fichier du mois vers Nexus Gestion.',
             'Dans Nexus Gestion, écran <strong>Dépenses</strong>, cliquez sur <strong>Importer depuis Nexus RH</strong> et choisissez ce fichier.',
             'Vérifiez l’aperçu (rien n’est enregistré avant votre confirmation), puis cliquez sur <strong>Importer</strong>.',
@@ -474,103 +505,5 @@ export const THEMES = [
       },
     ],
   },
-  {
-    id: 'faire-declarations',
-    titre: 'TVA et URSSAF',
-    icone: 'percent',
-    intro: p('Déclarer sans erreur et payer à temps.'),
-    entrees: [
-      {
-        id: 't-declarer',
-        q: 'Comment déclarer ma TVA ?',
-        vue: 'tva',
-        pour: 'tva',
-        mots: 'declaration ca3 ca12 impots',
-        r: etapes(
-          'Écran <strong>TVA</strong> : choisissez la période à déclarer (l’Accueil vous prévient avant l’échéance).',
-          'Recopiez les montants case par case sur votre espace professionnel impots.gouv.fr.',
-          'Revenez dans Nexus et cliquez sur <strong>Valider la déclaration</strong>.',
-        ),
-      },
-      {
-        id: 'u-declarer',
-        q: 'Comment déclarer mon chiffre d’affaires à l’URSSAF ?',
-        vue: 'urssaf',
-        pour: 'micro',
-        mots: 'urssaf declaration micro chiffre affaires cotisations',
-        r: etapes(
-          'Écran <strong>URSSAF et seuils</strong> : cliquez sur <strong>Déclarer</strong> sur la période concernée.',
-          'Copiez le montant et déclarez-le sur votre espace URSSAF.',
-          'Reportez dans Nexus les cotisations calculées par l’URSSAF et enregistrez.',
-        ),
-      },
-    ],
-  },
-  {
-    id: 'faire-cloture',
-    titre: 'Fin d’exercice',
-    icone: 'lock',
-    pour: 'societe',
-    intro: p('Préparer la clôture et transmettre le dossier à votre expert-comptable.'),
-    entrees: [
-      {
-        id: 'c-preparer',
-        q: 'Comment préparer ma clôture ?',
-        vue: 'cloture',
-        mots: 'cloture fin exercice bilan check list',
-        r: p(
-          'Ouvrez <strong>Préparer ma clôture</strong> (<strong>Clôture</strong> en mode avancé) et suivez la check-list point par point : chaque point non fait ouvre l’écran qui permet de le régler (transactions à justifier, TVA à valider, créances anciennes…).',
-        ),
-      },
-      {
-        id: 'c-dossier',
-        q: 'Comment envoyer mon dossier à l’expert-comptable ?',
-        vue: 'cloture',
-        mots: 'dossier zip expert comptable fec balance grand livre',
-        r: p(
-          'Bouton <strong>Dossier pour l’expert-comptable (ZIP)</strong> de l’écran Clôture : FEC, balance, grand livre et check-list en un seul fichier, à lui transmettre. Le FEC n’y figure que si toutes les écritures sont validées.',
-        ),
-      },
-    ],
-  },
-  {
-    id: 'faire-compte',
-    titre: 'Compte et sécurité',
-    icone: 'shield',
-    intro: p('Votre connexion, vos accès et vos e-mails.'),
-    entrees: [
-      {
-        id: 's-double',
-        q: 'Pourquoi un code à chaque connexion ?',
-        mots: 'double authentification code application connexion securite',
-        r: p(
-          'Vos comptes sont protégés par la <strong>double authentification</strong> : en plus du mot de passe, un code de votre application d’authentification. Ajoutez un second appareil de secours dans Paramètres → Connexion et sécurité, pour ne jamais être bloqué.',
-        ),
-      },
-      {
-        id: 's-emails',
-        q: 'Mes factures partent-elles vraiment par e-mail ?',
-        mots: 'email mail envoi test brevo',
-        r: p(
-          'Oui, quand l’envoi est en service : Paramètres → Relances clients indique son état, et le bouton <strong>M’envoyer un e-mail de test</strong> vérifie qu’un message arrive. Les réponses de vos clients arrivent dans votre boîte e-mail.',
-        ),
-      },
-      {
-        id: 's-conformite',
-        q: 'Nexus respecte-t-il les règles des logiciels de comptabilité ?',
-        mots: 'conformite inalterabilite securisation conservation archivage controle fiscal loi anti fraude',
-        r: p(
-          'Oui pour les quatre conditions demandées : <strong>inaltérabilité</strong> (une écriture validée ou une facture émise ne se modifie plus ; on corrige par une nouvelle écriture ou un avoir), <strong>sécurisation</strong> (journal d’audit chaîné, double authentification), <strong>conservation</strong> (données gardées par exercice, exercices clos en lecture seule) et <strong>archivage</strong> (FEC, dossier de clôture, export complet). La page « Conformité » du site les détaille.',
-        ),
-      },
-      {
-        id: 's-recharger',
-        q: 'Une modification n’apparaît pas, ou l’application semble ancienne',
-        mots: 'mise a jour recharger synchronisation version probleme',
-        r: p(
-          'Cliquez sur le bouton <strong>Mettre à jour</strong> (les deux flèches, en haut à droite) : il recharge vos données et la dernière version de l’application. En bas du menu, « Toutes les modifications sont enregistrées » confirme que tout est bien parti.',
-        ),
-      },
-    ],
-  },
+  ...THEMES_SUITE,
 ];

@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <!-- Politique de sécurité : scripts du site uniquement (aucun CDN), connexions limitées à la base et aux API publiques. Styles en ligne admis (attributs style des vues).
          'wasm-unsafe-eval' : autorise seulement la compilation de WebAssembly (moteur de lecture des factures, app/vendor/ocr-*, et décodeurs d'images de pdf.js), jamais eval() ni le JavaScript en ligne.
-         Les workers sont chargés depuis le site ; certains navigateurs (Safari) leur appliquent la politique de la page. -->
+         Les workers sont chargés depuis le site ; certains navigateurs (Safari) leur appliquent la politique de la page.
+         https://dns.google : lecture du DNS public en HTTPS pour « Vérifier mon domaine d'envoi » (Paramètres › Relances clients, SPF/DKIM/DMARC) ; seul le nom de domaine est transmis, en lecture seule. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://socvvthikxaubehihewl.supabase.co; font-src 'self'; connect-src 'self' https://socvvthikxaubehihewl.supabase.co wss://socvvthikxaubehihewl.supabase.co https://recherche-entreprises.api.gouv.fr; frame-src 'self' blob: https://socvvthikxaubehihewl.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://socvvthikxaubehihewl.supabase.co; font-src 'self'; connect-src 'self' https://socvvthikxaubehihewl.supabase.co wss://socvvthikxaubehihewl.supabase.co https://recherche-entreprises.api.gouv.fr https://dns.google; frame-src 'self' blob: https://socvvthikxaubehihewl.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Nexus Gestion</title>
@@ -17,22 +18,25 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Nexus Gestion, la comptabilité de votre TPE sans jargon" />
-    <meta property="og:description" content="Factures conformes, banque rapprochée automatiquement, TVA préparée et FEC pour votre expert-comptable." />
+    <meta
+      property="og:description"
+      content="Factures conformes, relevé bancaire importé et rapprochement proposé, TVA préparée et FEC pour votre expert-comptable."
+    />
     <meta property="og:image" content="landing-screenshot.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#1c2b4a" />
     <!-- Thème appliqué avant le premier rendu, service worker et garde de démarrage : voir boot.js. -->
-    <script src="boot.js?v=c32d147"></script>
-    <link rel="stylesheet" href="nexus-rh.css?v=c32d147" />
-    <link rel="stylesheet" href="gestion.css?v=c32d147" />
+    <script src="boot.js?v=a23c12d"></script>
+    <link rel="stylesheet" href="nexus-rh.css?v=a23c12d" />
+    <link rel="stylesheet" href="gestion.css?v=a23c12d" />
   </head>
   <body>
     <div id="landing-root" style="display: none"></div>
     <div id="login-root" style="display: none"></div>
     <div id="app-shell" style="display: none"></div>
     <div id="toast-root" role="status" aria-live="polite" aria-atomic="true"></div>
-    <script type="module" src="app.js?v=c32d147"></script>
+    <script type="module" src="app.js?v=a23c12d"></script>
   </body>
 </html>

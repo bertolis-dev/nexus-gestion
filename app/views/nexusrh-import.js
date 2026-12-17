@@ -3,21 +3,47 @@
  * n'est enregistré avant le clic sur « Importer ». Contrôles et règles : core/nexusrh-import.js.
  */
 
-import { previewNexusRhImport } from '../../core/nexusrh-import.js?v=c32d147';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=c32d147';
-import * as cloud from '../cloud.js?v=c32d147';
-import { html } from '../html.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { cloudState, eur, frDate, ui, ws } from '../state.js?v=c32d147';
-import { save, toast, whenSaved } from '../store.js?v=c32d147';
-import { badge, icon } from '../ui/common.js?v=c32d147';
+import { nexusRhInUse, previewNexusRhImport } from '../../core/nexusrh-import.js?v=a23c12d';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=a23c12d';
+import * as cloud from '../cloud.js?v=a23c12d';
+import { field, html, opt } from '../html.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { cloudState, eur, frDate, ui, ws } from '../state.js?v=a23c12d';
+import { save, toast, whenSaved } from '../store.js?v=a23c12d';
+import { badge, icon } from '../ui/common.js?v=a23c12d';
 
 const STATUS = { new: ['À importer', 'info'], already: ['Déjà importée', 'muted'], error: ['À corriger', 'warning'], skip: ['Non importée', 'warning'] };
 const TICKETS_STATUS = { ...STATUS, already: ['Déjà importés', 'muted'], skip: ['Non importés', 'warning'] };
 const categoryLabel = (id) => EXPENSE_CATEGORIES.find((c) => c.id === id)?.label || '—';
 
-/** Bouton d'en-tête de l'écran Dépenses. */
+/** Nexus RH utilisé par l'entreprise (liaison activée, salaires saisis par Nexus ou import déjà fait). */
+export const usesNexusRh = () => nexusRhInUse(ws.company, ws);
+
+/**
+ * Paramètres › Mon entreprise : « Qui saisit les salaires ? » si Nexus RH est utilisé, sinon la liaison
+ * proposée (un bouton), sans question sans objet.
+ */
+export function nexusRhSettings() {
+  const c = ws.company;
+  if (!usesNexusRh())
+    return html`<p class="form-hint" style="margin:0">
+      Vous utilisez Nexus RH (paie, notes de frais) ?
+      <button type="button" class="btn-link" data-action="nexusrh-enable">Activer la liaison avec Nexus RH</button>
+    </p>`;
+  return field(
+    'Qui saisit les salaires ?',
+    html`<select class="input" name="payrollBy" style="max-width:360px">
+      ${opt('expert', 'Mon expert-comptable (depuis le journal de paie)', c.payrollBy !== 'nexus')}${opt('nexus', 'Nexus, à l’import depuis Nexus RH', c.payrollBy === 'nexus')}
+    </select>`,
+    {
+      hint: 'Expert-comptable : les salaires importés de Nexus RH servent seulement à prévoir votre trésorerie, pour ne pas les compter deux fois. Nexus : ils sont aussi enregistrés en comptabilité.',
+    },
+  );
+}
+
+/** Bouton d'en-tête de l'écran Dépenses (seulement si Nexus RH est utilisé). */
 export function nexusRhButton() {
+  if (!usesNexusRh()) return '';
   return html`<label class="btn btn-secondary" style="margin:0" tabindex="0" data-file-picker
     >${icon('upload', 14)} Importer depuis Nexus RH<input type="file" accept=".json,application/json" data-action="nexusrh-file" hidden
   /></label>`;

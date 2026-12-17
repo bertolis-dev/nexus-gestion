@@ -2,22 +2,23 @@
  * Écran « invoice-form ».
  */
 
-import { VAT_RATES_BP, computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=c32d147';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=c32d147';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=c32d147';
-import { parseEuros } from '../../core/money.js?v=c32d147';
-import { field, html, opt, raw } from '../html.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { issueLink } from '../render.js?v=c32d147';
-import { eur, pct, today, ui, ws } from '../state.js?v=c32d147';
-import { save } from '../store.js?v=c32d147';
-import { viewHeader } from '../ui/common.js?v=c32d147';
-import { NEW_DOC_ROUTES } from './sales.js?v=c32d147';
-import { rebillNotice } from './rebill.js?v=c32d147';
-import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=c32d147';
-import { checklistBox } from './quote-card.js?v=c32d147';
-import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=c32d147';
-import { docColorPicker } from '../ui/doc-color.js?v=c32d147';
+import { computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=a23c12d';
+import { newClientProblem } from '../../core/clients.js?v=a23c12d';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=a23c12d';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=a23c12d';
+import { parseEuros } from '../../core/money.js?v=a23c12d';
+import { field, html, opt, raw } from '../html.js?v=a23c12d';
+import { issueLink } from '../render.js?v=a23c12d';
+import { eur, pct, today, ui, ws } from '../state.js?v=a23c12d';
+import { save } from '../store.js?v=a23c12d';
+import { viewHeader } from '../ui/common.js?v=a23c12d';
+import { NEW_DOC_ROUTES } from './sales.js?v=a23c12d';
+import { rebillNotice } from './rebill.js?v=a23c12d';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=a23c12d';
+import { checklistBox } from './quote-card.js?v=a23c12d';
+import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=a23c12d';
+import { docColorPicker } from '../ui/doc-color.js?v=a23c12d';
+import { linesSection } from './invoice-lines.js?v=a23c12d';
 
 export function emptyLine() {
   return {
@@ -51,7 +52,8 @@ export function startDraft(arg) {
       issueDate: today(),
       dueDate: due,
       clientId: (ws.clients.some((c) => c.id === ui.presetClientId) && ui.presetClientId) || ws.clients[0]?.id || '__new',
-      newClient: { type: 'B2B', country: 'FR' },
+      // Particulier ou entreprise : demandé d'abord, sans réponse par défaut.
+      newClient: { type: '', country: 'FR' },
       lines: [emptyLine()],
       depositIds: [],
     };
@@ -149,12 +151,18 @@ const DUE_LABEL = { quote: 'Valable jusqu’au', order: 'Livraison prévue le', 
 export function totalsBlock() {
   const d = draftInvoiceData();
   const t = computeTotals(d, { franchise: (Boolean(d.client) && isVatExempt(d, ws.company)) || ws.company.vatRegime === 'franchise' });
+  // Franchise en base de TVA : un seul total, sans « HT » ni « TTC ».
+  const vatFree = ws.company.vatRegime === 'franchise' && !d.keepVat;
   return html`<table class="totals-table">
     <tbody>
-      <tr>
-        <td>Total HT</td>
-        <td class="num">${eur(t.totalHt)}</td>
-      </tr>
+      ${
+        vatFree
+          ? ''
+          : html`<tr>
+              <td>Total HT</td>
+              <td class="num">${eur(t.totalHt)}</td>
+            </tr>`
+      }
       ${t.vatBreakdown
         .filter((v) => v.vat)
         .map(
@@ -165,7 +173,7 @@ export function totalsBlock() {
             </tr>`,
         )}
       <tr class="grand">
-        <td>Total TTC</td>
+        <td>${vatFree ? (d.deposits.length ? 'Total' : 'Total à payer') : 'Total TTC'}</td>
         <td class="num">${eur(t.totalTtc)}</td>
       </tr>
       ${d.deposits.map(
@@ -225,22 +233,12 @@ export function viewInvoiceForm(arg) {
               ${ws.clients.map((c) => opt(c.id, c.name, d.clientId === c.id))}${opt('__new', '+ Nouveau client', d.clientId === '__new')}
             </select>`,
           )}
-          ${
-            d.clientId === '__new'
-              ? field(
-                  'Type de client',
-                  html`<select class="input" name="newClient.type" data-rerender>
-                    ${opt('B2B', 'Entreprise', nc.type !== 'B2C')}${opt('B2C', 'Particulier', nc.type === 'B2C')}
-                  </select>`,
-                )
-              : ''
-          }
         </div>
-        ${d.clientId !== '__new' && draftClient() ? clientEditBlock(d) : ''}
+        ${d.clientId === '__new' ? newClientType(nc) : ''} ${d.clientId !== '__new' && draftClient() ? clientEditBlock(d) : ''}
         ${
-          d.clientId === '__new'
+          d.clientId === '__new' && nc.type
             ? html`<div class="form-grid" style="margin-top:12px">
-                ${nc.type !== 'B2C' ? field('SIREN', html`<div style="display:flex;gap:8px"><input class="input" name="newClient.siren" inputmode="numeric" value="${nc.siren || ''}" /><button type="button" class="btn btn-secondary btn-sm" data-action="client-lookup">Remplir</button></div>`, { hint: 'Obligatoire pour une entreprise française.' }) : ''}
+                ${nc.type === 'B2B' ? field('SIREN', html`<div style="display:flex;gap:8px"><input class="input" name="newClient.siren" inputmode="numeric" value="${nc.siren || ''}" /><button type="button" class="btn btn-secondary btn-sm" data-action="client-lookup">Remplir</button></div>`, { hint: 'Obligatoire pour une entreprise française.' }) : ''}
                 ${field('Nom ou raison sociale', html`<input class="input" name="newClient.name" value="${nc.name || ''}" />`)}
                 ${field('Email (relances)', html`<input class="input" name="newClient.email" type="email" value="${nc.email || ''}" />`)}
                 ${field('Adresse', html`<input class="input" name="newClient.address" value="${nc.address || ''}" />`, { hint: 'Numéro et rue, code postal et ville.' })}
@@ -348,100 +346,7 @@ ${d.description || ''}</textarea>`,
             </div>`
           : ''
       }
-      <div class="form-section">
-        <h3 class="form-subsection-title">Lignes</h3>
-        <div class="table-scroll">
-          <table class="table lines-table cards-mobile">
-            <thead>
-              <tr>
-                <th style="width:38%">Désignation</th>
-                <th>Qté</th>
-                <th>Prix unitaire HT</th>
-                <th>Remise</th>
-                ${franchise ? '' : html`<th>TVA</th>`}
-                <th>Nature</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.lines.map(
-                (l, i) =>
-                  html`<tr>
-                    <td class="cards-full" data-label="Désignation">
-                      <input
-                        class="input"
-                        name="lines.${i}.label"
-                        list="catalog-list"
-                        autocomplete="off"
-                        aria-label="Désignation, ligne ${i + 1}"
-                        value="${l.label}"
-                        placeholder="Ex. : Accompagnement mars"
-                      />
-                      <textarea
-                        class="input line-description"
-                        name="lines.${i}.description"
-                        rows="2"
-                        maxlength="5000"
-                        aria-label="Description détaillée, ligne ${i + 1} (facultatif)"
-                        placeholder="Description détaillée (facultatif)"
-                      >
-${l.description || ''}</textarea>
-                    </td>
-                    <td style="width:80px" data-label="Quantité">
-                      <input
-                        class="input"
-                        name="lines.${i}.qty"
-                        aria-label="Quantité, ligne ${i + 1}"
-                        inputmode="decimal"
-                        value="${String(l.qty).replace('.', ',')}"
-                      />
-                    </td>
-                    <td style="width:130px" data-label="Prix unitaire HT">
-                      <input
-                        class="input"
-                        name="lines.${i}.priceText"
-                        aria-label="Prix unitaire HT, ligne ${i + 1}"
-                        inputmode="decimal"
-                        value="${l.priceText}"
-                        placeholder="0,00"
-                      />
-                    </td>
-                    <td style="width:90px" data-label="Remise (%)">
-                      <input
-                        class="input"
-                        name="lines.${i}.discountText"
-                        aria-label="Remise en %, ligne ${i + 1}"
-                        inputmode="decimal"
-                        value="${l.discountText ?? ''}"
-                        placeholder="0 %"
-                      />
-                    </td>
-                    ${
-                      franchise
-                        ? ''
-                        : html`<td style="width:100px" data-label="TVA">
-                            <select class="input" name="lines.${i}.vatRateBp" aria-label="TVA, ligne ${i + 1}">
-                              ${VAT_RATES_BP.map((r) => opt(r, pct(r), l.vatRateBp === r))}
-                            </select>
-                          </td>`
-                    }
-                    <td style="width:120px" data-label="Nature">
-                      <select class="input" name="lines.${i}.nature" aria-label="Nature, ligne ${i + 1}">
-                        ${opt('services', 'Service', l.nature === 'services')}${opt('biens', 'Bien', l.nature === 'biens')}
-                      </select>
-                    </td>
-                    <td style="width:44px" class="cards-action">
-                      ${d.lines.length > 1 ? html`<button type="button" class="btn-icon" data-action="line-remove" data-index="${i}" aria-label="Supprimer la ligne">${raw(ICONS.close)}</button>` : ''}
-                    </td>
-                  </tr>`,
-              )}
-            </tbody>
-          </table>
-        </div>
-        <datalist id="catalog-list">${(ws.company.catalog || []).map((c) => html`<option value="${c.label}"></option>`)}</datalist>
-        <button type="button" class="btn btn-secondary btn-sm" data-action="line-add" style="margin-top:10px">+ Ajouter une ligne</button>
-        ${(ws.company.catalog || []).length ? '' : html`<p class="form-hint">Astuce : enregistrez vos prestations habituelles dans <a href="#/parametres/catalogue">Paramètres › Prestations et articles</a> pour les retrouver ici avec leur prix.</p>`}
-      </div>
+      ${linesSection(d, { franchise })}
       <div id="totals">${totalsBlock()}</div>
       ${checklistBox(draftInvoiceData())}
       ${franchise ? html`<p class="form-hint">Mention ajoutée automatiquement : « TVA non applicable, art. 293 B du CGI ».</p>` : ''}
@@ -452,6 +357,18 @@ ${l.description || ''}</textarea>
         <button type="button" class="btn-link" data-action="invoice-cancel">Annuler</button>
       </div>
     </form>`;
+}
+
+/** Nouveau client : particulier ou entreprise, à choisir avant le reste de la fiche (SIREN pour une entreprise). */
+function newClientType(nc) {
+  const choice = (value, label) =>
+    html`<label class="choice-card"
+      ><input type="radio" name="newClient.type" value="${value}" data-rerender ${nc.type === value ? raw('checked') : ''} />${label}</label
+    >`;
+  return html`<fieldset class="choice-group" style="margin-top:12px">
+    <legend>Ce client est :</legend>
+    <div class="choice-cards">${choice('B2C', 'Un particulier')}${choice('B2B', 'Une entreprise ou un professionnel')}</div>
+  </fieldset>`;
 }
 
 /** Fiche du client choisi, modifiable sans quitter la facture ; ouverte d'office s'il lui manque une mention. */
@@ -511,8 +428,9 @@ export function persistDraft() {
   }
   const data = draftInvoiceData();
   if (d.clientId === '__new') {
-    if (!data.client.name?.trim()) {
-      d.issues = [{ message: 'Le nom du client est manquant.', field: 'client.name' }];
+    const problem = newClientProblem(data.client);
+    if (problem) {
+      d.issues = [problem];
       d.focusIssues = true;
       return null;
     }

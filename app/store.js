@@ -2,9 +2,10 @@
  * Préférences, thème, enregistrement (démonstration ou base), notifications, erreurs inattendues.
  */
 
-import { Workspace } from '../core/workspace.js?v=c32d147';
-import { getDemo, setDemo } from './demo-store.js?v=c32d147';
-import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=c32d147';
+import { Workspace } from '../core/workspace.js?v=a23c12d';
+import { frenchError } from '../core/errors.js?v=a23c12d';
+import { getDemo, setDemo } from './demo-store.js?v=a23c12d';
+import { CONTACT_EMAIL, PREFS_KEY, THEME_KEY, cloudState, setWs, ui, ws } from './state.js?v=a23c12d';
 
 // ------------------------------------------------------------------ préférences, thème, stockage
 
@@ -91,20 +92,32 @@ export async function whenSaved(timeoutMs = 20000) {
   }
 }
 
-/** Même implémentation que showToast() de Nexus RH (empilement, apparition, retrait après 3 s). */
+/**
+ * Notification (même présentation que showToast() de Nexus RH). Un succès disparaît après 3 s. Une
+ * erreur est annoncée tout de suite aux lecteurs d'écran (role="alert"), toujours en français (les
+ * messages techniques anglais sont traduits, core/errors.js), reste 12 s et se ferme par un bouton.
+ */
 export function toast(message, error = false) {
   const el = document.createElement('div');
   el.className = `toast toast-${error ? 'error' : 'success'}`;
-  el.textContent = message;
+  const text = error ? frenchError(message) : String(message ?? '');
+  const close = () => {
+    el.classList.remove('visible');
+    setTimeout(() => el.remove(), 300);
+  };
+  if (error) {
+    el.setAttribute('role', 'alert');
+    const span = document.createElement('span');
+    span.textContent = text;
+    // Bouton sans texte (croix dessinée en CSS) : le texte de la notification reste le seul message.
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'toast-close' });
+    btn.setAttribute('aria-label', 'Fermer la notification');
+    btn.addEventListener('click', close);
+    el.append(span, btn);
+  } else el.textContent = text;
   document.getElementById('toast-root').appendChild(el);
   setTimeout(() => el.classList.add('visible'), 10);
-  setTimeout(
-    () => {
-      el.classList.remove('visible');
-      setTimeout(() => el.remove(), 300);
-    },
-    error ? 6000 : 3000, // un message d'erreur reste le temps d'être lu
-  );
+  setTimeout(close, error ? 12000 : 3000);
 }
 
 // Le module principal s'est exécuté : la garde de démarrage (boot.js) n'a rien à afficher.

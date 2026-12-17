@@ -4,10 +4,10 @@
  * émise : réglage « docColors » de l'entreprise (merge_structure_settings), la pièce figée ne change pas.
  */
 
-import { docColor, isDocColor, storeIssuedColor } from '../../core/doc-colors.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { canStoreDocColors, ui, ws } from '../state.js?v=c32d147';
-import { save, toast } from '../store.js?v=c32d147';
+import { docColor, isDocColor, storeIssuedColor } from '../../core/doc-colors.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { canStoreDocColors, ui, ws } from '../state.js?v=a23c12d';
+import { save, toast } from '../store.js?v=a23c12d';
 
 /** Change la couleur de la pièce ; vrai si elle a changé. */
 export function setPieceColor(id, colorId) {

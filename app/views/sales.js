@@ -3,20 +3,48 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=c32d147';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=c32d147';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=c32d147';
-import { field, html, opt, raw } from '../html.js?v=c32d147';
-import { ICONS } from '../icons.js?v=c32d147';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=c32d147';
-import { save, toast } from '../store.js?v=c32d147';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=c32d147';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=c32d147';
-import { viewInvoiceForm } from './invoice-form.js?v=c32d147';
-import { viewInvoice } from './sales-doc.js?v=c32d147';
-import { quoteBadge, quoteStatusOf } from './quote-card.js?v=c32d147';
-import { depositCard } from './deposit.js?v=c32d147';
-import { viewTime } from './pilotage.js?v=c32d147';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=a23c12d';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=a23c12d';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=a23c12d';
+import { field, html, opt, raw } from '../html.js?v=a23c12d';
+import { ICONS } from '../icons.js?v=a23c12d';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=a23c12d';
+import { save, toast } from '../store.js?v=a23c12d';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=a23c12d';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=a23c12d';
+import { viewInvoiceForm } from './invoice-form.js?v=a23c12d';
+import { viewInvoice } from './sales-doc.js?v=a23c12d';
+import { quoteBadge, quoteStatusOf } from './quote-card.js?v=a23c12d';
+import { depositCard } from './deposit.js?v=a23c12d';
+
+/** Encadré « plateforme agréée » lu une fois : replié ensuite sur téléphone (choix gardé sur l'appareil). */
+export const DEPOSIT_READ_KEY = 'nexus_depot_lu';
+const depositRead = () => {
+  try {
+    return localStorage.getItem(DEPOSIT_READ_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Sur téléphone, l'encadré « plateforme agréée » se replie derrière son titre (bouton) ; « Compris »
+ * le replie et le garde replié aux visites suivantes. Sur ordinateur, il reste affiché en entier.
+ */
+function depositFold(card) {
+  if (!card) return '';
+  const folded = ui.depositOpen === undefined ? depositRead() : !ui.depositOpen;
+  return html`<div class="fold-mobile${folded ? ' is-folded' : ''}">
+    <button type="button" class="fold-toggle" data-action="deposit-fold" aria-expanded="${String(!folded)}" aria-controls="deposit-fold-body">
+      <span>Plateforme agréée : transmettre vos factures</span><span aria-hidden="true">${folded ? '▸' : '▾'}</span>
+    </button>
+    <div id="deposit-fold-body" class="fold-body">
+      ${card}
+      <button type="button" class="btn btn-secondary btn-sm fold-done" data-action="deposit-read">Compris, replier</button>
+    </div>
+  </div>`;
+}
+import { viewTime } from './pilotage.js?v=a23c12d';
 
 export { viewInvoice };
 
@@ -157,7 +185,7 @@ export function viewSales(arg) {
           </div>`,
       )}
     </div>
-    ${salesTabs(tab)} ${tab === 'factures' ? depositCard() : ''} ${ordersTab ? ordersIntro(ordersOk) : ''}
+    ${salesTabs(tab)} ${tab === 'factures' ? depositFold(depositCard()) : ''} ${ordersTab ? ordersIntro(ordersOk) : ''}
     ${
       quotesTab
         ? html`<div class="quote-filter" style="display:flex;gap:8px;align-items:center;margin-bottom:12px">

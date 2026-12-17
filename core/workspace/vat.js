@@ -3,9 +3,9 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=c32d147';
-import { sum } from '../money.js?v=c32d147';
-import { isCommercial } from '../invoices.js?v=c32d147';
+import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=a23c12d';
+import { sum } from '../money.js?v=a23c12d';
+import { isCommercial } from '../invoices.js?v=a23c12d';
 
 export const vatMethods = {
   /** Déclarations déjà validées (conservées dans les paramètres de la structure). */

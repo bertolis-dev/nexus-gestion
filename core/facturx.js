@@ -7,23 +7,24 @@
  * scripts/validate-einvoice.mjs ; le navigateur lui passe les copies locales de app/vendor/.
  */
 
-import { issuerName } from './invoices.js?v=c32d147';
+import { issuerName } from './invoices.js?v=a23c12d';
 import {
   descriptionPoints,
   docDate,
   docLabels,
   docLang,
   docMoney,
-  docQty,
   docRate,
+  isFranchiseDoc,
   legalFormLine,
   lineDiscount,
   natureLine,
   printedMentions,
-} from './doc-i18n.js?v=c32d147';
-import { identificationLine, issuerNameParts } from './company-identity.js?v=c32d147';
-import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=c32d147';
-import { DEFAULT_DOC_COLOR, pdfColors } from './doc-colors.js?v=c32d147';
+} from './doc-i18n.js?v=a23c12d';
+import { identificationLine, issuerNameParts } from './company-identity.js?v=a23c12d';
+import { WITHDRAWAL_FORM, offPremises } from './quote-terms.js?v=a23c12d';
+import { DEFAULT_DOC_COLOR, pdfColors } from './doc-colors.js?v=a23c12d';
+import { qtyWithUnit } from './units.js?v=a23c12d';
 
 export const FACTURX_FILE_NAME = 'factur-x.xml';
 const FX_NS = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
@@ -118,7 +119,9 @@ export async function buildFacturXPdf({
   const client = invoice.client || {};
   // Langue de la pièce (fiche client ou choix sur la pièce) : libellés, montants et mentions traduits.
   const lang = docLang(invoice);
-  const L = docLabels(lang);
+  // Franchise en base de TVA : ni « HT » ni « TTC » (« Prix unitaire », « Total », « Total à payer »).
+  const franchise = isFranchiseDoc(invoice, issuer);
+  const L = docLabels(lang, { franchise });
   const money = (cents) => docMoney(cents, lang);
   const frDate = docDate;
   const rate = (bp) => docRate(bp, lang);
@@ -274,6 +277,8 @@ export async function buildFacturXPdf({
   const cols = { label: M + 8, qty: 365, price: 440, vat: 482, total: right - 8 };
   const exempt = noPrices || invoice.totals?.vatBreakdown?.every((r) => r.rateBp === 0);
   const qtyX = noPrices ? cols.total : cols.qty;
+  // Place laissée à la quantité et à son unité (« 12,5 semaines ») : la désignation s'arrête avant.
+  const qtyW = Math.max(40, ...(invoice.lines || []).map((l) => width(qtyWithUnit(l, lang), 9.5) + 10));
   function tableHeader() {
     page.drawRectangle({ x: M, y: y - 20, width: right - M, height: 20, color: color(MAIN) });
     const h = { size: 9, font: bold, c: [1, 1, 1] };
@@ -288,7 +293,7 @@ export async function buildFacturXPdf({
   inTable = true;
   tableHeader();
   for (const l of invoice.lines || []) {
-    const labelLines = wrap(l.label, 9.5, cols.qty - cols.label - 50);
+    const labelLines = wrap(l.label, 9.5, cols.qty - cols.label - (noPrices ? 50 : qtyW));
     // Remise de la ligne : mention obligatoire (C. com. art. L.441-9), sous la désignation.
     if (l.discountBp && !noPrices) labelLines.push(lineDiscount(l, lang));
     // Description détaillée sous la désignation : toute la largeur du tableau, page suivante si besoin.
@@ -299,7 +304,7 @@ export async function buildFacturXPdf({
     const qtyMilli = Math.round(Number(l.qty) * 1000);
     const gross = Math.round((qtyMilli * l.unitPrice) / 1000);
     const ht = gross - Math.round((gross * (l.discountBp || 0)) / 10000);
-    text(docQty(l.qty, lang), qtyX, y, { size: 9.5, align: 'right' });
+    text(qtyWithUnit(l, lang), qtyX, y, { size: 9.5, align: 'right' });
     if (!noPrices) text(money(l.unitPrice), cols.price, y, { size: 9.5, align: 'right' });
     if (!exempt) text(rate(l.vatRateBp), cols.vat, y, { size: 9.5, align: 'right' });
     if (!noPrices) text(money(ht), cols.total, y, { size: 9.5, align: 'right' });
@@ -316,10 +321,11 @@ export async function buildFacturXPdf({
   inTable = false;
   // ---- totaux
   const t = invoice.totals || {};
-  const rows = [[L.totalHt, money(t.totalHt || 0)]];
-  if (!exempt) for (const r of t.vatBreakdown || []) rows.push([L.vatOn(rate(r.rateBp), money(r.base)), money(r.vat)]);
+  // Franchise : un seul total (pas de « Total HT » suivi du même montant), précédé des acomptes déduits.
+  const rows = franchise ? [] : [[L.totalHt, money(t.totalHt || 0)]];
+  if (!exempt && !franchise) for (const r of t.vatBreakdown || []) rows.push([L.vatOn(rate(r.rateBp), money(r.base)), money(r.vat)]);
   // Sans acompte déduit, le total TTC n'est écrit qu'une fois : en gras, sur la dernière ligne.
-  if (t.depositsDeducted) rows.push([L.totalTtc, money(t.totalTtc || 0)], [L.depositsPaid, money(-t.depositsDeducted)]);
+  if (t.depositsDeducted) rows.push([franchise ? L.totalHt : L.totalTtc, money(t.totalTtc || 0)], [L.depositsPaid, money(-t.depositsDeducted)]);
   if (noPrices) y -= 10;
   else {
     ensure(rows.length * 15 + 40);

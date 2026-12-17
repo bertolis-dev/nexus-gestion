@@ -25,6 +25,15 @@
 .onboarding-steps span.done {
   background: var(--landing-gold-500);
 }
+/* Récapitulatif « Vous êtes : … » avant de terminer l'assistant. */
+.onboarding-summary {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
 /* Groupe de boutons radio : fieldset sans cadre, légende présentée comme une étiquette de champ. */
 .choice-group {
   border: 0;
@@ -544,11 +553,15 @@
 .skip-link:focus {
   top: 8px;
 }
-/* Titre qui reçoit le focus à chaque écran : pas de cadre à la souris, cadre visible au clavier. */
-#view-root h1:focus {
+/*
+ * Titre qui reçoit le focus par programme à chaque écran (tabindex="-1", annoncé aux lecteurs
+ * d'écran) : jamais de cadre, ni à la souris ni après une touche du clavier — il ne se rejoint pas
+ * avec Tab, le cadre n'indiquerait rien d'actionnable. Même règle pour les autres titres de panneau.
+ */
+:is(h1, h2, h3)[tabindex='-1']:focus,
+:is(h1, h2, h3)[tabindex='-1']:focus-visible {
   outline: none;
 }
-#view-root h1:focus-visible,
 tr[data-href]:focus-visible,
 .search-result-item:focus {
   outline: 2px solid var(--color-primary);
@@ -1746,6 +1759,11 @@ tr[data-href]:focus-visible,
 .pos-vat dd {
   margin: 0;
 }
+.pos-vat-mention {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
 .pos-total {
   display: flex;
   justify-content: space-between;
@@ -1863,6 +1881,10 @@ tr[data-href]:focus-visible,
 .pos-ticket-foot,
 .pos-ticket-test {
   text-align: center;
+}
+.pos-ticket-mention {
+  text-align: center;
+  font-size: 12px;
 }
 .pos-ticket-test {
   font-weight: 700;
@@ -4461,4 +4483,81 @@ form.card > .issues-box + .form-section > .form-subsection-title {
 }
 .doc-color-card {
   margin-bottom: 16px;
+}
+/* Notification d'erreur : reste à l'écran, bouton Fermer (croix dessinée, sans texte). */
+.toast-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: min(480px, calc(100vw - 48px));
+}
+.toast-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: -4px -8px -4px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: auto; /* la zone des notifications laisse passer les clics, sauf sur ce bouton */
+}
+.toast-close::before {
+  content: '×';
+}
+.toast-close:hover,
+.toast-close:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+}
+/* Synchronisation hors connexion : attente, pas une erreur. */
+.sync-status.sync-offline {
+  background: var(--color-warning-soft, #fef3c7);
+  color: var(--color-text);
+}
+.sync-status.sync-offline::before {
+  background: var(--color-warning, #d97706);
+}
+
+/* Encadré repliable sur téléphone (« plateforme agréée » de l'écran Factures) : affiché en entier sur ordinateur. */
+.fold-toggle,
+.fold-done {
+  display: none;
+}
+@media (max-width: 860px) {
+  .fold-mobile {
+    margin-bottom: 14px;
+  }
+  .fold-toggle {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 10px);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .fold-mobile:not(.is-folded) .fold-toggle {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .fold-mobile.is-folded .fold-body {
+    display: none;
+  }
+  .fold-body > .card {
+    margin-bottom: 8px !important;
+  }
+  .fold-done {
+    display: inline-flex;
+  }
 }

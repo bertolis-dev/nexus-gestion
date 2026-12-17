@@ -130,8 +130,26 @@ const LABELS = {
   },
 };
 
-/** Libellés d'une langue ('fr' par défaut). */
-export const docLabels = (lang) => LABELS[lang] || LABELS.fr;
+/**
+ * Entreprise en franchise en base de TVA (art. 293 B du CGI) : ni « HT » ni « TTC » sur la pièce, qui
+ * ne porte aucune TVA. Libellés neutres (« Prix unitaire », « Total », « Total à payer »).
+ */
+const FRANCHISE_LABELS = {
+  fr: { unitPrice: 'Prix unitaire', totalHt: 'Total', totalTtc: 'Total à payer' },
+  en: { unitPrice: 'Unit price', totalHt: 'Total', totalTtc: 'Total due' },
+};
+
+/** Libellés d'une langue ('fr' par défaut) ; `franchise` : libellés sans HT ni TTC. */
+export function docLabels(lang, { franchise = false } = {}) {
+  const base = LABELS[lang] || LABELS.fr;
+  return franchise ? { ...base, ...(FRANCHISE_LABELS[lang] || FRANCHISE_LABELS.fr) } : base;
+}
+
+/**
+ * Pièce d'une entreprise en franchise de TVA : émetteur figé de la pièce émise (sinon l'entreprise),
+ * sauf l'avoir d'une facture d'avant la franchise, qui reprend sa TVA (keepVat).
+ */
+export const isFranchiseDoc = (inv, company) => ((inv?.status === 'issued' && inv.issuer) || company)?.vatRegime === 'franchise' && !inv?.keepVat;
 
 /** Montant en centimes : « 1 234,56 € » en français, « €1,234.56 » en anglais. */
 export function docMoney(cents, lang = 'fr') {

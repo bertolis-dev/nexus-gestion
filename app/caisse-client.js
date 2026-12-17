@@ -5,8 +5,8 @@
  * ou à défaut par l'événement « storage » de localStorage.
  */
 
-import { html } from './html.js?v=c32d147';
-import { DISPLAY_CHANNEL, DISPLAY_KEY } from './caisse-display.js?v=c32d147';
+import { html } from './html.js?v=a23c12d';
+import { DISPLAY_CHANNEL, DISPLAY_KEY } from './caisse-display.js?v=a23c12d';
 
 const root = document.getElementById('pos-display');
 const eur = (c) =>

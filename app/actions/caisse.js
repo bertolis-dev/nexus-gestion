@@ -4,22 +4,23 @@
  * en plusieurs fois, fidélité et écran client : caisse-plus.js ; clavier : caisse-keys.js.
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=c32d147';
-import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=c32d147';
-import { saveCatalogItem } from '../../core/catalog.js?v=c32d147';
-import { parseEuros } from '../../core/money.js?v=c32d147';
-import * as caisse from '../caisse-cloud.js?v=c32d147';
-import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=c32d147';
-import { render } from '../render.js?v=c32d147';
-import { cloudState, ui, ws } from '../state.js?v=c32d147';
-import { save, toast } from '../store.js?v=c32d147';
-import { searchCatalog } from '../views/caisse.js?v=c32d147';
-import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=c32d147';
-import { keepSnapshot } from '../caisse-snapshot.js?v=c32d147';
-import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=c32d147';
-import { submitReturn } from './caisse-retour.js?v=c32d147';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=c32d147';
-import { pendingCloseMessage } from '../../core/workspace/pos.js?v=c32d147';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=a23c12d';
+import { addToCart, cartTotals, cashStatus, newCart, removeLine, setDiscount, setQty } from '../../core/pos/cart.js?v=a23c12d';
+import { saveCatalogItem } from '../../core/catalog.js?v=a23c12d';
+import { parseEuros } from '../../core/money.js?v=a23c12d';
+import * as caisse from '../caisse-cloud.js?v=a23c12d';
+import { cartLocked, isPosManager, keepCart, newSaleRef, parkedCarts, posRegister, posState, saveParked, useRegister } from '../caisse-state.js?v=a23c12d';
+import { render } from '../render.js?v=a23c12d';
+import { cloudState, ui, ws } from '../state.js?v=a23c12d';
+import { save, toast } from '../store.js?v=a23c12d';
+import { searchCatalog } from '../views/caisse.js?v=a23c12d';
+import { afterSale, beforeShow, loyaltyRequest, loyaltyScan, onPartialCard } from './caisse-plus.js?v=a23c12d';
+import { keepSnapshot } from '../caisse-snapshot.js?v=a23c12d';
+import { isOffline, queueAfterError, queueSale, shouldQueue, waitingSales } from '../caisse-offline.js?v=a23c12d';
+import { submitReturn } from './caisse-retour.js?v=a23c12d';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=a23c12d';
+import { pendingCloseMessage } from '../../core/workspace/pos.js?v=a23c12d';
+import { newClientProblem } from '../../core/clients.js?v=a23c12d';
 
 const POLL_MS = 1500;
 const nowIso = () => new Date().toISOString();
@@ -487,8 +488,22 @@ export async function caisseSubmit(kind, f, fd, form) {
   }
   if (kind === 'pos-return') return submitReturn(f, fd, form);
   if (kind === 'pos-invoice') {
+    const saleId = form.dataset.id;
+    // Nouveau client créé sur place (aucun client enregistré, ou « + Nouveau client » choisi).
+    if (!ws.clients.length || f.clientId === '__new') {
+      const data = { type: f.type || '', name: (f.name || '').trim(), address: (f.address || '').trim(), country: 'FR' };
+      if (data.type === 'B2B') data.siren = (f.siren || '').replace(/\s/g, '');
+      const problem = newClientProblem(data);
+      if (problem) {
+        ui.posInvoice = { ...f, saleId, clientId: f.clientId || '__new', error: problem.message };
+        render();
+        return true;
+      }
+      f.clientId = ws.saveClient(data).id;
+    }
     try {
-      const draft = ws.invoiceFromSale(form.dataset.id, f.clientId, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }));
+      const draft = ws.invoiceFromSale(saleId, f.clientId, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }));
+      ui.posInvoice = null;
       save();
       if (!ui.demo) await caisse.linkInvoice(form.dataset.id, draft.id);
       ui.draft = null;
@@ -539,6 +554,15 @@ export function caisseInput(e) {
 
 export function caisseChange(e) {
   const t = e.target;
+  // Facture sur ticket : client existant ou nouveau (particulier / entreprise), saisie conservée.
+  if (t.matches?.('[data-pos-invoice]') && t.form) {
+    const saleId = t.form.dataset.id;
+    const prev = ui.posInvoice?.saleId === saleId ? ui.posInvoice : {};
+    ui.posInvoice = { ...prev, ...Object.fromEntries(new FormData(t.form)), saleId, error: '' };
+    ui.focusTarget = `[data-pos-invoice="${t.dataset.posInvoice}"]${t.type === 'radio' ? `[value="${CSS.escape(t.value)}"]` : ''}`;
+    render();
+    return true;
+  }
   const st = posState();
   try {
     if (t.matches?.('[data-pos-qty]')) setQty(st.cart, Number(t.dataset.posQty), t.value);

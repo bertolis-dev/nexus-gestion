@@ -4,7 +4,7 @@
  * factures déposées sont marquées « Déposée » (cycle de vie, voir lifecycle.js).
  */
 
-import { isCommercial } from './invoices.js?v=c32d147';
+import { isCommercial } from './invoices.js?v=a23c12d';
 
 export const PLATFORMS = {
   qonto: 'Qonto',
@@ -14,10 +14,28 @@ export const PLATFORMS = {
   autre: 'Autre plateforme agréée',
 };
 
-/** Factures émises (factures, avoirs, acomptes) pas encore déposées, dans l'ordre de numérotation. */
+/**
+ * Vente concernée par la facturation électronique (dépôt sur la plateforme agréée) : facture à un client
+ * professionnel établi en France. Les ventes aux particuliers (B2C) et à l'étranger (export, clients
+ * européens) ne passent pas par la plateforme : elles relèveront de l'e-reporting (transmission des
+ * montants, pas de la facture).
+ */
+export function isEInvoicingSale(inv) {
+  const c = inv?.client || {};
+  return c.type !== 'B2C' && String(c.country || 'FR').toUpperCase() === 'FR';
+}
+
+/** Phrase courte affichée sur les ventes hors facturation électronique. */
+export const EREPORTING_NOTE =
+  'Vente à un particulier ou à l’étranger : pas de dépôt sur la plateforme agréée ; elle relèvera de l’e-reporting (transmission des montants seulement).';
+
+/**
+ * Factures émises (factures, avoirs, acomptes) à des clients professionnels français, pas encore
+ * déposées, dans l'ordre de numérotation.
+ */
 export function depositCandidates(book) {
   return book.invoices
-    .filter((i) => i.status === 'issued' && !isCommercial(i) && !(book.lifecycle[i.id] || []).some((e) => e.status === 'deposee'))
+    .filter((i) => i.status === 'issued' && !isCommercial(i) && isEInvoicingSale(i) && !(book.lifecycle[i.id] || []).some((e) => e.status === 'deposee'))
     .sort((a, b) => (a.number || '').localeCompare(b.number || ''));
 }
 
@@ -29,6 +47,7 @@ export const depositMethods = {
     for (const id of ids) {
       const inv = this.book.get(id);
       if (inv.status !== 'issued' || isCommercial(inv)) throw new Error('Seule une facture émise se dépose.');
+      if (!isEInvoicingSale(inv)) throw new Error('Seules les factures à des clients professionnels français se déposent sur la plateforme agréée.');
       const events = (this.book.lifecycle[id] ||= []);
       if (events.some((e) => e.status === 'deposee')) continue;
       // Toujours ajouté en fin de liste, même après un statut final (voir currentStatus) : une insertion
