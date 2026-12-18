@@ -6,8 +6,8 @@
  * fonctions pures y lisent les liens (orderRef, deliveryRefs, orderLine) et préparent les brouillons.
  */
 
-import { InvoiceError } from './invoices.js?v=6eebe11';
-import { inheritedColor } from './doc-colors.js?v=6eebe11';
+import { InvoiceError } from './invoices.js?v=ea23db2';
+import { inheritedColor } from './doc-colors.js?v=ea23db2';
 
 /** Sens d'un bon de commande : reçu du client (sa commande) ou émis par l'entreprise (confirmation). */
 export const ORDER_DIRECTIONS = { received: 'Reçu du client', issued: 'Émis (confirmation de commande)' };

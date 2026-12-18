@@ -4,11 +4,11 @@
  * Méthodes reprises par microMethods (core/workspace/micro.js).
  */
 
-import { divRound, sum } from '../money.js?v=6eebe11';
-import { lineHt } from '../invoices.js?v=6eebe11';
-import { htByNature } from '../pos/sale.js?v=6eebe11';
-import { categoryById } from '../pcg.js?v=6eebe11';
-import { cancelledEntryIds, paymentModeLabel } from './payments.js?v=6eebe11';
+import { divRound, sum } from '../money.js?v=ea23db2';
+import { lineHt } from '../invoices.js?v=ea23db2';
+import { htByNature } from '../pos/sale.js?v=ea23db2';
+import { categoryById } from '../pcg.js?v=ea23db2';
+import { cancelledEntryIds, paymentModeLabel } from './payments.js?v=ea23db2';
 
 /** Libellés des modes de règlement de la caisse. */
 export const POS_METHOD_LABELS = { cash: 'Espèces', card: 'Carte bancaire', cheque: 'Chèque', voucher: 'Titre-restaurant' };

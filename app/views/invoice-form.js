@@ -2,23 +2,23 @@
  * Écran « invoice-form ».
  */
 
-import { computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=6eebe11';
-import { newClientProblem } from '../../core/clients.js?v=6eebe11';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=6eebe11';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=6eebe11';
-import { parseEuros } from '../../core/money.js?v=6eebe11';
-import { field, html, opt, raw } from '../html.js?v=6eebe11';
-import { issueLink } from '../render.js?v=6eebe11';
-import { eur, pct, today, ui, ws } from '../state.js?v=6eebe11';
-import { save } from '../store.js?v=6eebe11';
-import { viewHeader } from '../ui/common.js?v=6eebe11';
-import { NEW_DOC_ROUTES } from './sales.js?v=6eebe11';
-import { rebillNotice } from './rebill.js?v=6eebe11';
-import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=6eebe11';
-import { checklistBox } from './quote-card.js?v=6eebe11';
-import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=6eebe11';
-import { docColorPicker } from '../ui/doc-color.js?v=6eebe11';
-import { linesSection } from './invoice-lines.js?v=6eebe11';
+import { computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=ea23db2';
+import { newClientProblem } from '../../core/clients.js?v=ea23db2';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=ea23db2';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=ea23db2';
+import { parseEuros } from '../../core/money.js?v=ea23db2';
+import { field, html, opt, raw } from '../html.js?v=ea23db2';
+import { issueLink } from '../render.js?v=ea23db2';
+import { eur, pct, today, ui, ws } from '../state.js?v=ea23db2';
+import { save } from '../store.js?v=ea23db2';
+import { viewHeader } from '../ui/common.js?v=ea23db2';
+import { NEW_DOC_ROUTES } from './sales.js?v=ea23db2';
+import { rebillNotice } from './rebill.js?v=ea23db2';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=ea23db2';
+import { checklistBox } from './quote-card.js?v=ea23db2';
+import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=ea23db2';
+import { docColorPicker } from '../ui/doc-color.js?v=ea23db2';
+import { linesSection } from './invoice-lines.js?v=ea23db2';
 
 export function emptyLine() {
   return {
@@ -378,7 +378,7 @@ export function clientEditBlock(d) {
   const e = { ...c, ...(d.clientEdit || {}) };
   const missing = d.issues?.some((i) => i.field?.startsWith('client.'));
   return html`<details class="client-edit" style="margin-top:12px" ${missing ? raw('open') : ''}>
-    <summary style="cursor:pointer;font-size:14px;color:var(--color-primary)">
+    <summary style="cursor:pointer;font-size:14px;color:var(--color-primary-text)">
       ${missing ? 'Compléter la fiche de ce client' : 'Modifier la fiche de ce client'}
     </summary>
     <div class="form-grid" style="margin-top:12px">

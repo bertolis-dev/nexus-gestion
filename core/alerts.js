@@ -16,8 +16,8 @@
  * Mêmes sections et mêmes phrases que courriel.message_alertes (aperçu identique à l'e-mail).
  */
 
-import { nonReglees, planning } from './obligations/planning.js?v=6eebe11';
-import { parseEuros } from './money.js?v=6eebe11';
+import { nonReglees, planning } from './obligations/planning.js?v=ea23db2';
+import { parseEuros } from './money.js?v=ea23db2';
 
 export class AlertError extends Error {}
 

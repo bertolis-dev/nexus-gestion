@@ -2,25 +2,25 @@
  * Écran « sales ».
  */
 
-import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=6eebe11';
-import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=6eebe11';
-import { LIFECYCLE } from '../../core/lifecycle.js?v=6eebe11';
-import { lookupSiren } from '../company-lookup.js?v=6eebe11';
-import { render } from '../render.js?v=6eebe11';
-import * as cloud from '../cloud.js?v=6eebe11';
-import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=6eebe11';
-import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=6eebe11';
-import { explainEmailError, sendLimitReached } from '../email-errors.js?v=6eebe11';
-import { download, save, toast, whenSaved } from '../store.js?v=6eebe11';
-import { isUnconfirmed } from '../sync-ui.js?v=6eebe11';
+import { buildCii, checkEn16931, ciiFileName } from '../../core/einvoice.js?v=ea23db2';
+import { InvoiceError, defaultDueDate, isCommercial, isValidSiren } from '../../core/invoices.js?v=ea23db2';
+import { LIFECYCLE } from '../../core/lifecycle.js?v=ea23db2';
+import { lookupSiren } from '../company-lookup.js?v=ea23db2';
+import { render } from '../render.js?v=ea23db2';
+import * as cloud from '../cloud.js?v=ea23db2';
+import { canValidate, cloudState, eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
+import { invoiceEmail, reminderMessage } from '../../core/reminders.js?v=ea23db2';
+import { explainEmailError, sendLimitReached } from '../email-errors.js?v=ea23db2';
+import { download, save, toast, whenSaved } from '../store.js?v=ea23db2';
+import { isUnconfirmed } from '../sync-ui.js?v=ea23db2';
 
 // Réponse du serveur quand l'envoi d'e-mails n'est pas configuré (ou fonction absente sur une ancienne base).
 const NOT_CONFIGURED = /pas encore configuré|could not find the function|PGRST202/i;
-import { emptyLine, persistDraft } from '../views/invoice-form.js?v=6eebe11';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=6eebe11';
-import { depositCandidates } from '../../core/deposit.js?v=6eebe11';
-import { createZip } from '../../core/zip.js?v=6eebe11';
-import { sendQuote } from './devis.js?v=6eebe11';
+import { emptyLine, persistDraft } from '../views/invoice-form.js?v=ea23db2';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=ea23db2';
+import { depositCandidates } from '../../core/deposit.js?v=ea23db2';
+import { createZip } from '../../core/zip.js?v=ea23db2';
+import { sendQuote } from './devis.js?v=ea23db2';
 
 /**
  * Justificatif de la dépense refacturée, joint au PDF si demandé sur la facture (mode connecté : la

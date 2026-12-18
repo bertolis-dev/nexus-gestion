@@ -3,8 +3,8 @@
  * fiche créée à partir des réponses de l'assistant d'installation (§3.1).
  */
 
-import { firstFiscalYear } from './dates.js?v=6eebe11';
-import { registrationFromProfession } from './company-identity.js?v=6eebe11';
+import { firstFiscalYear } from './dates.js?v=ea23db2';
+import { registrationFromProfession } from './company-identity.js?v=ea23db2';
 
 /** Formes juridiques prises en charge par Nexus Gestion (contrôlées aussi en base). */
 export const SUPPORTED_LEGAL_FORMS = ['EI', 'EURL', 'SARL', 'SAS', 'SASU'];

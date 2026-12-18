@@ -6,7 +6,7 @@
  * garde qu'un paiement confirmé par vente).
  */
 
-import { sum } from '../money.js?v=6eebe11';
+import { sum } from '../money.js?v=ea23db2';
 
 export class PaymentError extends Error {}
 

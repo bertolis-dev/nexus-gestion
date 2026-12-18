@@ -5,11 +5,11 @@
  * client_portal / accept_quote de la base (migration 0034), jamais dans une adresse ni un journal.
  */
 
-import { publicRpc as rpc } from './public-rpc.js?v=6eebe11';
-import { html } from './html.js?v=6eebe11';
-import { formatEuros } from '../core/money.js?v=6eebe11';
-import { invoicePaymentQr } from '../core/epc.js?v=6eebe11';
-import { qrSvg } from './ui/qr.js?v=6eebe11';
+import { publicRpc as rpc } from './public-rpc.js?v=ea23db2';
+import { html } from './html.js?v=ea23db2';
+import { formatEuros } from '../core/money.js?v=ea23db2';
+import { invoicePaymentQr } from '../core/epc.js?v=ea23db2';
+import { qrSvg } from './ui/qr.js?v=ea23db2';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -145,7 +145,7 @@ function fail(message) {
 async function downloadPdf(id) {
   const d = data.documents.find((x) => x.id === id);
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=6eebe11');
+    const { invoicePdf } = await import('./facturx-ui.js?v=ea23db2');
     const bytes = await invoicePdf(d, d.issuer, { outstanding: outstanding(d) });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), {

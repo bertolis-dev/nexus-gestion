@@ -5,9 +5,9 @@
  * planning de l'entreprise dans core/obligations/planning.js.
  */
 
-import { sum } from './money.js?v=6eebe11';
-import { categoryById } from './pcg.js?v=6eebe11';
-import { dateLimite } from './obligations/moteur.js?v=6eebe11';
+import { sum } from './money.js?v=ea23db2';
+import { categoryById } from './pcg.js?v=ea23db2';
+import { dateLimite } from './obligations/moteur.js?v=ea23db2';
 
 /** Seuil de déclaration des honoraires, commissions et droits d'auteur versés (DAS2) : 1 200 € TTC par an et par bénéficiaire. */
 export const DAS2_THRESHOLD = 120000;

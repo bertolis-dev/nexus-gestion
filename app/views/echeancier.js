@@ -4,13 +4,13 @@
  * mensuel et écran « Règles » (#/echeancier/regles, lecture seule). Calcul : core/obligations.
  */
 
-import { REGLES } from '../../core/obligations/regles.js?v=6eebe11';
-import { FORMES, profilFiscal, regleConcerne } from '../../core/obligations/moteur.js?v=6eebe11';
-import { STATUTS, aProvisionner } from '../../core/obligations/planning.js?v=6eebe11';
-import { field, html, opt } from '../html.js?v=6eebe11';
-import { eur, frDate, today, ui, ws } from '../state.js?v=6eebe11';
-import { badge, viewHeader } from '../ui/common.js?v=6eebe11';
-import { domId, peutModifier, planningCourant } from '../actions/echeancier.js?v=6eebe11';
+import { REGLES } from '../../core/obligations/regles.js?v=ea23db2';
+import { FORMES, profilFiscal, regleConcerne } from '../../core/obligations/moteur.js?v=ea23db2';
+import { STATUTS, aProvisionner } from '../../core/obligations/planning.js?v=ea23db2';
+import { field, html, opt } from '../html.js?v=ea23db2';
+import { eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
+import { badge, viewHeader } from '../ui/common.js?v=ea23db2';
+import { domId, peutModifier, planningCourant } from '../actions/echeancier.js?v=ea23db2';
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const JOURS = [

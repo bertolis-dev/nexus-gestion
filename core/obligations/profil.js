@@ -7,10 +7,10 @@
  * pièce définitive (même règle que la base, migration 0009).
  */
 
-import { SUPPORTED_LEGAL_FORMS, vatNumberFromSiren } from '../company.js?v=6eebe11';
-import { isCalendarDate } from '../dates.js?v=6eebe11';
-import { ACTIVITY_TYPES } from '../micro.js?v=6eebe11';
-import { lireDelais } from './planning.js?v=6eebe11';
+import { SUPPORTED_LEGAL_FORMS, vatNumberFromSiren } from '../company.js?v=ea23db2';
+import { isCalendarDate } from '../dates.js?v=ea23db2';
+import { ACTIVITY_TYPES } from '../micro.js?v=ea23db2';
+import { lireDelais } from './planning.js?v=ea23db2';
 
 /** Taux saisi en pour cent (« 24,6 ») → points de base ; vide → null. */
 export function lireTaux(texte, libelle) {

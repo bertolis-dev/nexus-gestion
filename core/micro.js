@@ -5,8 +5,8 @@
  * mise en service : la réforme de la franchise en base a été plusieurs fois modifiée en 2025.
  */
 
-import { divRound, sum } from './money.js?v=6eebe11';
-import { dateLimite } from './obligations/moteur.js?v=6eebe11';
+import { divRound, sum } from './money.js?v=ea23db2';
+import { dateLimite } from './obligations/moteur.js?v=ea23db2';
 
 export const THRESHOLDS_2026 = {
   // Franchise en base de TVA (CGI art. 293 B) — seuil de base / seuil majoré

@@ -4,7 +4,7 @@
  * les 30 plus récentes gardées. Navigateurs Chrome et Edge (accès aux dossiers) ; le dossier est
  * choisi une fois par l'utilisateur, l'autorisation est redemandée si le navigateur l'a oubliée.
  */
-import { cloudState, today, ui, ws } from './state.js?v=6eebe11';
+import { cloudState, today, ui, ws } from './state.js?v=ea23db2';
 
 const DB = 'nexus-gestion-sauvegarde';
 const KEEP = 30;

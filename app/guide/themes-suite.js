@@ -1,6 +1,6 @@
 /** Guide — suite des thèmes « Comment faire ? » (fichier découpé pour rester sous 600 lignes). */
 
-import { etapes, p } from './screens.js?v=6eebe11';
+import { etapes, p } from './screens.js?v=ea23db2';
 
 export const THEMES_SUITE = [
   {

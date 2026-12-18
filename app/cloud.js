@@ -9,12 +9,12 @@
  * nombre d'écritures validées), l'état est rechargé depuis la base, qui fait foi.
  */
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=6eebe11';
-import { stateFromRows, refusedUpdate } from '../core/sync.js?v=6eebe11';
-import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=6eebe11';
-import { ACCOUNTS } from '../core/pcg.js?v=6eebe11';
-import { mfaState, canRemoveFactor } from '../core/mfa.js?v=6eebe11';
-import { frenchError, isNetworkError } from '../core/errors.js?v=6eebe11';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=ea23db2';
+import { stateFromRows, refusedUpdate } from '../core/sync.js?v=ea23db2';
+import { Outbox as CoreOutbox, memoryLock, purgeOutboxes, pendingOutboxOps, OUTBOX_PREFIX } from '../core/outbox.js?v=ea23db2';
+import { ACCOUNTS } from '../core/pcg.js?v=ea23db2';
+import { mfaState, canRemoveFactor } from '../core/mfa.js?v=ea23db2';
+import { frenchError, isNetworkError } from '../core/errors.js?v=ea23db2';
 
 // supabase-js (copie locale, app/vendor/) n'est chargé qu'en mode connecté : la démonstration et
 // le site public ne téléchargent pas ces 220 Ko.
@@ -57,7 +57,7 @@ const authStorage = {
 
 async function connect() {
   if (!client) {
-    const { createClient } = await import('./vendor/supabase.js?v=6eebe11');
+    const { createClient } = await import('./vendor/supabase.js?v=ea23db2');
     // Session gardée dans le navigateur et renouvelée automatiquement : on reste connecté d'une visite
     // à l'autre, jusqu'à « Se déconnecter » (comme Nexus RH).
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

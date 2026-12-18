@@ -3,17 +3,17 @@
  * écrans : temps passé (Factures), trajets (Dépenses), stock (Paramètres › Catalogue), espace client (fiche client).
  */
 
-import { aProvisionner, prochaines } from '../../core/obligations/planning.js?v=6eebe11';
-import { planningCourant } from '../actions/echeancier.js?v=6eebe11';
-import { BUDGET_LINES, budgetReport, cleanBudget } from '../../core/budget.js?v=6eebe11';
-import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=6eebe11';
-import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=6eebe11';
-import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=6eebe11';
-import { field, html, opt, raw } from '../html.js?v=6eebe11';
-import { isMicro } from '../render.js?v=6eebe11';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=6eebe11';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=6eebe11';
-import { isOwner, prefs } from '../actions/pilotage.js?v=6eebe11';
+import { aProvisionner, prochaines } from '../../core/obligations/planning.js?v=ea23db2';
+import { planningCourant } from '../actions/echeancier.js?v=ea23db2';
+import { BUDGET_LINES, budgetReport, cleanBudget } from '../../core/budget.js?v=ea23db2';
+import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=ea23db2';
+import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=ea23db2';
+import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=ea23db2';
+import { field, html, opt, raw } from '../html.js?v=ea23db2';
+import { isMicro } from '../render.js?v=ea23db2';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=ea23db2';
+import { isOwner, prefs } from '../actions/pilotage.js?v=ea23db2';
 
 /** Préférence de saisie : réglage de l'entreprise, sinon celle gardée sur cet appareil (collaborateur). */
 const pref = (k) => ws.company[k] ?? prefs()[k];

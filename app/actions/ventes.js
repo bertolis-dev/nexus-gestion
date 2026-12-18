@@ -3,14 +3,14 @@
  * acompte et signature en ligne d'un devis. (L'export .ics des échéances est dans app/actions/echeancier.js.)
  */
 
-import { defaultDueDate } from '../../core/invoices.js?v=6eebe11';
-import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=6eebe11';
-import * as cloud from '../cloud.js?v=6eebe11';
-import { render } from '../render.js?v=6eebe11';
-import { cloudState, today, ui, ws } from '../state.js?v=6eebe11';
-import { save, toast } from '../store.js?v=6eebe11';
-import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=6eebe11';
-import { DEPOSIT_READ_KEY } from '../views/sales.js?v=6eebe11';
+import { defaultDueDate } from '../../core/invoices.js?v=ea23db2';
+import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=ea23db2';
+import * as cloud from '../cloud.js?v=ea23db2';
+import { render } from '../render.js?v=ea23db2';
+import { cloudState, today, ui, ws } from '../state.js?v=ea23db2';
+import { save, toast } from '../store.js?v=ea23db2';
+import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=ea23db2';
+import { DEPOSIT_READ_KEY } from '../views/sales.js?v=ea23db2';
 
 /** Nouveau brouillon ouvert dans le formulaire. */
 function openDraft(draft, message) {

@@ -4,17 +4,17 @@
  * Sans DOM ni stockage : l'interface (app/) le sérialise, les tests l'utilisent tel quel.
  */
 
-import { buildChart, categoryById } from './pcg.js?v=6eebe11';
-import { Ledger } from './ledger.js?v=6eebe11';
-import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=6eebe11';
-import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=6eebe11';
-import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=6eebe11';
+import { buildChart, categoryById } from './pcg.js?v=ea23db2';
+import { Ledger } from './ledger.js?v=ea23db2';
+import { InvoiceBook, clientAux, isCommercial } from './invoices.js?v=ea23db2';
+import { purchaseEntry, findDuplicates, knownVatOnDebits, ttcLine } from './purchases.js?v=ea23db2';
+import { mergeTransactions, suggestMatches, settlementEntry, directEntry, DEFAULT_BANK_ACCOUNT } from './bank.js?v=ea23db2';
 export { DEFAULT_BANK_ACCOUNT };
-import { originalOf } from './receipts.js?v=6eebe11';
-import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=6eebe11';
-import { openingEntry } from './fecimport.js?v=6eebe11';
-import { creditTargetsAsset } from './assets.js?v=6eebe11';
-import { SCHEMA_VERSION, migrateState } from './schema.js?v=6eebe11';
+import { originalOf } from './receipts.js?v=ea23db2';
+import { divRound, splitTtc, sum, MAX_AMOUNT_CENTS, TOO_HIGH } from './money.js?v=ea23db2';
+import { openingEntry } from './fecimport.js?v=ea23db2';
+import { creditTargetsAsset } from './assets.js?v=ea23db2';
+import { SCHEMA_VERSION, migrateState } from './schema.js?v=ea23db2';
 
 /** Entrées d'argent sans facture de vente, proposées en langage courant. */
 export const INCOME_CATEGORIES = [
@@ -60,22 +60,22 @@ export function combineEstimates(list) {
 
 export const MAX_BANK_ACCOUNTS = 10;
 
-import { recurringMethods } from './workspace/recurring.js?v=6eebe11';
-import { vatMethods } from './workspace/vat.js?v=6eebe11';
-import { receiptVatMethods } from './workspace/receipt-vat.js?v=6eebe11';
-import { paymentVatMethods } from './workspace/payment-vat.js?v=6eebe11';
-import { nexusRhMethods } from './workspace/nexusrh.js?v=6eebe11';
-import { letteringMethods } from './workspace/lettering.js?v=6eebe11';
-import { closingMethods } from './workspace/closing.js?v=6eebe11';
-import { pilotageMethods } from './workspace/pilotage.js?v=6eebe11';
-import { rebillMethods } from './workspace/rebill.js?v=6eebe11';
-import { creditMethods } from './workspace/credit.js?v=6eebe11';
-import { emptyPos, posMethods } from './workspace/pos.js?v=6eebe11';
-import { microMethods } from './workspace/micro.js?v=6eebe11';
-import { paymentMethods } from './workspace/payments.js?v=6eebe11';
-import { depositMethods } from './deposit.js?v=6eebe11';
-import { categorizationMethods, learnRule } from './categorization.js?v=6eebe11';
-import { reminderMethods } from './reminders.js?v=6eebe11';
+import { recurringMethods } from './workspace/recurring.js?v=ea23db2';
+import { vatMethods } from './workspace/vat.js?v=ea23db2';
+import { receiptVatMethods } from './workspace/receipt-vat.js?v=ea23db2';
+import { paymentVatMethods } from './workspace/payment-vat.js?v=ea23db2';
+import { nexusRhMethods } from './workspace/nexusrh.js?v=ea23db2';
+import { letteringMethods } from './workspace/lettering.js?v=ea23db2';
+import { closingMethods } from './workspace/closing.js?v=ea23db2';
+import { pilotageMethods } from './workspace/pilotage.js?v=ea23db2';
+import { rebillMethods } from './workspace/rebill.js?v=ea23db2';
+import { creditMethods } from './workspace/credit.js?v=ea23db2';
+import { emptyPos, posMethods } from './workspace/pos.js?v=ea23db2';
+import { microMethods } from './workspace/micro.js?v=ea23db2';
+import { paymentMethods } from './workspace/payments.js?v=ea23db2';
+import { depositMethods } from './deposit.js?v=ea23db2';
+import { categorizationMethods, learnRule } from './categorization.js?v=ea23db2';
+import { reminderMethods } from './reminders.js?v=ea23db2';
 
 export class Workspace {
   constructor({ company, state: saved = {}, now, newId } = {}) {

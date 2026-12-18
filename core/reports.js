@@ -4,9 +4,9 @@
  * balance et FEC ».
  */
 
-import { formatDecimalComma, sum } from './money.js?v=6eebe11';
-import { JOURNALS } from './ledger.js?v=6eebe11';
-import { isCalendarDate, parisDateOf } from './dates.js?v=6eebe11';
+import { formatDecimalComma, sum } from './money.js?v=ea23db2';
+import { JOURNALS } from './ledger.js?v=ea23db2';
+import { isCalendarDate, parisDateOf } from './dates.js?v=ea23db2';
 
 /** Balance générale : totaux débit/crédit et solde par compte, triés par numéro. */
 export function trialBalance(ledger, opts = {}) {

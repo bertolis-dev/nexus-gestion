@@ -8,13 +8,13 @@
  * fournisseur ; sans elle, bleu marine.
  */
 
-import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=6eebe11';
-import { html } from './html.js?v=6eebe11';
-import { descriptionPoints, docDate, docLabels, docLang, docMoney, docRate, isFranchiseDoc, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=6eebe11';
-import { qtyWithUnit } from '../core/units.js?v=6eebe11';
-import { lineHt } from '../core/invoices.js?v=6eebe11';
-import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=6eebe11';
-import { cssVars, isDocColor } from '../core/doc-colors.js?v=6eebe11';
+import { PUBLIC_MESSAGES, publicRpc } from './public-rpc.js?v=ea23db2';
+import { html } from './html.js?v=ea23db2';
+import { descriptionPoints, docDate, docLabels, docLang, docMoney, docRate, isFranchiseDoc, lineDiscount, printedMentions } from '../core/doc-i18n.js?v=ea23db2';
+import { qtyWithUnit } from '../core/units.js?v=ea23db2';
+import { lineHt } from '../core/invoices.js?v=ea23db2';
+import { identificationLine, issuerNameParts } from '../core/company-identity.js?v=ea23db2';
+import { cssVars, isDocColor } from '../core/doc-colors.js?v=ea23db2';
 
 const root = document.getElementById('portal-root');
 const token = location.hash.slice(1);
@@ -249,7 +249,7 @@ function fail(message, lang = 'fr') {
 async function downloadPdf() {
   const q = data.quote;
   try {
-    const { invoicePdf } = await import('./facturx-ui.js?v=6eebe11');
+    const { invoicePdf } = await import('./facturx-ui.js?v=ea23db2');
     const bytes = await invoicePdf(q, q.issuer, { docColor: isDocColor(data.docColor) ? data.docColor : undefined });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `devis-${q.number}.pdf` });

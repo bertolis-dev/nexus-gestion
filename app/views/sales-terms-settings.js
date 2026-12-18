@@ -6,11 +6,11 @@
  * des nouveaux devis et factures (core/doc-colors.js).
  */
 
-import { salesTerms } from '../../core/quote-terms.js?v=6eebe11';
-import { companyDocColor } from '../../core/doc-colors.js?v=6eebe11';
-import { docColorPicker } from '../ui/doc-color.js?v=6eebe11';
-import { field, html, opt, raw } from '../html.js?v=6eebe11';
-import { cloudState, ui, ws } from '../state.js?v=6eebe11';
+import { salesTerms } from '../../core/quote-terms.js?v=ea23db2';
+import { companyDocColor } from '../../core/doc-colors.js?v=ea23db2';
+import { docColorPicker } from '../ui/doc-color.js?v=ea23db2';
+import { field, html, opt, raw } from '../html.js?v=ea23db2';
+import { cloudState, ui, ws } from '../state.js?v=ea23db2';
 
 const ownerOnly = () => !ui.demo && Boolean(cloudState.role) && cloudState.role !== 'dirigeant';
 const check = (name, on, label) =>

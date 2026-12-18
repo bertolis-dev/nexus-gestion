@@ -3,14 +3,14 @@
  * factures et devis, habitudes de paiement), création, et import depuis un tableur.
  */
 
-import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=6eebe11';
-import { DOC_TITLES } from './sales.js?v=6eebe11';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=6eebe11';
-import { field, html, opt } from '../html.js?v=6eebe11';
-import { eur, frDate, today, ui, ws } from '../state.js?v=6eebe11';
-import { badge, viewHeader } from '../ui/common.js?v=6eebe11';
-import { clientPortalCard } from './pilotage.js?v=6eebe11';
-import { addressParts } from '../../core/company-identity.js?v=6eebe11';
+import { clientDocuments, clientSearchText, clientSummary, documentStatus, searchText } from '../../core/clients.js?v=ea23db2';
+import { DOC_TITLES } from './sales.js?v=ea23db2';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=ea23db2';
+import { field, html, opt } from '../html.js?v=ea23db2';
+import { eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
+import { badge, viewHeader } from '../ui/common.js?v=ea23db2';
+import { clientPortalCard } from './pilotage.js?v=ea23db2';
+import { addressParts } from '../../core/company-identity.js?v=ea23db2';
 
 const days = (n) => (n === null ? '—' : `${n} jour${n > 1 ? 's' : ''}`);
 
