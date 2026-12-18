@@ -445,12 +445,10 @@ export const ECRANS = {
     ],
   },
   pilotage: {
-    resume: 'Vos prochaines échéances fiscales, le budget de l’année comparé au réalisé, et en société le simulateur salaire ou dividendes.',
+    resume: 'Le budget de l’année comparé au réalisé, en société le simulateur salaire ou dividendes, et un renvoi vers l’échéancier.',
     intro:
       capture('pilotage', 'Écran Pilotage : budget de l’année comparé au réalisé') +
-      p(
-        '<strong>Échéances</strong> : les 12 prochains mois d’impôts et de formalités (impôt sur les sociétés, déclaration de résultats, honoraires à déclarer, CFE, approbation et dépôt des comptes, déclaration de revenus). Celles des 15 prochains jours apparaissent aussi dans « À faire ».',
-      ) +
+      p('<strong>Échéances</strong> : les trois prochaines et le montant à provisionner ; le détail est dans l’écran <strong>Échéancier</strong>.') +
       p(
         '<strong>Budget</strong> : fixez vos montants de l’année par rubrique (chiffre d’affaires, achats, charges externes, salaires…). Nexus compare au réalisé et à ce qui était prévu à la date du jour.',
       ) +
@@ -459,25 +457,47 @@ export const ECRANS = {
       ),
     faq: [
       {
-        q: 'Les dates des échéances sont-elles exactes ?',
-        r: p(
-          'Ce sont les dates habituelles pour un exercice standard. Le calendrier officiel est publié chaque année sur impots.gouv.fr ; votre expert-comptable confirme en cas de doute.',
-        ),
-        mots: 'calendrier fiscal date limite liasse cfe das2',
-      },
-      {
-        q: 'Comment ajouter mes échéances à mon agenda ?',
-        r: p(
-          'Onglet Échéances, <strong>Télécharger pour mon agenda (.ics)</strong> : ouvrez le fichier avec Google Agenda, Outlook ou Calendrier. Impôts, TVA, CFE, URSSAF et comptes annuels y figurent à 9 h le jour limite, avec un rappel 7 jours avant et la veille. Réimporté plus tard, le fichier met à jour les mêmes événements sans doublon.',
-        ),
-        mots: 'agenda calendrier ics google outlook rappel echeances',
-      },
-      {
         q: 'Que signifie « Prévu à date » dans le budget ?',
         r: p(
           'La part du budget annuel correspondant aux jours déjà écoulés de l’exercice : si votre chiffre d’affaires réalisé est en dessous, vous êtes en retard sur votre objectif.',
         ),
         mots: 'budget previsionnel objectif realise',
+      },
+    ],
+  },
+  echeancier: {
+    resume: 'Vos déclarations et paiements fiscaux et sociaux des 12 prochains mois : date limite, montant estimé, statut, calendrier et rappels.',
+    intro:
+      p(
+        'La <strong>liste</strong> classe les échéances par date (TVA, URSSAF, impôts, CFE, DSN, comptes annuels…), selon votre profil fiscal. Le statut est écrit en toutes lettres : à venir, dans N jours (orange sous 15 jours), en retard (rouge), déclarée, payée (vert).',
+      ) +
+      p(
+        'Sur chaque ligne : <strong>Marquer comme déclarée</strong>, <strong>Marquer comme payée</strong> (montant et date), une note et le site officiel. Le <strong>calendrier</strong> montre un mois à la fois (boutons ou flèches du clavier).',
+      ) +
+      p(
+        'Micro-entreprise : montant estimé = recettes encaissées de la période (caisse comprise) × votre taux de cotisation. Sans recette, la déclaration à 0 reste obligatoire.',
+      ),
+    faq: [
+      {
+        q: 'Les dates sont-elles exactes ?',
+        r: p(
+          'Elles suivent les règles de l’onglet <strong>Règles</strong>, toutes « à vérifier », reportées au jour ouvré suivant si elles tombent un samedi, un dimanche ou un jour férié. Votre expert-comptable ou le site officiel confirme.',
+        ),
+        mots: 'calendrier fiscal date limite report jour ferie regles verifier',
+      },
+      {
+        q: 'Comment adapter les échéances à ma situation ?',
+        r: p(
+          'Paramètres → <strong>Profil fiscal</strong> : forme, régime de TVA, périodicité URSSAF, employeur et date de la DSN, taux de cotisation, date de votre déclaration de revenus. L’échéancier se met à jour sans perdre vos statuts.',
+        ),
+        mots: 'profil fiscal regime urssaf mensuelle trimestrielle dsn employeur taux',
+      },
+      {
+        q: 'Comment être prévenu ?',
+        r: p(
+          'Un bandeau s’affiche à l’ouverture 15, 7 et 1 jour avant, puis le jour même, tant que l’échéance n’est pas payée (délais réglables dans le profil fiscal). <strong>Exporter vers mon agenda (.ics)</strong> ajoute chaque échéance avec un rappel 7 jours avant et la veille ; réimporté, le fichier met à jour les mêmes événements. Par e-mail : Paramètres → Alertes par e-mail.',
+        ),
+        mots: 'rappel bandeau agenda calendrier ics google outlook alerte email',
       },
     ],
   },

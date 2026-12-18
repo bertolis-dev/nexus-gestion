@@ -7,13 +7,16 @@
  *  - « nexus » : Nexus passe aussi l'écriture de paie du mois.
  */
 
-import { formatEuros, sum } from './money.js?v=a23c12d';
+import { formatEuros, sum } from './money.js?v=6eebe11';
+import { dateLimite } from './obligations/moteur.js?v=6eebe11';
+import { regle } from './obligations/regles.js?v=6eebe11';
 
 /**
  * Paramètres 2026, à valider (docs/regles-a-valider.md) : cotisations de tous les organismes payées le
- * 15 du mois suivant la paie (entreprise de moins de 50 salariés, déclaration sociale nominative).
+ * 15 du mois suivant la paie (entreprise de moins de 50 salariés, déclaration sociale nominative) ;
+ * jour repris de la règle « dsn » de l'échéancier (core/obligations/regles.js).
  */
-export const PAYROLL_DUE_2026 = { organismsDay: 15 };
+export const PAYROLL_DUE_2026 = { organismsDay: regle('dsn').date.jour };
 
 const eur = (cents) => formatEuros(cents).replace(/\s/g, ' ');
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
@@ -32,12 +35,10 @@ const norm = (s) =>
 /** Compte de l'organisme : URSSAF en 431000, les autres (retraite, mutuelle, prévoyance) en 437000. */
 export const organismAccount = (name) => (/urssaf/.test(norm(name)) ? '431000' : '437000');
 
-/** Échéance des cotisations d'une paie de la période AAAA-MM. */
+/** Échéance des cotisations d'une paie de la période AAAA-MM (règle « dsn », reportée au jour ouvré suivant). */
 function organismsDue(period) {
   const [y, m] = period.split('-').map(Number);
-  const yy = m === 12 ? y + 1 : y;
-  const mm = m === 12 ? 1 : m + 1;
-  return `${yy}-${String(mm).padStart(2, '0')}-${String(PAYROLL_DUE_2026.organismsDay).padStart(2, '0')}`;
+  return dateLimite('dsn', { debut: `${period}-01`, fin: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) }, { dsnJour: PAYROLL_DUE_2026.organismsDay });
 }
 
 /** @returns {{ errors: string[], payroll: object|null }} montants en centimes. */

@@ -2,29 +2,31 @@
  * Rendu général : choix de l’écran, cadre de l’application, recherche globale, repères d’accessibilité.
  */
 
-import { autoBackup } from './backup-folder.js?v=a23c12d';
-import { html, raw } from './html.js?v=a23c12d';
-import { ICONS } from './icons.js?v=a23c12d';
-import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=a23c12d';
-import { cloudState, eur, frDate, ui, ws } from './state.js?v=a23c12d';
-import { getTheme } from './store.js?v=a23c12d';
-import { syncStatusHtml } from './sync-ui.js?v=a23c12d';
-import { LOGO, badge, brand } from './ui/common.js?v=a23c12d';
-import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=a23c12d';
-import { viewBank } from './views/bank.js?v=a23c12d';
-import { viewClosing } from './views/closing.js?v=a23c12d';
-import { viewCompta } from './views/compta.js?v=a23c12d';
-import { viewExpenses } from './views/expenses.js?v=a23c12d';
-import { viewHome } from './views/home.js?v=a23c12d';
-import { viewUrssaf } from './views/micro.js?v=a23c12d';
-import { viewOnboarding } from './views/onboarding.js?v=a23c12d';
-import { runRecurring, viewSales } from './views/sales.js?v=a23c12d';
-import { viewSettings } from './views/settings.js?v=a23c12d';
-import { viewClients } from './views/clients.js?v=a23c12d';
-import { viewPilotage } from './views/pilotage.js?v=a23c12d';
-import { viewCaisse } from './views/caisse.js?v=a23c12d';
-import { focusScan } from './actions/caisse.js?v=a23c12d';
-import { viewVat } from './views/vat.js?v=a23c12d';
+import { autoBackup } from './backup-folder.js?v=6eebe11';
+import { html, raw } from './html.js?v=6eebe11';
+import { ICONS } from './icons.js?v=6eebe11';
+import { featureBySlug, featureSlug, features, loadFeatures, viewFeature, viewLanding } from './site/landing.js?v=6eebe11';
+import { cloudState, eur, frDate, ui, ws } from './state.js?v=6eebe11';
+import { getTheme } from './store.js?v=6eebe11';
+import { syncStatusHtml } from './sync-ui.js?v=6eebe11';
+import { LOGO, badge, brand } from './ui/common.js?v=6eebe11';
+import { viewAuth, viewMfa, viewSessionError, viewStructurePicker } from './views/auth.js?v=6eebe11';
+import { viewBank } from './views/bank.js?v=6eebe11';
+import { viewClosing } from './views/closing.js?v=6eebe11';
+import { viewCompta } from './views/compta.js?v=6eebe11';
+import { viewExpenses } from './views/expenses.js?v=6eebe11';
+import { viewHome } from './views/home.js?v=6eebe11';
+import { viewUrssaf } from './views/micro.js?v=6eebe11';
+import { viewOnboarding } from './views/onboarding.js?v=6eebe11';
+import { runRecurring, viewSales } from './views/sales.js?v=6eebe11';
+import { viewSettings } from './views/settings.js?v=6eebe11';
+import { viewClients } from './views/clients.js?v=6eebe11';
+import { viewPilotage } from './views/pilotage.js?v=6eebe11';
+import { viewCaisse } from './views/caisse.js?v=6eebe11';
+import { focusScan } from './actions/caisse.js?v=6eebe11';
+import { viewVat } from './views/vat.js?v=6eebe11';
+import { viewEcheancier } from './views/echeancier.js?v=6eebe11';
+import { bandeauEcheances } from './views/echeancier-widgets.js?v=6eebe11';
 
 // ------------------------------------------------------------------ rendu général
 
@@ -113,6 +115,7 @@ export const routes = {
   parametres: viewSettings,
   clients: viewClients,
   pilotage: viewPilotage,
+  echeancier: viewEcheancier,
   caisse: viewCaisse,
 };
 
@@ -141,6 +144,7 @@ export function navItems() {
     // Micro-entrepreneur qui facture la TVA : il la déclare aussi.
     ...(!isMicro() || ws.company.vatRegime !== 'franchise' ? [{ key: 'tva', label: 'TVA', icon: 'percent' }] : []),
     { key: 'pilotage', label: 'Pilotage', icon: 'trendingUp' },
+    { key: 'echeancier', label: 'Échéancier', icon: 'calendar' },
   ];
   if (ui.mode === 'avance' && !isMicro())
     items.push({ section: 'Expert' }, { key: 'compta', label: 'Comptabilité', icon: 'chart' }, { key: 'cloture', label: 'Clôture', icon: 'lock' });
@@ -311,7 +315,7 @@ export function renderApp() {
     <button type="button" class="user-menu-item" data-action="${ui.demo ? 'demo-exit' : 'sign-out'}">
       ${ui.demo ? 'Quitter la démonstration' : 'Se déconnecter'}
     </button>`.s;
-  $('view-root').innerHTML = routes[name](arg).s;
+  $('view-root').innerHTML = html`${bandeauEcheances(name)}${routes[name](arg)}`.s;
   focusableScrollRegions($('view-root'));
   enhanceKeyboard($('view-root'));
   markInvalidFields($('view-root'));

@@ -4,12 +4,12 @@
  * envoyé par la base comme les relances automatiques (migration 0040). Aperçu du récapitulatif.
  */
 
-import { alertSettings } from '../../core/alerts.js?v=a23c12d';
-import { field, html, raw } from '../html.js?v=a23c12d';
-import { cloudState, ui, ws } from '../state.js?v=a23c12d';
-import { badge } from '../ui/common.js?v=a23c12d';
-import { SERVER_UPDATE_0040, serverHas } from '../capabilities.js?v=a23c12d';
-import { localPreview } from '../actions/alerts.js?v=a23c12d';
+import { alertSettings } from '../../core/alerts.js?v=6eebe11';
+import { field, html, raw } from '../html.js?v=6eebe11';
+import { cloudState, ui, ws } from '../state.js?v=6eebe11';
+import { badge } from '../ui/common.js?v=6eebe11';
+import { SERVER_UPDATE_0040, serverHas } from '../capabilities.js?v=6eebe11';
+import { localPreview } from '../actions/alerts.js?v=6eebe11';
 
 const amount = (c) => (Number.isSafeInteger(c) && c ? (c / 100).toFixed(2).replace('.', ',') : '');
 const ownerOnly = () => !ui.demo && Boolean(cloudState.role) && cloudState.role !== 'dirigeant';
@@ -55,7 +55,7 @@ export function alertsSettingsTab() {
           <legend>Points à surveiller</legend>
           ${check('bank', a.bank, 'Solde bancaire sous un seuil')}
           ${field('Seuil du solde bancaire (€)', html`<input class="input" name="bankThreshold" inputmode="decimal" value="${amount(a.bankThreshold)}" placeholder="Ex. : 2 000" />`)}
-          ${check('deadlines', a.deadlines, 'Échéance fiscale ou sociale dans les 7 jours (TVA, URSSAF, impôt sur les sociétés, CFE, comptes annuels…)')}
+          ${check('deadlines', a.deadlines, 'Échéances de l’échéancier dans les 7 jours, tant qu’elles ne sont pas réglées (TVA, URSSAF, impôts, CFE, DSN…)')}
           ${check('late', a.late, 'Facture client en retard')}
           <div class="form-grid">
             ${field('Retard de plus de (jours)', html`<input class="input" name="lateDays" inputmode="numeric" value="${String(a.lateDays)}" />`)}

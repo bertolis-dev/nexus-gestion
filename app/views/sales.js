@@ -3,19 +3,19 @@
  * pièce est dans sales-doc.js, le formulaire dans invoice-form.js.
  */
 
-import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=a23c12d';
-import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=a23c12d';
-import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=a23c12d';
-import { field, html, opt, raw } from '../html.js?v=a23c12d';
-import { ICONS } from '../icons.js?v=a23c12d';
-import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=a23c12d';
-import { save, toast } from '../store.js?v=a23c12d';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=a23c12d';
-import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=a23c12d';
-import { viewInvoiceForm } from './invoice-form.js?v=a23c12d';
-import { viewInvoice } from './sales-doc.js?v=a23c12d';
-import { quoteBadge, quoteStatusOf } from './quote-card.js?v=a23c12d';
-import { depositCard } from './deposit.js?v=a23c12d';
+import { VAT_RATES_BP, computeTotals, isVatExempt, lineHt } from '../../core/invoices.js?v=6eebe11';
+import { DELIVERY_STATUS, deliveryStatus, invoiceOf } from '../../core/orders.js?v=6eebe11';
+import { FREQUENCIES, nextDate } from '../../core/recurring.js?v=6eebe11';
+import { field, html, opt, raw } from '../html.js?v=6eebe11';
+import { ICONS } from '../icons.js?v=6eebe11';
+import { canValidate, eur, frDate, pct, today, ui, ws } from '../state.js?v=6eebe11';
+import { save, toast } from '../store.js?v=6eebe11';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=6eebe11';
+import { SERVER_UPDATE, serverReady } from '../ventes-server.js?v=6eebe11';
+import { viewInvoiceForm } from './invoice-form.js?v=6eebe11';
+import { viewInvoice } from './sales-doc.js?v=6eebe11';
+import { quoteBadge, quoteStatusOf } from './quote-card.js?v=6eebe11';
+import { depositCard } from './deposit.js?v=6eebe11';
 
 /** Encadré « plateforme agréée » lu une fois : replié ensuite sur téléphone (choix gardé sur l'appareil). */
 export const DEPOSIT_READ_KEY = 'nexus_depot_lu';
@@ -44,7 +44,7 @@ function depositFold(card) {
     </div>
   </div>`;
 }
-import { viewTime } from './pilotage.js?v=a23c12d';
+import { viewTime } from './pilotage.js?v=6eebe11';
 
 export { viewInvoice };
 

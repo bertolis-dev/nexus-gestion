@@ -4,8 +4,8 @@
  * (« micro » ou « societe ») et `avance` au mode avancé.
  */
 
-import { capture, etapes, p } from './screens.js?v=a23c12d';
-import { THEMES_SUITE } from './themes-suite.js?v=a23c12d';
+import { capture, etapes, p } from './screens.js?v=6eebe11';
+import { THEMES_SUITE } from './themes-suite.js?v=6eebe11';
 
 export const THEMES = [
   {
@@ -198,10 +198,10 @@ export const THEMES = [
       {
         id: 'p-echeances',
         q: 'Quelles sont mes prochaines échéances fiscales ?',
-        vue: 'pilotage',
-        mots: 'echeance calendrier fiscal impot cfe liasse das2 date limite agenda ics',
+        vue: 'echeancier',
+        mots: 'echeance echeancier calendrier fiscal impot cfe liasse das2 urssaf dsn date limite agenda ics',
         r: p(
-          'Écran <strong>Pilotage</strong>, onglet Échéances : les 12 prochains mois, avec le montant estimé quand Nexus peut le calculer (impôt sur les sociétés). Celles des 15 prochains jours sont aussi dans « À faire ». <strong>Télécharger pour mon agenda (.ics)</strong> les ajoute à Google Agenda ou Outlook, TVA et URSSAF comprises, avec un rappel 7 jours avant et la veille.',
+          'Écran <strong>Échéancier</strong> : les 12 prochains mois, avec le montant estimé et le statut. Marquez chaque échéance déclarée ou payée ; <strong>Exporter vers mon agenda (.ics)</strong> les ajoute à Google Agenda ou Outlook avec un rappel 7 jours avant et la veille.',
         ),
       },
       {
@@ -210,7 +210,7 @@ export const THEMES = [
         vue: 'parametres',
         mots: 'alerte email mail recapitulatif solde seuil tresorerie echeance impaye retard stock desinscription',
         r: p(
-          'Paramètres → <strong>Alertes par e-mail</strong> : cochez « Recevoir le récapitulatif quotidien » et choisissez ce qui vous intéresse — solde bancaire sous un seuil, échéance fiscale ou sociale dans les 7 jours, facture client en retard de plus de N jours au-dessus d’un montant, article sous son seuil de stock. Chaque matin, un seul e-mail part s’il y a du nouveau (un point déjà signalé n’est pas répété), à l’adresse de votre compte ou celle que vous indiquez. <strong>Aperçu du récapitulatif</strong> montre l’e-mail tel qu’il partirait ; chaque e-mail contient un lien de désinscription.',
+          'Paramètres → <strong>Alertes par e-mail</strong> : cochez « Recevoir le récapitulatif quotidien » et choisissez ce qui vous intéresse — solde bancaire sous un seuil, échéances de l’échéancier dans les 7 jours (option désactivée par défaut), facture client en retard de plus de N jours au-dessus d’un montant, article sous son seuil de stock. Chaque matin, un seul e-mail part s’il y a du nouveau (un point déjà signalé n’est pas répété), à l’adresse de votre compte ou celle que vous indiquez. <strong>Aperçu du récapitulatif</strong> montre l’e-mail tel qu’il partirait ; chaque e-mail contient un lien de désinscription.',
         ),
       },
       {

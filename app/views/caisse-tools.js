@@ -5,14 +5,14 @@
  * Actions dans actions/caisse-tools.js.
  */
 
-import { unitTtcOf } from '../../core/pos/cart.js?v=a23c12d';
-import { inventoryRows, untrackedCounted } from '../../core/pos/inventory.js?v=a23c12d';
-import { barcodeSvg, labelSheet } from '../../core/pos/labels.js?v=a23c12d';
-import { periodRange } from '../../core/pos/stats.js?v=a23c12d';
-import { field, html, raw } from '../html.js?v=a23c12d';
-import { eur, today, ui, ws } from '../state.js?v=a23c12d';
-import { icon, viewHeader } from '../ui/common.js?v=a23c12d';
-import { inventoryCounts } from '../caisse-state.js?v=a23c12d';
+import { unitTtcOf } from '../../core/pos/cart.js?v=6eebe11';
+import { inventoryRows, untrackedCounted } from '../../core/pos/inventory.js?v=6eebe11';
+import { barcodeSvg, labelSheet } from '../../core/pos/labels.js?v=6eebe11';
+import { periodRange } from '../../core/pos/stats.js?v=6eebe11';
+import { field, html, raw } from '../html.js?v=6eebe11';
+import { eur, today, ui, ws } from '../state.js?v=6eebe11';
+import { icon, viewHeader } from '../ui/common.js?v=6eebe11';
+import { inventoryCounts } from '../caisse-state.js?v=6eebe11';
 
 const qtyTxt = (q) => Number(q).toLocaleString('fr-FR', { maximumFractionDigits: 3 });
 const frDay = (d) => d.split('-').reverse().join('/');

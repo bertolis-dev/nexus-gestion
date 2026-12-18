@@ -3,9 +3,10 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=a23c12d';
-import { sum } from '../money.js?v=a23c12d';
-import { isCommercial } from '../invoices.js?v=a23c12d';
+import { ca12Advances, liquidationEntry, prepareCa12, prepareCa3 } from '../vatreturn.js?v=6eebe11';
+import { sum } from '../money.js?v=6eebe11';
+import { isCommercial } from '../invoices.js?v=6eebe11';
+import { dateLimite } from '../obligations/moteur.js?v=6eebe11';
 
 export const vatMethods = {
   /** Déclarations déjà validées (conservées dans les paramètres de la structure). */
@@ -180,9 +181,8 @@ export const vatMethods = {
     return out;
   },
 
-  /** Date limite de dépôt d'une CA3 : le jour limite du mois qui suit la période. */
+  /** Date limite de dépôt d'une CA3 : le jour limite du mois qui suit la période (règle de l'échéancier, reportée au jour ouvré suivant). */
   vatDeadline(period) {
-    const [y, m] = period.to.split('-').map(Number);
-    return new Date(Date.UTC(y, m, this.company.vatDeadlineDay || 19)).toISOString().slice(0, 10);
+    return dateLimite('tva-ca3-mensuelle', { debut: period.from || '', fin: period.to }, { jourTva: this.company.vatDeadlineDay || 19 });
   },
 };

@@ -16,8 +16,8 @@
  * 8 s… jusqu'à 1 min) ; l'interface la relance aussi dès le retour du réseau (retryNow).
  */
 
-import { planSync, isDivergence } from './sync.js?v=a23c12d';
-import { offlineMessage, retryDelay } from './errors.js?v=a23c12d';
+import { planSync, isDivergence } from './sync.js?v=6eebe11';
+import { offlineMessage, retryDelay } from './errors.js?v=6eebe11';
 
 const DIVERGENCE_MESSAGE = 'Des modifications ont été enregistrées ailleurs (autre appareil ou autre onglet) : rechargez les données depuis la base.';
 const directLock = (_name, fn) => fn();

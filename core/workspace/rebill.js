@@ -7,10 +7,10 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { divRound, sum, vatFromHt } from '../money.js?v=a23c12d';
-import { categoryById } from '../pcg.js?v=a23c12d';
-import { addDays } from '../dates.js?v=a23c12d';
-import { isCommercial } from '../invoices.js?v=a23c12d';
+import { divRound, sum, vatFromHt } from '../money.js?v=6eebe11';
+import { categoryById } from '../pcg.js?v=6eebe11';
+import { addDays } from '../dates.js?v=6eebe11';
+import { isCommercial } from '../invoices.js?v=6eebe11';
 
 export class RebillError extends Error {}
 

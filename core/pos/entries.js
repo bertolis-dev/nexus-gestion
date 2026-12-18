@@ -18,9 +18,9 @@
  *    ticket, calculée après remise (la base imposable est le prix réellement payé).
  */
 
-import { sum } from '../money.js?v=a23c12d';
-import { cartTotals, lineTtc } from './cart.js?v=a23c12d';
-import { htByNature, parisDate } from './sale.js?v=a23c12d';
+import { sum } from '../money.js?v=6eebe11';
+import { cartTotals, lineTtc } from './cart.js?v=6eebe11';
+import { htByNature, parisDate } from './sale.js?v=6eebe11';
 
 export const CASH_ACCOUNT = '530000';
 export const CARD_ACCOUNT = '511500';

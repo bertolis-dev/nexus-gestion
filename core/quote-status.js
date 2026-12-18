@@ -7,7 +7,7 @@
  * événement « devis_annule » qui le neutralise, l'historique reste complet.
  */
 
-import { InvoiceError } from './invoices.js?v=a23c12d';
+import { InvoiceError } from './invoices.js?v=6eebe11';
 
 /** Événements de cycle de vie propres aux devis. */
 export const QUOTE_EVENTS = {

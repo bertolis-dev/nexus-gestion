@@ -2,16 +2,16 @@
  * Site public : page d’accueil, pages Fonctionnalités, agrandissement des captures.
  */
 
-import { html, raw } from '../html.js?v=a23c12d';
-import { ICONS } from '../icons.js?v=a23c12d';
-import { $ } from '../render.js?v=a23c12d';
-import { CONTACT_EMAIL, ui } from '../state.js?v=a23c12d';
-import { brand, icon } from '../ui/common.js?v=a23c12d';
+import { html, raw } from '../html.js?v=6eebe11';
+import { ICONS } from '../icons.js?v=6eebe11';
+import { $ } from '../render.js?v=6eebe11';
+import { CONTACT_EMAIL, ui } from '../state.js?v=6eebe11';
+import { brand, icon } from '../ui/common.js?v=6eebe11';
 
 // Pages « Fonctionnalités » du site public (50 Ko) : chargées seulement quand le site public s'affiche.
 export let features = null;
 
-export const loadFeatures = async () => (features ??= await import('../features.js?v=a23c12d'));
+export const loadFeatures = async () => (features ??= await import('../features.js?v=6eebe11'));
 
 export const featureBySlug = (slug) => features?.featureBySlug(slug);
 

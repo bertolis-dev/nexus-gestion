@@ -4,8 +4,8 @@
  * (micro-entrepreneur ou société, TVA ou franchise, mode avancé).
  */
 
-import { ECRANS, p, liste } from './screens.js?v=a23c12d';
-import { THEMES } from './themes.js?v=a23c12d';
+import { ECRANS, p, liste } from './screens.js?v=6eebe11';
+import { THEMES } from './themes.js?v=6eebe11';
 
 const dl = (paires) => `<dl class="guide-defs">${paires.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
 

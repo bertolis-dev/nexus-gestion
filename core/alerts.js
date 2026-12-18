@@ -4,20 +4,20 @@
  *
  * L'envoi est fait par la base chaque matin (migration 0040, courriel.alertes_quotidiennes), avec le même
  * mécanisme que les relances automatiques. Solde bancaire, factures en retard et stock y sont recalculés
- * à partir des tables. Les échéances fiscales, elles, ne sont calculées que par l'application
- * (core/fiscal-calendar.js, core/agenda-ics.js : TVA selon le régime et les déclarations déjà faites, IS
- * et acomptes, CFE, URSSAF du micro-entrepreneur…) : plutôt que de recoder ces règles en SQL (deux
- * calculs qui finiraient par diverger), l'application enregistre dans les réglages les échéances des 120
- * prochains jours, à chaque ouverture de l'entreprise et à chaque enregistrement des réglages d'alerte.
+ * à partir des tables. Les échéances fiscales et sociales, elles, ne sont calculées que par l'échéancier
+ * de l'application (core/obligations : TVA, URSSAF, IS et acomptes, CFE, DSN…, avec les statuts saisis) :
+ * plutôt que de recoder ces règles en SQL (deux calculs qui finiraient par diverger), l'application
+ * enregistre dans les réglages les échéances non réglées des 120 prochains jours, à chaque ouverture de
+ * l'entreprise et à chaque enregistrement des réglages d'alerte. Option désactivée par défaut (case
+ * « Échéances de l'échéancier » des réglages d'alerte), comme dans la base.
  * Limite assumée : sans ouverture de l'application pendant 4 mois, plus aucune échéance n'est signalée ;
  * une déclaration faite ailleurs que dans Nexus n'est retirée qu'à l'ouverture suivante.
  *
  * Mêmes sections et mêmes phrases que courriel.message_alertes (aperçu identique à l'e-mail).
  */
 
-import { fiscalCalendar } from './fiscal-calendar.js?v=a23c12d';
-import { urssafDeadlines, vatDeadlines } from './agenda-ics.js?v=a23c12d';
-import { parseEuros } from './money.js?v=a23c12d';
+import { nonReglees, planning } from './obligations/planning.js?v=6eebe11';
+import { parseEuros } from './money.js?v=6eebe11';
 
 export class AlertError extends Error {}
 
@@ -26,7 +26,7 @@ export const ALERT_DEFAULTS = {
   email: '',
   bank: true,
   bankThreshold: 100000,
-  deadlines: true,
+  deadlines: false,
   late: true,
   lateDays: 30,
   lateMin: 0,
@@ -79,12 +79,13 @@ const frDate = (iso) => iso.split('-').reverse().join('/');
 const LINK = /(https?:\/\/|www\.)|[a-z0-9-]{2,}\s*\.\s*(fr|com|net|org|eu|io|gouv)\b/i;
 
 /**
- * Échéances des `days` prochains jours (TVA, URSSAF, IS, CFE, liasse, comptes…) à enregistrer pour le
- * serveur : 60 au plus, libellés courts sans lien (contrôlés aussi par la base).
+ * Échéances non réglées des `days` prochains jours, tirées de l'échéancier (TVA, URSSAF, IS, CFE, liasse,
+ * comptes, DSN…), à enregistrer pour le serveur : 60 au plus, libellés courts sans lien (contrôlés aussi
+ * par la base). Une échéance marquée payée (ou déclarée, sans paiement) n'est plus signalée.
  */
 export function upcomingDeadlines(ws, today, days = 120) {
   const until = addDays(today, days);
-  const all = [...fiscalCalendar(ws, today, { days }), ...vatDeadlines(ws, today, until), ...urssafDeadlines(ws, today, until)];
+  const all = nonReglees(planning(ws, today, { jours: days, recul: 0 })).map((e) => ({ date: e.date, label: e.titre }));
   const seen = new Set();
   const items = all
     .filter((e) => e.date >= today && e.date <= until && !LINK.test(e.label))

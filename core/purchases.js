@@ -3,8 +3,8 @@
  * TVA non déductible appliquée automatiquement, détection des immobilisations et des doublons.
  */
 
-import { divRound, splitTtc, sum, vatFromHt } from './money.js?v=a23c12d';
-import { categoryById } from './pcg.js?v=a23c12d';
+import { divRound, splitTtc, sum, vatFromHt } from './money.js?v=6eebe11';
+import { categoryById } from './pcg.js?v=6eebe11';
 
 /** Ligne d'achat saisie TTC : HT et TVA dont la somme redonne exactement le TTC. */
 export function ttcLine(ttc, vatRateBp) {

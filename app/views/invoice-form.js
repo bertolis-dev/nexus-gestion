@@ -2,23 +2,23 @@
  * Écran « invoice-form ».
  */
 
-import { computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=a23c12d';
-import { newClientProblem } from '../../core/clients.js?v=a23c12d';
-import { DOC_LANGS } from '../../core/doc-i18n.js?v=a23c12d';
-import { ORDER_DIRECTIONS } from '../../core/orders.js?v=a23c12d';
-import { parseEuros } from '../../core/money.js?v=a23c12d';
-import { field, html, opt, raw } from '../html.js?v=a23c12d';
-import { issueLink } from '../render.js?v=a23c12d';
-import { eur, pct, today, ui, ws } from '../state.js?v=a23c12d';
-import { save } from '../store.js?v=a23c12d';
-import { viewHeader } from '../ui/common.js?v=a23c12d';
-import { NEW_DOC_ROUTES } from './sales.js?v=a23c12d';
-import { rebillNotice } from './rebill.js?v=a23c12d';
-import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=a23c12d';
-import { checklistBox } from './quote-card.js?v=a23c12d';
-import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=a23c12d';
-import { docColorPicker } from '../ui/doc-color.js?v=a23c12d';
-import { linesSection } from './invoice-lines.js?v=a23c12d';
+import { computeTotals, defaultDueDate, isVatExempt } from '../../core/invoices.js?v=6eebe11';
+import { newClientProblem } from '../../core/clients.js?v=6eebe11';
+import { DOC_LANGS } from '../../core/doc-i18n.js?v=6eebe11';
+import { ORDER_DIRECTIONS } from '../../core/orders.js?v=6eebe11';
+import { parseEuros } from '../../core/money.js?v=6eebe11';
+import { field, html, opt, raw } from '../html.js?v=6eebe11';
+import { issueLink } from '../render.js?v=6eebe11';
+import { eur, pct, today, ui, ws } from '../state.js?v=6eebe11';
+import { save } from '../store.js?v=6eebe11';
+import { viewHeader } from '../ui/common.js?v=6eebe11';
+import { NEW_DOC_ROUTES } from './sales.js?v=6eebe11';
+import { rebillNotice } from './rebill.js?v=6eebe11';
+import { salesTerms, termsAttached } from '../../core/quote-terms.js?v=6eebe11';
+import { checklistBox } from './quote-card.js?v=6eebe11';
+import { companyDocColor, isDocColor } from '../../core/doc-colors.js?v=6eebe11';
+import { docColorPicker } from '../ui/doc-color.js?v=6eebe11';
+import { linesSection } from './invoice-lines.js?v=6eebe11';
 
 export function emptyLine() {
   return {

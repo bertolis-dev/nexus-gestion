@@ -4,12 +4,12 @@
  * connecté, par l'application en démonstration).
  */
 
-import { AlertError, alertItems, alertMessage, alertSettings, parseAlertForm, upcomingDeadlines } from '../../core/alerts.js?v=a23c12d';
-import * as cloud from '../cloud.js?v=a23c12d';
-import { serverHas } from '../capabilities.js?v=a23c12d';
-import { render } from '../render.js?v=a23c12d';
-import { cloudState, today, ui, ws } from '../state.js?v=a23c12d';
-import { save, toast } from '../store.js?v=a23c12d';
+import { AlertError, alertItems, alertMessage, alertSettings, parseAlertForm, upcomingDeadlines } from '../../core/alerts.js?v=6eebe11';
+import * as cloud from '../cloud.js?v=6eebe11';
+import { serverHas } from '../capabilities.js?v=6eebe11';
+import { render } from '../render.js?v=6eebe11';
+import { cloudState, today, ui, ws } from '../state.js?v=6eebe11';
+import { save, toast } from '../store.js?v=6eebe11';
 
 const canWrite = () => ui.demo || ['dirigeant', 'expert', 'collaborateur'].includes(cloudState.role);
 const same = (a, b) => JSON.stringify(a?.items || []) === JSON.stringify(b?.items || []);

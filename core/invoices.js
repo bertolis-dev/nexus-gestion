@@ -4,21 +4,21 @@
  * la seule correction possible est l'avoir lié.
  */
 
-import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=a23c12d';
-import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=a23c12d';
-import { LIFECYCLE, currentStatus } from './lifecycle.js?v=a23c12d';
-import { tradeZone } from './countries.js?v=a23c12d';
-import { creditsOf, originalOf, groupBalance } from './receipts.js?v=a23c12d';
-import { addDays } from './dates.js?v=a23c12d';
-import { legalMentions } from './mentions.js?v=a23c12d';
-import { salesTerms, termsAttached } from './quote-terms.js?v=a23c12d';
-import { vatSplit } from './invoice-vat.js?v=a23c12d';
-import { docLang } from './doc-i18n.js?v=a23c12d';
-import { inheritedColor, pinIssuedColor } from './doc-colors.js?v=a23c12d';
-import { eiRegistrationProblem } from './company-identity.js?v=a23c12d';
+import { assertCents, divRound, formatEuros, sum, vatFromHt } from './money.js?v=6eebe11';
+import { REVENUE_ACCOUNT_BY_NATURE } from './pcg.js?v=6eebe11';
+import { LIFECYCLE, currentStatus } from './lifecycle.js?v=6eebe11';
+import { tradeZone } from './countries.js?v=6eebe11';
+import { creditsOf, originalOf, groupBalance } from './receipts.js?v=6eebe11';
+import { addDays } from './dates.js?v=6eebe11';
+import { legalMentions } from './mentions.js?v=6eebe11';
+import { salesTerms, termsAttached } from './quote-terms.js?v=6eebe11';
+import { vatSplit } from './invoice-vat.js?v=6eebe11';
+import { docLang } from './doc-i18n.js?v=6eebe11';
+import { inheritedColor, pinIssuedColor } from './doc-colors.js?v=6eebe11';
+import { eiRegistrationProblem } from './company-identity.js?v=6eebe11';
 
-export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=a23c12d';
-export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=a23c12d';
+export { FRANCHISE_MENTION, LATE_PAYMENT_MENTION, legalMentions } from './mentions.js?v=6eebe11';
+export { depositsByRate, vatByNature, vatSplit } from './invoice-vat.js?v=6eebe11';
 
 export const VAT_RATES_BP = [2000, 1000, 550, 210, 0];
 

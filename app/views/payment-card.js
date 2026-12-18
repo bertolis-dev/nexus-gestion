@@ -3,11 +3,11 @@
  * à la main (espèces, chèque, virement, carte, autre) et annulation d'un règlement saisi par erreur.
  */
 
-import { PAYMENT_MODES, cancelledEntryIds, parsePaymentRef, paymentModeLabel } from '../../core/workspace/payments.js?v=a23c12d';
-import { formatDecimalComma } from '../../core/money.js?v=a23c12d';
-import { field, html, opt } from '../html.js?v=a23c12d';
-import { eur, frDate, today, ui, ws } from '../state.js?v=a23c12d';
-import { badge } from '../ui/common.js?v=a23c12d';
+import { PAYMENT_MODES, cancelledEntryIds, parsePaymentRef, paymentModeLabel } from '../../core/workspace/payments.js?v=6eebe11';
+import { formatDecimalComma } from '../../core/money.js?v=6eebe11';
+import { field, html, opt } from '../html.js?v=6eebe11';
+import { eur, frDate, today, ui, ws } from '../state.js?v=6eebe11';
+import { badge } from '../ui/common.js?v=6eebe11';
 
 /** Formulaire « Enregistrer un règlement » : reste dû proposé, paiement partiel possible. */
 function paymentForm(inv, due) {

@@ -6,22 +6,22 @@
  * inventaire et étiquettes dans caisse-tools.js ; les actions dans actions/caisse*.js.
  */
 
-import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=a23c12d';
-import { catalogCategories, categoryKey } from '../../core/catalog.js?v=a23c12d';
-import { field, html, raw } from '../html.js?v=a23c12d';
-import { eur, ui, ws } from '../state.js?v=a23c12d';
-import { badge, icon } from '../ui/common.js?v=a23c12d';
-import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=a23c12d';
-import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=a23c12d';
-import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=a23c12d';
-import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=a23c12d';
-import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=a23c12d';
-import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=a23c12d';
-import { viewProduct, viewUnknownCode } from './caisse-article.js?v=a23c12d';
-import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=a23c12d';
-import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=a23c12d';
-import { ZERO_TICKET } from '../../core/pos/sale.js?v=a23c12d';
-import { FRANCHISE_MENTION } from '../../core/invoices.js?v=a23c12d';
+import { cartTotals, cashStatus, lineTtc, unitTtcOf } from '../../core/pos/cart.js?v=6eebe11';
+import { catalogCategories, categoryKey } from '../../core/catalog.js?v=6eebe11';
+import { field, html, raw } from '../html.js?v=6eebe11';
+import { eur, ui, ws } from '../state.js?v=6eebe11';
+import { badge, icon } from '../ui/common.js?v=6eebe11';
+import { POS_ICONS, posIconName } from '../ui/pos-icons.js?v=6eebe11';
+import { cartLocked, cashierName, isPosManager, posState, posRegister, parkedCarts } from '../caisse-state.js?v=6eebe11';
+import { chooseRegister, openForm, viewCaisseHome } from './caisse-home.js?v=6eebe11';
+import { viewTicket, viewHistory, viewClosing } from './caisse-docs.js?v=6eebe11';
+import { fidDialog, loyaltyPanel, paidSoFar, splitDialog } from './caisse-plus.js?v=6eebe11';
+import { viewInventory, viewLabels, viewStats } from './caisse-tools.js?v=6eebe11';
+import { viewProduct, viewUnknownCode } from './caisse-article.js?v=6eebe11';
+import { offlineBar, viewPending, viewPendingTicket } from './caisse-offline.js?v=6eebe11';
+import { OFFLINE_SERVER_UPDATE, isOffline, offlineReady } from '../caisse-offline.js?v=6eebe11';
+import { ZERO_TICKET } from '../../core/pos/sale.js?v=6eebe11';
+import { FRANCHISE_MENTION } from '../../core/invoices.js?v=6eebe11';
 
 const pctTxt = (bp) => `${String(bp / 100).replace('.', ',')} %`;
 const qtyTxt = (q) => String(q).replace('.', ',');

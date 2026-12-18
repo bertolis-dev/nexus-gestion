@@ -4,11 +4,11 @@
  * Entreprise en franchise de TVA : ni colonne TVA ni « HT » (le prix saisi est le prix facturé).
  */
 
-import { VAT_RATES_BP } from '../../core/invoices.js?v=a23c12d';
-import { LINE_UNITS, lineUnit } from '../../core/units.js?v=a23c12d';
-import { html, opt, raw } from '../html.js?v=a23c12d';
-import { ICONS } from '../icons.js?v=a23c12d';
-import { pct, ws } from '../state.js?v=a23c12d';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=6eebe11';
+import { LINE_UNITS, lineUnit } from '../../core/units.js?v=6eebe11';
+import { html, opt, raw } from '../html.js?v=6eebe11';
+import { ICONS } from '../icons.js?v=6eebe11';
+import { pct, ws } from '../state.js?v=6eebe11';
 
 export function linesSection(d, { franchise }) {
   const priceLabel = franchise ? 'Prix unitaire' : 'Prix unitaire HT';

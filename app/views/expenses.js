@@ -2,23 +2,23 @@
  * Écran « expenses ».
  */
 
-import { EREPORTING_NOTE, isEInvoicingSale } from '../../core/deposit.js?v=a23c12d';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=a23c12d';
-import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=a23c12d';
-import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=a23c12d';
-import * as cloud from '../cloud.js?v=a23c12d';
-import { field, html, opt, raw } from '../html.js?v=a23c12d';
-import { ICONS } from '../icons.js?v=a23c12d';
-import { isMicro, render } from '../render.js?v=a23c12d';
-import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=a23c12d';
-import { toast } from '../store.js?v=a23c12d';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=a23c12d';
-import { preparePhoto } from '../ui/photo.js?v=a23c12d';
-import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=a23c12d';
-import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=a23c12d';
-import { viewAssets } from './assets.js?v=a23c12d';
-import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=a23c12d';
-import { viewMileage } from './pilotage.js?v=a23c12d';
+import { EREPORTING_NOTE, isEInvoicingSale } from '../../core/deposit.js?v=6eebe11';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=6eebe11';
+import { LIFECYCLE, nextStatuses } from '../../core/lifecycle.js?v=6eebe11';
+import { CHOOSABLE_EXPENSE_CATEGORIES, EXPENSE_CATEGORIES } from '../../core/pcg.js?v=6eebe11';
+import * as cloud from '../cloud.js?v=6eebe11';
+import { field, html, opt, raw } from '../html.js?v=6eebe11';
+import { ICONS } from '../icons.js?v=6eebe11';
+import { isMicro, render } from '../render.js?v=6eebe11';
+import { cloudState, eur, frDate, pct, today, ui, ws } from '../state.js?v=6eebe11';
+import { toast } from '../store.js?v=6eebe11';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=6eebe11';
+import { preparePhoto } from '../ui/photo.js?v=6eebe11';
+import { ocrButton, ocrClass, ocrHint, ocrPanel } from './ocr-fill.js?v=6eebe11';
+import { nexusRhButton, nexusRhPanel } from './nexusrh-import.js?v=6eebe11';
+import { viewAssets } from './assets.js?v=6eebe11';
+import { canMarkRebill, filterPurchases, rebillCell, rebillFilter, rebillPanel } from './rebill.js?v=6eebe11';
+import { viewMileage } from './pilotage.js?v=6eebe11';
 
 // ------------------------------------------------------------------ dépenses (§3.3)
 

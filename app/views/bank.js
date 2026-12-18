@@ -2,21 +2,21 @@
  * Écran « bank ».
  */
 
-import { decodeStatement, importStatement } from '../../core/bank-import.js?v=a23c12d';
-import { reconciliationStatement } from '../../core/bank.js?v=a23c12d';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=a23c12d';
-import { parseEuros } from '../../core/money.js?v=a23c12d';
-import { CHOOSABLE_EXPENSE_CATEGORIES } from '../../core/pcg.js?v=a23c12d';
-import { INCOME_CATEGORIES, MAX_BANK_ACCOUNTS, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=a23c12d';
-import { field, html, opt, raw } from '../html.js?v=a23c12d';
-import { ICONS } from '../icons.js?v=a23c12d';
-import { cloudState, eur, frDate, isDirigeant, pct, today, ui, ws } from '../state.js?v=a23c12d';
-import { dataVersion, save, toast } from '../store.js?v=a23c12d';
-import * as cloud from '../cloud.js?v=a23c12d';
-import { render } from '../render.js?v=a23c12d';
-import { preparePhoto } from '../ui/photo.js?v=a23c12d';
-import { badge, icon, term, viewHeader } from '../ui/common.js?v=a23c12d';
-import { payoutNotice } from './caisse-payout.js?v=a23c12d';
+import { decodeStatement, importStatement } from '../../core/bank-import.js?v=6eebe11';
+import { reconciliationStatement } from '../../core/bank.js?v=6eebe11';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=6eebe11';
+import { parseEuros } from '../../core/money.js?v=6eebe11';
+import { CHOOSABLE_EXPENSE_CATEGORIES } from '../../core/pcg.js?v=6eebe11';
+import { INCOME_CATEGORIES, MAX_BANK_ACCOUNTS, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=6eebe11';
+import { field, html, opt, raw } from '../html.js?v=6eebe11';
+import { ICONS } from '../icons.js?v=6eebe11';
+import { cloudState, eur, frDate, isDirigeant, pct, today, ui, ws } from '../state.js?v=6eebe11';
+import { dataVersion, save, toast } from '../store.js?v=6eebe11';
+import * as cloud from '../cloud.js?v=6eebe11';
+import { render } from '../render.js?v=6eebe11';
+import { preparePhoto } from '../ui/photo.js?v=6eebe11';
+import { badge, icon, term, viewHeader } from '../ui/common.js?v=6eebe11';
+import { payoutNotice } from './caisse-payout.js?v=6eebe11';
 
 // ------------------------------------------------------------------ banque (§3.4)
 

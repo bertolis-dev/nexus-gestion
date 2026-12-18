@@ -4,9 +4,9 @@
  * destiné à un client étranger : mêmes mentions, traduites). Réexporté par core/invoices.js.
  */
 
-import { tradeZone } from './countries.js?v=a23c12d';
-import { isVatExempt, operationNature } from './invoices.js?v=a23c12d';
-import { commercialMentions } from './quote-terms.js?v=a23c12d';
+import { tradeZone } from './countries.js?v=6eebe11';
+import { isVatExempt, operationNature } from './invoices.js?v=6eebe11';
+import { commercialMentions } from './quote-terms.js?v=6eebe11';
 
 export const FRANCHISE_MENTION = 'TVA non applicable, art. 293 B du CGI';
 export const LATE_PAYMENT_MENTION =

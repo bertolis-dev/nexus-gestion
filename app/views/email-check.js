@@ -5,11 +5,11 @@
  * l'hébergeur du domaine. Aucune modification n'est faite : c'est un contrôle en lecture seule.
  */
 
-import { html, raw } from '../html.js?v=a23c12d';
-import { render } from '../render.js?v=a23c12d';
-import { toast } from '../store.js?v=a23c12d';
-import { cloudState, ui } from '../state.js?v=a23c12d';
-import { LEVEL_ICONS, diagnoseDomain, dnsNames, isDomain, parseDohAnswer, senderDomain } from '../../core/email-dns.js?v=a23c12d';
+import { html, raw } from '../html.js?v=6eebe11';
+import { render } from '../render.js?v=6eebe11';
+import { toast } from '../store.js?v=6eebe11';
+import { cloudState, ui } from '../state.js?v=6eebe11';
+import { LEVEL_ICONS, diagnoseDomain, dnsNames, isDomain, parseDohAnswer, senderDomain } from '../../core/email-dns.js?v=6eebe11';
 
 // Origine ajoutée au connect-src de la politique de sécurité (app/index.html).
 const DOH = 'https://dns.google/resolve';

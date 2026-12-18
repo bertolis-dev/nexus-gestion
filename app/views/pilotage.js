@@ -3,16 +3,17 @@
  * écrans : temps passé (Factures), trajets (Dépenses), stock (Paramètres › Catalogue), espace client (fiche client).
  */
 
-import { fiscalCalendar } from '../../core/fiscal-calendar.js?v=a23c12d';
-import { BUDGET_LINES, budgetReport, cleanBudget } from '../../core/budget.js?v=a23c12d';
-import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=a23c12d';
-import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=a23c12d';
-import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=a23c12d';
-import { field, html, opt, raw } from '../html.js?v=a23c12d';
-import { isMicro } from '../render.js?v=a23c12d';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=a23c12d';
-import { badge, salesTabs, viewHeader } from '../ui/common.js?v=a23c12d';
-import { isOwner, prefs } from '../actions/pilotage.js?v=a23c12d';
+import { aProvisionner, prochaines } from '../../core/obligations/planning.js?v=6eebe11';
+import { planningCourant } from '../actions/echeancier.js?v=6eebe11';
+import { BUDGET_LINES, budgetReport, cleanBudget } from '../../core/budget.js?v=6eebe11';
+import { compareScenarios, capitalCents, isAssimileSalarie, REMUNERATION_DEFAULTS } from '../../core/remuneration.js?v=6eebe11';
+import { entryAmount, formatMinutes, isBilled, unbilledByClient } from '../../core/timesheet.js?v=6eebe11';
+import { HORSEPOWER_CHOICES } from '../../core/mileage.js?v=6eebe11';
+import { field, html, opt, raw } from '../html.js?v=6eebe11';
+import { isMicro } from '../render.js?v=6eebe11';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=6eebe11';
+import { badge, salesTabs, viewHeader } from '../ui/common.js?v=6eebe11';
+import { isOwner, prefs } from '../actions/pilotage.js?v=6eebe11';
 
 /** Préférence de saisie : réglage de l'entreprise, sinon celle gardée sur cet appareil (collaborateur). */
 const pref = (k) => ws.company[k] ?? prefs()[k];
@@ -34,53 +35,26 @@ export function viewPilotage() {
     ${body}`;
 }
 
+/** Échéances : renvoi vers l'écran Échéancier (calendrier complet, statuts, export .ics). */
 function deadlinesTab() {
-  const list = fiscalCalendar(ws, today());
-  const soon = (d) => (Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86400000 <= 30;
-  return html`<div class="card table-card">
-      <h2 style="padding:16px 16px 0">Les 12 prochains mois</h2>
-      <p class="text-muted" style="padding:0 16px">
-        Impôts, déclarations et formalités. La TVA${isMicro() ? ' et l’URSSAF ont' : ' a'} ${isMicro() ? 'leurs écrans' : 'son écran'} ; les échéances proches
-        apparaissent aussi dans « À faire ».
-      </p>
-      ${
-        list.length
-          ? html`<div class="table-scroll">
-              <table class="table cards-mobile">
-                <thead>
-                  <tr>
-                    <th>Date limite</th>
-                    <th>Échéance</th>
-                    <th class="num">Montant estimé</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${list.map(
-                    (e) =>
-                      html`<tr>
-                        <td data-label="Date limite">${frDate(e.date)} ${soon(e.date) ? badge('Bientôt', 'warning') : ''}</td>
-                        <td data-label="Échéance"><strong>${e.label}</strong><br /><span class="text-muted" style="font-size:13px">${e.detail}</span></td>
-                        <td class="num" data-label="Montant estimé">${e.amount ? eur(e.amount) : '—'}</td>
-                      </tr>`,
-                  )}
-                </tbody>
-              </table>
-            </div>`
-          : html`<p class="text-muted" style="padding:0 16px 16px">Aucune échéance dans les 12 prochains mois.</p>`
-      }
-    </div>
-    <div class="card agenda-export" style="display:flex;flex-direction:column;gap:8px">
-      <h2>Dans mon agenda</h2>
-      <p class="text-muted" style="margin:0">
-        Toutes vos échéances des 12 prochains mois — impôts, TVA${isMicro() ? ', URSSAF' : ''}, CFE, comptes annuels — dans Google Agenda, Outlook ou
-        Calendrier, avec un rappel 7 jours avant et la veille. Réimportez le fichier pour le mettre à jour, sans doublon.
-      </p>
-      <div><button type="button" class="btn btn-secondary" data-action="fiscal-ics">Télécharger pour mon agenda (.ics)</button></div>
-    </div>
-    <p class="form-hint">
-      Dates indicatives pour un exercice standard : le calendrier exact est publié chaque année sur impots.gouv.fr. En cas de doute, votre expert-comptable
-      confirme.
-    </p>`;
+  const liste = planningCourant();
+  const suivantes = prochaines(liste, 3);
+  return html`<div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2>Vos échéances sont dans l’échéancier</h2>
+    <p class="text-muted" style="margin:0">
+      Impôts, TVA${isMicro() ? ', URSSAF' : ''}, CFE, comptes annuels : dates limites des 12 prochains mois, montants estimés, statuts « déclarée » ou « payée
+      », calendrier et export vers votre agenda.
+    </p>
+    ${
+      suivantes.length
+        ? html`<ul style="margin:0;padding-left:20px">
+            ${suivantes.map((e) => html`<li>${frDate(e.date)} : ${e.titre}${e.montantEstime ? ` — ${eur(e.montantEstime)}` : ''}</li>`)}
+          </ul>`
+        : ''
+    }
+    <p style="margin:0">Montant à provisionner : <strong>${eur(aProvisionner(liste))}</strong></p>
+    <div><a class="btn btn-primary" href="#/echeancier">Ouvrir l’échéancier</a></div>
+  </div>`;
 }
 
 function budgetTab() {

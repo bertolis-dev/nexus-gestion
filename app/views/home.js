@@ -2,14 +2,15 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=a23c12d';
-import { ICONS } from '../icons.js?v=a23c12d';
-import { isMicro } from '../render.js?v=a23c12d';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=a23c12d';
-import { allocationCard } from './closing.js?v=a23c12d';
-import { franchiseBanner } from './micro.js?v=a23c12d';
-import { forecastCard } from './forecast.js?v=a23c12d';
-import { activityCard } from './stats.js?v=a23c12d';
+import { html, raw } from '../html.js?v=6eebe11';
+import { ICONS } from '../icons.js?v=6eebe11';
+import { isMicro } from '../render.js?v=6eebe11';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=6eebe11';
+import { allocationCard } from './closing.js?v=6eebe11';
+import { franchiseBanner } from './micro.js?v=6eebe11';
+import { forecastCard } from './forecast.js?v=6eebe11';
+import { activityCard } from './stats.js?v=6eebe11';
+import { echeancesWidget } from './echeancier-widgets.js?v=6eebe11';
 
 // ------------------------------------------------------------------ accueil
 
@@ -66,7 +67,7 @@ export function viewHome() {
           : kpi('chart', d.result, 'Résultat estimé', ui.mode === 'avance' ? '#/compta' : '#/depenses')
       }
     </div>
-    ${isMicro() ? '' : allocationCard()}
+    ${echeancesWidget()} ${isMicro() ? '' : allocationCard()}
     <div class="card action-center">
       <h2>À faire</h2>
       ${

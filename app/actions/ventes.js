@@ -1,17 +1,16 @@
 /**
  * Actions des ventes ajoutées par la migration 0039 et l'agenda : bons de commande et de livraison,
- * acompte et signature en ligne d'un devis, export des échéances fiscales (.ics).
+ * acompte et signature en ligne d'un devis. (L'export .ics des échéances est dans app/actions/echeancier.js.)
  */
 
-import { defaultDueDate } from '../../core/invoices.js?v=a23c12d';
-import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=a23c12d';
-import { agendaDeadlines, buildIcs } from '../../core/agenda-ics.js?v=a23c12d';
-import * as cloud from '../cloud.js?v=a23c12d';
-import { render } from '../render.js?v=a23c12d';
-import { cloudState, today, ui, ws } from '../state.js?v=a23c12d';
-import { download, save, toast } from '../store.js?v=a23c12d';
-import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=a23c12d';
-import { DEPOSIT_READ_KEY } from '../views/sales.js?v=a23c12d';
+import { defaultDueDate } from '../../core/invoices.js?v=6eebe11';
+import { createDeliveryFromOrder, depositFromQuote, invoiceFromOrder } from '../../core/orders.js?v=6eebe11';
+import * as cloud from '../cloud.js?v=6eebe11';
+import { render } from '../render.js?v=6eebe11';
+import { cloudState, today, ui, ws } from '../state.js?v=6eebe11';
+import { save, toast } from '../store.js?v=6eebe11';
+import { SERVER_UPDATE, serverReady, signatureUrl } from '../ventes-server.js?v=6eebe11';
+import { DEPOSIT_READ_KEY } from '../views/sales.js?v=6eebe11';
 
 /** Nouveau brouillon ouvert dans le formulaire. */
 function openDraft(draft, message) {
@@ -92,14 +91,5 @@ export const actionsTable = {
     ui.quoteAcceptances = await cloud.quoteAcceptances(cloudState.meta.structureId).catch(() => ui.quoteAcceptances || {});
     render();
     toast('Signatures vérifiées.');
-  },
-  // Échéances fiscales (IS, TVA, CFE, URSSAF…) pour Google Agenda, Outlook ou Calendrier.
-  'fiscal-ics': async () => {
-    const events = agendaDeadlines(ws, today());
-    if (!events.length) return toast('Aucune échéance dans les 12 prochains mois.', true);
-    download(`echeances-fiscales-${today()}.ics`, buildIcs(events, { siren: ws.company.siren, name: ws.company.name }), 'text/calendar;charset=utf-8');
-    toast(
-      `${events.length} échéance${events.length > 1 ? 's' : ''} exportée${events.length > 1 ? 's' : ''} : ouvrez le fichier pour l’ajouter à votre agenda (rappels 7 jours avant et la veille).`,
-    );
   },
 };

@@ -5,7 +5,8 @@
  * mise en service : la réforme de la franchise en base a été plusieurs fois modifiée en 2025.
  */
 
-import { divRound, sum } from './money.js?v=a23c12d';
+import { divRound, sum } from './money.js?v=6eebe11';
+import { dateLimite } from './obligations/moteur.js?v=6eebe11';
 
 export const THRESHOLDS_2026 = {
   // Franchise en base de TVA (CGI art. 293 B) — seuil de base / seuil majoré
@@ -55,11 +56,11 @@ export function declarationPeriods(year, frequency = 'trimestrielle') {
 
 /**
  * Date limite de déclaration et de paiement URSSAF d'une période : dernier jour du mois qui suit
- * la fin du trimestre (30 avril, 31 juillet, 31 octobre, 31 janvier) ou du mois déclaré.
+ * la fin du trimestre (30 avril, 31 juillet, 31 octobre, 31 janvier) ou du mois déclaré, reporté au
+ * jour ouvré suivant (règle de l'échéancier, core/obligations/regles.js).
  */
 export function urssafDeadline(period) {
-  const [y, m] = period.to.split('-').map(Number);
-  return new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
+  return dateLimite('urssaf-micro-mensuelle', { debut: period.from || '', fin: period.to });
 }
 
 /** Montants à déclarer à l'URSSAF par type d'activité sur une période (chiffre d'affaires encaissé). */
@@ -278,10 +279,11 @@ export function vatFranchiseMessage(status, family, { year, previousYearOverBase
 // ---------------------------------------------------------------- rappels et déclaration de revenus
 
 /**
- * Cotisation foncière des entreprises : paiement au 15 décembre, rappel à partir de la mi-novembre ;
- * pas de CFE l'année de création. Paramètres datés, à valider par l'expert-comptable.
+ * Cotisation foncière des entreprises : rappel à partir de la mi-novembre ; pas de CFE l'année de
+ * création. La date de paiement vient de la règle « cfe » de l'échéancier (15 décembre, reportée au
+ * jour ouvré suivant). Paramètres datés, à valider par l'expert-comptable.
  */
-export const CFE_2026 = { year: 2026, reminderFrom: '11-15', paymentDeadline: '12-15', firstYearExempt: true, validation: 'à valider par l’expert-comptable' };
+export const CFE_2026 = { year: 2026, reminderFrom: '11-15', firstYearExempt: true, validation: 'à valider par l’expert-comptable' };
 
 /**
  * Déclaration annuelle des revenus : période de rappel (les dates limites varient selon le
@@ -295,7 +297,7 @@ const plusDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400
 /** Rappel CFE dans « À faire », ou null. */
 export function cfeReminder({ today, activityStart = null, params = CFE_2026 }) {
   const year = today.slice(0, 4);
-  const deadline = `${year}-${params.paymentDeadline}`;
+  const deadline = dateLimite('cfe', { debut: `${year}-01-01`, fin: `${year}-12-31` });
   if (today < `${year}-${params.reminderFrom}` || today > deadline) return null;
   if (params.firstYearExempt && activityStart && activityStart.slice(0, 4) === year) return null;
   const note = activityStart ? '' : ' (sauf l’année de création)';

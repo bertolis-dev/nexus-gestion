@@ -4,46 +4,34 @@
  * mais pas encore clôturé. Les versements déjà faits (compte 444) sont imputés dans l'ordre des échéances.
  */
 
-import { divRound, sum } from './money.js?v=a23c12d';
+import { divRound, sum } from './money.js?v=6eebe11';
+import { dateLimite, datesLimites } from './obligations/moteur.js?v=6eebe11';
+import { regle } from './obligations/regles.js?v=6eebe11';
 
 /**
  * Paramètres 2026, à faire valider par l'expert-comptable (docs/regles-a-valider.md) :
- *  - acomptes le 15 mars, juin, septembre et décembre, ceux qui tombent pendant l'exercice ;
- *  - chacun 25 % de l'impôt du dernier exercice clos ; aucun acompte si cet impôt est inférieur à
- *    3 000 € (ni pour le premier exercice) ;
- *  - solde le 15 du 4ᵉ mois suivant la clôture, le 15 mai pour un exercice clos le 31 décembre.
+ *  - chaque acompte vaut 25 % de l'impôt du dernier exercice clos ; aucun acompte si cet impôt est
+ *    inférieur à 3 000 € (ni pour le premier exercice) ;
+ *  - les dates (acomptes le 15 mars, juin, septembre et décembre pendant l'exercice ; solde le 15 du
+ *    4ᵉ mois après la clôture, le 15 mai pour un exercice civil) viennent des règles de l'échéancier
+ *    (core/obligations/regles.js, règles is-acomptes et is-solde), reportées au jour ouvré suivant.
  */
 export const IS_SCHEDULE_2026 = {
-  advanceDates: ['03-15', '06-15', '09-15', '12-15'],
+  advanceDates: regle('is-acomptes').date.dates,
   advanceSharePct: 25,
   minTaxForAdvances: 300000,
-  balanceDay: 15,
-  balanceMonthsAfterEnd: 4,
-  balanceDateDecember: '05-15',
 };
 
 const P = IS_SCHEDULE_2026;
 
-/** Échéance du solde d'un exercice clos le `end`. */
+/** Échéance du solde d'un exercice clos le `end` (règle is-solde de l'échéancier). */
 export function balanceDueDate(end) {
-  const [y, m] = end.split('-').map(Number);
-  if (end.slice(5) === '12-31') return `${y + 1}-${P.balanceDateDecember}`;
-  const month = m + P.balanceMonthsAfterEnd;
-  const yy = y + Math.floor((month - 1) / 12);
-  const mm = ((month - 1) % 12) + 1;
-  return `${yy}-${String(mm).padStart(2, '0')}-${String(P.balanceDay).padStart(2, '0')}`;
+  return dateLimite('is-solde', { debut: '', fin: end });
 }
 
-/** Dates d'acompte qui tombent pendant l'exercice. */
+/** Dates d'acompte qui tombent pendant l'exercice (règle is-acomptes de l'échéancier). */
 function advanceDates({ start, end }) {
-  const out = [];
-  for (let y = Number(start.slice(0, 4)); y <= Number(end.slice(0, 4)); y++) {
-    for (const md of P.advanceDates) {
-      const d = `${y}-${md}`;
-      if (d >= start && d <= end) out.push(d);
-    }
-  }
-  return out;
+  return datesLimites('is-acomptes', { debut: start, fin: end });
 }
 
 const dayAfter = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
