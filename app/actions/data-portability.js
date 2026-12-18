@@ -6,13 +6,13 @@
  * synchronisé ; seule la démonstration (données dans ce navigateur) peut être remplacée.
  */
 
-import { BackupError, readBackup, sirenWarning } from '../../core/backup.js?v=ea23db2';
-import { Workspace } from '../../core/workspace.js?v=ea23db2';
-import { buildFullExport } from '../data-export.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { resetCompanyUi, setWs, ui, ws } from '../state.js?v=ea23db2';
-import { download, save, toast } from '../store.js?v=ea23db2';
-import { zipProgressHtml } from '../views/data-portability.js?v=ea23db2';
+import { BackupError, readBackup, sirenWarning } from '../../core/backup.js?v=8ce4c17';
+import { Workspace } from '../../core/workspace.js?v=8ce4c17';
+import { buildFullExport } from '../data-export.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { resetCompanyUi, setWs, ui, ws } from '../state.js?v=8ce4c17';
+import { download, save, toast } from '../store.js?v=8ce4c17';
+import { zipProgressHtml } from '../views/data-portability.js?v=8ce4c17';
 
 /** Met à jour la barre de progression sans redessiner l'écran (la saisie en cours n'est pas perdue). */
 function showProgress(p) {

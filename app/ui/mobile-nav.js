@@ -4,7 +4,7 @@
  * va dans la feuille et y reste (Tab / Maj+Tab) ; Échap la referme et rend le focus au bouton « Menu ».
  */
 
-import { garderFocus } from './tour.js?v=ea23db2';
+import { garderFocus } from './tour.js?v=8ce4c17';
 
 const $ = (id) => document.getElementById(id);
 const TOGGLES = '[data-action="toggle-nav"]';

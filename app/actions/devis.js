@@ -5,18 +5,18 @@
  * établissement), filtre de la liste des devis, réglages des conditions de vente.
  */
 
-import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=ea23db2';
-import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=ea23db2';
-import { invoiceEmail } from '../../core/reminders.js?v=ea23db2';
-import { DEFAULT_DOC_COLOR, isDocColor } from '../../core/doc-colors.js?v=ea23db2';
-import * as cloud from '../cloud.js?v=ea23db2';
-import { explainEmailError } from '../email-errors.js?v=ea23db2';
-import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
-import { download, save, toast } from '../store.js?v=ea23db2';
-import { serverReady, signatureUrl } from '../ventes-server.js?v=ea23db2';
-import { emailReadyNow } from '../sync-ui.js?v=ea23db2';
+import { markQuote, recordQuoteSent, unmarkQuote } from '../../core/quote-status.js?v=8ce4c17';
+import { CGV_TEMPLATE, SalesTermsError, parseSalesTermsForm } from '../../core/quote-terms.js?v=8ce4c17';
+import { invoiceEmail } from '../../core/reminders.js?v=8ce4c17';
+import { DEFAULT_DOC_COLOR, isDocColor } from '../../core/doc-colors.js?v=8ce4c17';
+import * as cloud from '../cloud.js?v=8ce4c17';
+import { explainEmailError } from '../email-errors.js?v=8ce4c17';
+import { invoicePdf, pdfFileName } from '../facturx-ui.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { cloudState, eur, frDate, today, ui, ws } from '../state.js?v=8ce4c17';
+import { download, save, toast } from '../store.js?v=8ce4c17';
+import { serverReady, signatureUrl } from '../ventes-server.js?v=8ce4c17';
+import { emailReadyNow } from '../sync-ui.js?v=8ce4c17';
 
 /** Envoi enregistré dans l'historique du devis (cycle de vie, synchronisé). */
 function logSent(id, detail) {

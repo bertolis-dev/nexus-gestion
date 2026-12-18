@@ -5,13 +5,13 @@
  * (Délivré / Rejeté / En attente), réservé au dirigeant. Mode connecté seulement.
  */
 
-import { html } from '../html.js?v=ea23db2';
-import * as cloud from '../cloud.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { cloudState, isDirigeant, ui } from '../state.js?v=ea23db2';
-import { serverHas } from '../capabilities.js?v=ea23db2';
-import { badge } from '../ui/common.js?v=ea23db2';
-import { REMINDER_STEPS } from '../../core/reminders.js?v=ea23db2';
+import { html } from '../html.js?v=8ce4c17';
+import * as cloud from '../cloud.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { cloudState, isDirigeant, ui } from '../state.js?v=8ce4c17';
+import { serverHas } from '../capabilities.js?v=8ce4c17';
+import { badge } from '../ui/common.js?v=8ce4c17';
+import { REMINDER_STEPS } from '../../core/reminders.js?v=8ce4c17';
 
 const deliveryReady = () => serverHas('emailDelivery') && isDirigeant();
 

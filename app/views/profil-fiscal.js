@@ -3,13 +3,13 @@
  * employeur, dates, taux de cotisation, délais des rappels). Champs existants de la fiche réutilisés.
  */
 
-import { ACTIVITY_TYPES } from '../../core/micro.js?v=ea23db2';
-import { profilFiscal } from '../../core/obligations/moteur.js?v=ea23db2';
-import { delaisRappel, tauxSocialDefaut } from '../../core/obligations/planning.js?v=ea23db2';
-import { anneeDeclarationRevenus } from '../../core/obligations/profil.js?v=ea23db2';
-import { CONTRIBUTION_RATES_2026 } from '../../core/micro.js?v=ea23db2';
-import { field, html, opt, raw } from '../html.js?v=ea23db2';
-import { frDate, isDirigeant, today, ws } from '../state.js?v=ea23db2';
+import { ACTIVITY_TYPES } from '../../core/micro.js?v=8ce4c17';
+import { profilFiscal } from '../../core/obligations/moteur.js?v=8ce4c17';
+import { delaisRappel, tauxSocialDefaut } from '../../core/obligations/planning.js?v=8ce4c17';
+import { anneeDeclarationRevenus } from '../../core/obligations/profil.js?v=8ce4c17';
+import { CONTRIBUTION_RATES_2026 } from '../../core/micro.js?v=8ce4c17';
+import { field, html, opt, raw } from '../html.js?v=8ce4c17';
+import { frDate, isDirigeant, today, ws } from '../state.js?v=8ce4c17';
 
 const pourcent = (bp) => (Number.isSafeInteger(bp) ? String(bp / 100).replace('.', ',') : '');
 const radio = (name, value, label, on, disabled) =>

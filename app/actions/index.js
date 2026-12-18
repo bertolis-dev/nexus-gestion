@@ -3,38 +3,38 @@
  */
 
 /** Table de toutes les actions (clics sur un élément data-action), réparties par domaine. */
-import { actionsTable as site } from './site.js?v=ea23db2';
-import { actionsTable as shell } from './shell.js?v=ea23db2';
-import { actionsTable as sales } from './sales.js?v=ea23db2';
-import { actionsTable as expenses } from './expenses.js?v=ea23db2';
-import { actionsTable as ocr } from './ocr.js?v=ea23db2';
-import { actionsTable as bank } from './bank.js?v=ea23db2';
-import { actionsTable as compta } from './compta.js?v=ea23db2';
-import { actionsTable as vat } from './vat.js?v=ea23db2';
-import { actionsTable as closing } from './closing.js?v=ea23db2';
-import { actionsTable as micro } from './micro.js?v=ea23db2';
-import { actionsTable as settings } from './settings.js?v=ea23db2';
-import { actionsTable as clients } from './clients.js?v=ea23db2';
-import { actionsTable as pilotage } from './pilotage.js?v=ea23db2';
-import { actionsTable as rebill } from '../views/rebill.js?v=ea23db2';
-import { actionsTable as caisse } from './caisse.js?v=ea23db2';
-import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=ea23db2';
-import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=ea23db2';
-import { actionsTable as caissePlus } from './caisse-plus.js?v=ea23db2';
-import { actionsTable as caisseTools } from './caisse-tools.js?v=ea23db2';
-import { actionsTable as caisseHome } from '../views/caisse-home.js?v=ea23db2';
-import { actionsTable as productScan } from './product-scan.js?v=ea23db2'; // fiche d'un article, douchette hors de la vente
-import './caisse-keys.js?v=ea23db2'; // douchette et dialogues de la caisse (écouteurs clavier)
-import './doc-color.js?v=ea23db2'; // couleur d'une pièce choisie sur son écran (écouteur « change »)
-import { actionsTable as ventes } from './ventes.js?v=ea23db2';
-import { actionsTable as caisseOffline } from '../caisse-offline.js?v=ea23db2';
-import { actionsTable as alerts } from './alerts.js?v=ea23db2';
-import { actionsTable as devis } from './devis.js?v=ea23db2';
-import { actionsTable as dataPortability } from './data-portability.js?v=ea23db2';
-import { actionsTable as invoiceEmails } from '../views/invoice-emails.js?v=ea23db2';
-import { actionsTable as emailCheck } from '../views/email-check.js?v=ea23db2';
-import { actionsTable as payments } from './payments.js?v=ea23db2';
-import { actionsTable as echeancier } from './echeancier.js?v=ea23db2';
+import { actionsTable as site } from './site.js?v=8ce4c17';
+import { actionsTable as shell } from './shell.js?v=8ce4c17';
+import { actionsTable as sales } from './sales.js?v=8ce4c17';
+import { actionsTable as expenses } from './expenses.js?v=8ce4c17';
+import { actionsTable as ocr } from './ocr.js?v=8ce4c17';
+import { actionsTable as bank } from './bank.js?v=8ce4c17';
+import { actionsTable as compta } from './compta.js?v=8ce4c17';
+import { actionsTable as vat } from './vat.js?v=8ce4c17';
+import { actionsTable as closing } from './closing.js?v=8ce4c17';
+import { actionsTable as micro } from './micro.js?v=8ce4c17';
+import { actionsTable as settings } from './settings.js?v=8ce4c17';
+import { actionsTable as clients } from './clients.js?v=8ce4c17';
+import { actionsTable as pilotage } from './pilotage.js?v=8ce4c17';
+import { actionsTable as rebill } from '../views/rebill.js?v=8ce4c17';
+import { actionsTable as caisse } from './caisse.js?v=8ce4c17';
+import { actionsTable as caisseSettings } from '../views/caisse-settings.js?v=8ce4c17';
+import { actionsTable as caissePayout } from '../views/caisse-payout.js?v=8ce4c17';
+import { actionsTable as caissePlus } from './caisse-plus.js?v=8ce4c17';
+import { actionsTable as caisseTools } from './caisse-tools.js?v=8ce4c17';
+import { actionsTable as caisseHome } from '../views/caisse-home.js?v=8ce4c17';
+import { actionsTable as productScan } from './product-scan.js?v=8ce4c17'; // fiche d'un article, douchette hors de la vente
+import './caisse-keys.js?v=8ce4c17'; // douchette et dialogues de la caisse (écouteurs clavier)
+import './doc-color.js?v=8ce4c17'; // couleur d'une pièce choisie sur son écran (écouteur « change »)
+import { actionsTable as ventes } from './ventes.js?v=8ce4c17';
+import { actionsTable as caisseOffline } from '../caisse-offline.js?v=8ce4c17';
+import { actionsTable as alerts } from './alerts.js?v=8ce4c17';
+import { actionsTable as devis } from './devis.js?v=8ce4c17';
+import { actionsTable as dataPortability } from './data-portability.js?v=8ce4c17';
+import { actionsTable as invoiceEmails } from '../views/invoice-emails.js?v=8ce4c17';
+import { actionsTable as emailCheck } from '../views/email-check.js?v=8ce4c17';
+import { actionsTable as payments } from './payments.js?v=8ce4c17';
+import { actionsTable as echeancier } from './echeancier.js?v=8ce4c17';
 
 const ACTIONS = {
   ...site,
@@ -69,7 +69,7 @@ const ACTIONS = {
   ...echeancier,
 };
 
-import { ui } from '../state.js?v=ea23db2';
+import { ui } from '../state.js?v=8ce4c17';
 
 /** Exécute l'action demandée par un clic ; sans effet si elle est inconnue. */
 export function runAction(action, ctx) {

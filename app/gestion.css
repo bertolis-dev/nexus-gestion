@@ -4827,3 +4827,99 @@ form.card > .issues-box + .form-section > .form-subsection-title {
     gap: 4px;
   }
 }
+
+/* §habillage de la page d'accueil du 18/12/2026 : titres plus affirmés avec ornement doré, cartes en relief,
+   hero avec profondeur. Limité à la page publique (#landing-root) : l'application connectée n'est pas touchée. */
+#landing-root .landing-section {
+  padding-top: 88px;
+  padding-bottom: 88px;
+}
+#landing-root .landing-section-head h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+#landing-root .landing-section-head h2::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 18px auto 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--landing-gold-500), transparent);
+}
+#landing-root .landing-section-head p {
+  font-size: 17px;
+  line-height: 1.55;
+}
+#landing-root .landing-feature-card,
+#landing-root .landing-step-card,
+#landing-root .landing-platform-card {
+  border-radius: 20px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 2px 6px rgba(14, 26, 51, 0.06),
+    0 22px 44px -22px rgba(14, 26, 51, 0.28);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+#landing-root .landing-feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 4px 10px rgba(14, 26, 51, 0.08),
+    0 30px 54px -22px rgba(201, 154, 84, 0.45);
+}
+#landing-root .landing-hero::before {
+  width: 560px;
+  height: 560px;
+  top: -200px;
+  right: -140px;
+}
+#landing-root .landing-hero-text h1 {
+  letter-spacing: -0.025em;
+}
+#landing-root .landing-hero-screenshot {
+  border-radius: 16px;
+  box-shadow:
+    0 40px 90px -28px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+#landing-root .landing-hero-cta .btn {
+  border-radius: 980px;
+  padding-left: 26px;
+  padding-right: 26px;
+}
+#landing-root .landing-hero-text > * {
+  animation: landing-monte 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#landing-root .landing-hero-text > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+#landing-root .landing-hero-text > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+#landing-root .landing-hero-text > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+@keyframes landing-monte {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #landing-root .landing-hero-text > * {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  #landing-root .landing-section {
+    padding-top: 60px;
+    padding-bottom: 60px;
+  }
+}

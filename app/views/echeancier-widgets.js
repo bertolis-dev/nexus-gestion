@@ -4,12 +4,12 @@
  * et retards, tant que l'échéance n'est pas payée ; fermable pour la session).
  */
 
-import { aProvisionner, delaisRappel, prochaines, rappelsDuJour } from '../../core/obligations/planning.js?v=ea23db2';
-import { html } from '../html.js?v=ea23db2';
-import { eur, frDate, ws } from '../state.js?v=ea23db2';
-import { badge } from '../ui/common.js?v=ea23db2';
-import { bandeauFerme, planningCourant, signatureRappels } from '../actions/echeancier.js?v=ea23db2';
-import { etat, montantTexte } from './echeancier.js?v=ea23db2';
+import { aProvisionner, delaisRappel, prochaines, rappelsDuJour } from '../../core/obligations/planning.js?v=8ce4c17';
+import { html } from '../html.js?v=8ce4c17';
+import { eur, frDate, ws } from '../state.js?v=8ce4c17';
+import { badge } from '../ui/common.js?v=8ce4c17';
+import { bandeauFerme, planningCourant, signatureRappels } from '../actions/echeancier.js?v=8ce4c17';
+import { etat, montantTexte } from './echeancier.js?v=8ce4c17';
 
 /** Widget de l'accueil : 3 à 5 prochaines échéances non réglées et montant à provisionner. */
 export function echeancesWidget() {

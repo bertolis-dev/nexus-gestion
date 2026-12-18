@@ -5,9 +5,9 @@
  * sont fournis par l'appelant dans `contexte` (core/obligations/planning.js).
  */
 
-import { addDays, nextFiscalYear } from '../dates.js?v=ea23db2';
-import { jourOuvreSuivant } from '../jours-feries.js?v=ea23db2';
-import { REGLES, regle } from './regles.js?v=ea23db2';
+import { addDays, nextFiscalYear } from '../dates.js?v=8ce4c17';
+import { jourOuvreSuivant } from '../jours-feries.js?v=8ce4c17';
+import { REGLES, regle } from './regles.js?v=8ce4c17';
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);

@@ -7,9 +7,9 @@
  *  - « nexus » : Nexus passe aussi l'écriture de paie du mois.
  */
 
-import { formatEuros, sum } from './money.js?v=ea23db2';
-import { dateLimite } from './obligations/moteur.js?v=ea23db2';
-import { regle } from './obligations/regles.js?v=ea23db2';
+import { formatEuros, sum } from './money.js?v=8ce4c17';
+import { dateLimite } from './obligations/moteur.js?v=8ce4c17';
+import { regle } from './obligations/regles.js?v=8ce4c17';
 
 /**
  * Paramètres 2026, à valider (docs/regles-a-valider.md) : cotisations de tous les organismes payées le

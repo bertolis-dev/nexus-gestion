@@ -7,12 +7,12 @@
  * dans le LISEZMOI.
  */
 
-import { exerciseFecs, issuedDocuments, makeBackup, readmeText } from '../core/backup.js?v=ea23db2';
-import { ledgerStateFromRows } from '../core/sync.js?v=ea23db2';
-import { createZip } from '../core/zip.js?v=ea23db2';
-import * as cloud from './cloud.js?v=ea23db2';
-import { invoicePdf, pdfFileName } from './facturx-ui.js?v=ea23db2';
-import { cloudState, today, ui, ws } from './state.js?v=ea23db2';
+import { exerciseFecs, issuedDocuments, makeBackup, readmeText } from '../core/backup.js?v=8ce4c17';
+import { ledgerStateFromRows } from '../core/sync.js?v=8ce4c17';
+import { createZip } from '../core/zip.js?v=8ce4c17';
+import * as cloud from './cloud.js?v=8ce4c17';
+import { invoicePdf, pdfFileName } from './facturx-ui.js?v=8ce4c17';
+import { cloudState, today, ui, ws } from './state.js?v=8ce4c17';
 
 const pause = () => new Promise((r) => setTimeout(r, 0));
 const enc = (s) => new TextEncoder().encode(s);

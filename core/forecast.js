@@ -6,11 +6,11 @@
  * solde de l'exercice clos, solde estimé de l'exercice terminé non clôturé : core/istax.js).
  */
 
-import { addDays } from './dates.js?v=ea23db2';
-import { dueOccurrences } from './recurring.js?v=ea23db2';
-import { computeTotals, isVatExempt } from './invoices.js?v=ea23db2';
-import { corporateTaxSchedule } from './istax.js?v=ea23db2';
-import { payrollOutflows } from './payroll.js?v=ea23db2';
+import { addDays } from './dates.js?v=8ce4c17';
+import { dueOccurrences } from './recurring.js?v=8ce4c17';
+import { computeTotals, isVatExempt } from './invoices.js?v=8ce4c17';
+import { corporateTaxSchedule } from './istax.js?v=8ce4c17';
+import { payrollOutflows } from './payroll.js?v=8ce4c17';
 
 /** Délai de paiement d'une dépense sans échéance connue (usage, à valider par l'expert-comptable). */
 export const DEFAULT_SUPPLIER_TERMS_DAYS = 30;

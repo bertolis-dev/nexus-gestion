@@ -4,9 +4,9 @@
  * Graphique en marine (cette année) et or (année précédente), comme le reste de Nexus.
  */
 
-import { salesStats } from '../../core/stats.js?v=ea23db2';
-import { html, raw } from '../html.js?v=ea23db2';
-import { eur, today, ws } from '../state.js?v=ea23db2';
+import { salesStats } from '../../core/stats.js?v=8ce4c17';
+import { html, raw } from '../html.js?v=8ce4c17';
+import { eur, today, ws } from '../state.js?v=8ce4c17';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const monthLabel = (m) => MONTHS[Number(m.slice(5, 7)) - 1];

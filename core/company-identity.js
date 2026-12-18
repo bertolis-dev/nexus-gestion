@@ -12,7 +12,7 @@
  * (artisans : « RM » et département ; depuis 2023, immatriculation au registre national des entreprises).
  */
 
-import { splitAddress } from './einvoice.js?v=ea23db2';
+import { splitAddress } from './einvoice.js?v=8ce4c17';
 
 /** Adresse découpée : champs saisis s'ils existent, sinon `address` redécoupée. */
 export function addressParts(entity = {}) {

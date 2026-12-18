@@ -6,11 +6,11 @@
  * séparée (consultation hors ligne de l'ancienne copie, jamais synchronisée).
  */
 
-import { issuedDocuments, sirenWarning } from '../../core/backup.js?v=ea23db2';
-import { DOCUMENT_LABELS } from '../../core/invoices.js?v=ea23db2';
-import { field, html, raw } from '../html.js?v=ea23db2';
-import { eur, frDate, ui, ws } from '../state.js?v=ea23db2';
-import { badge } from '../ui/common.js?v=ea23db2';
+import { issuedDocuments, sirenWarning } from '../../core/backup.js?v=8ce4c17';
+import { DOCUMENT_LABELS } from '../../core/invoices.js?v=8ce4c17';
+import { field, html, raw } from '../html.js?v=8ce4c17';
+import { eur, frDate, ui, ws } from '../state.js?v=8ce4c17';
+import { badge } from '../ui/common.js?v=8ce4c17';
 
 /** Barre de progression de l'export (mise à jour directement, sans redessiner toute la page). */
 export function zipProgressHtml(p) {

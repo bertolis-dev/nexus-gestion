@@ -2,11 +2,11 @@
  * Écran « vat ».
  */
 
-import { html, raw } from '../html.js?v=ea23db2';
-import { ICONS } from '../icons.js?v=ea23db2';
-import { eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
-import { viewHeader } from '../ui/common.js?v=ea23db2';
-import { franchiseBanner, thresholdCard } from './micro.js?v=ea23db2';
+import { html, raw } from '../html.js?v=8ce4c17';
+import { ICONS } from '../icons.js?v=8ce4c17';
+import { eur, frDate, today, ui, ws } from '../state.js?v=8ce4c17';
+import { viewHeader } from '../ui/common.js?v=8ce4c17';
+import { franchiseBanner, thresholdCard } from './micro.js?v=8ce4c17';
 
 // ------------------------------------------------------------------ TVA (§3.6)
 

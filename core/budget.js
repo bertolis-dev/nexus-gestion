@@ -3,7 +3,7 @@
  * comparé au réalisé du grand livre et à ce qui était prévu à date (budget au prorata des jours écoulés).
  */
 
-import { divRound, sum, MAX_AMOUNT_CENTS } from './money.js?v=ea23db2';
+import { divRound, sum, MAX_AMOUNT_CENTS } from './money.js?v=8ce4c17';
 
 /** Rubriques du budget : comptes du compte de résultat regroupés en langage courant. */
 export const BUDGET_LINES = [

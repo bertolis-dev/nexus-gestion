@@ -3,9 +3,9 @@
  * export Excel et version imprimable (zone print-area, un livre à la fois).
  */
 
-import { purchasesRegister, receiptsBook } from '../../core/micro.js?v=ea23db2';
-import { html } from '../html.js?v=ea23db2';
-import { eur, frDate, today, ui, ws } from '../state.js?v=ea23db2';
+import { purchasesRegister, receiptsBook } from '../../core/micro.js?v=8ce4c17';
+import { html } from '../html.js?v=8ce4c17';
+import { eur, frDate, today, ui, ws } from '../state.js?v=8ce4c17';
 
 const NATURE = { biens: 'Vente', services: 'Prestation' };
 

@@ -4,8 +4,8 @@
  * Méthodes installées sur Workspace.prototype (voir core/workspace.js).
  */
 
-import { sum } from '../money.js?v=ea23db2';
-import { creditsOf, groupBalance } from '../receipts.js?v=ea23db2';
+import { sum } from '../money.js?v=8ce4c17';
+import { creditsOf, groupBalance } from '../receipts.js?v=8ce4c17';
 
 const tryLetter = (ledger, refs, date) => {
   try {

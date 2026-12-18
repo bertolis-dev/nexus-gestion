@@ -4,14 +4,14 @@
  * les réglages synchronisés de l'entreprise (company.echeances), modifiables par le dirigeant.
  */
 
-import { buildIcs } from '../../core/agenda-ics.js?v=ea23db2';
-import { evenementsIcs, marquerEcheance, planning } from '../../core/obligations/planning.js?v=ea23db2';
-import { parseEuros } from '../../core/money.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { isDirigeant, today, ui, ws } from '../state.js?v=ea23db2';
-import { download, save, toast } from '../store.js?v=ea23db2';
-import { updateAlertDeadlines } from './alerts.js?v=ea23db2';
-import { lireProfil } from '../../core/obligations/profil.js?v=ea23db2';
+import { buildIcs } from '../../core/agenda-ics.js?v=8ce4c17';
+import { evenementsIcs, marquerEcheance, planning } from '../../core/obligations/planning.js?v=8ce4c17';
+import { parseEuros } from '../../core/money.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { isDirigeant, today, ui, ws } from '../state.js?v=8ce4c17';
+import { download, save, toast } from '../store.js?v=8ce4c17';
+import { updateAlertDeadlines } from './alerts.js?v=8ce4c17';
+import { lireProfil } from '../../core/obligations/profil.js?v=8ce4c17';
 
 export const peutModifier = () => isDirigeant();
 /** Identifiant HTML d'une échéance (la clé contient « : »). */

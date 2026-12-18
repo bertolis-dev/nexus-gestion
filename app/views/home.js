@@ -2,15 +2,15 @@
  * Écran « home ».
  */
 
-import { html, raw } from '../html.js?v=ea23db2';
-import { ICONS } from '../icons.js?v=ea23db2';
-import { isMicro } from '../render.js?v=ea23db2';
-import { cloudState, eur, today, ui, ws } from '../state.js?v=ea23db2';
-import { allocationCard } from './closing.js?v=ea23db2';
-import { franchiseBanner } from './micro.js?v=ea23db2';
-import { forecastCard } from './forecast.js?v=ea23db2';
-import { activityCard } from './stats.js?v=ea23db2';
-import { echeancesWidget } from './echeancier-widgets.js?v=ea23db2';
+import { html, raw } from '../html.js?v=8ce4c17';
+import { ICONS } from '../icons.js?v=8ce4c17';
+import { isMicro } from '../render.js?v=8ce4c17';
+import { cloudState, eur, today, ui, ws } from '../state.js?v=8ce4c17';
+import { allocationCard } from './closing.js?v=8ce4c17';
+import { franchiseBanner } from './micro.js?v=8ce4c17';
+import { forecastCard } from './forecast.js?v=8ce4c17';
+import { activityCard } from './stats.js?v=8ce4c17';
+import { echeancesWidget } from './echeancier-widgets.js?v=8ce4c17';
 
 // ------------------------------------------------------------------ accueil
 

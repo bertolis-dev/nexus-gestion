@@ -6,19 +6,19 @@
  * article (caisse-article.js). L'écran de vente est à #/caisse/vente (caisse.js) ; calculs dans core/pos/home.js.
  */
 
-import { cartTotals } from '../../core/pos/cart.js?v=ea23db2';
-import { daySummary, posAlerts } from '../../core/pos/home.js?v=ea23db2';
-import { PAY_SHORT } from '../../core/pos/payments.js?v=ea23db2';
-import { parisDate } from '../../core/pos/sale.js?v=ea23db2';
-import { todayParis } from '../../core/dates.js?v=ea23db2';
-import { field, html } from '../html.js?v=ea23db2';
-import { cloudState, eur, ui, ws } from '../state.js?v=ea23db2';
-import { badge, icon } from '../ui/common.js?v=ea23db2';
-import { cartLocked, cashierName, isPosManager, parkedCarts, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=ea23db2';
-import { waitingSales } from '../caisse-offline.js?v=ea23db2';
-import { show } from '../actions/caisse.js?v=ea23db2';
-import { checkPanel } from './caisse-article.js?v=ea23db2';
-import { toast } from '../store.js?v=ea23db2';
+import { cartTotals } from '../../core/pos/cart.js?v=8ce4c17';
+import { daySummary, posAlerts } from '../../core/pos/home.js?v=8ce4c17';
+import { PAY_SHORT } from '../../core/pos/payments.js?v=8ce4c17';
+import { parisDate } from '../../core/pos/sale.js?v=8ce4c17';
+import { todayParis } from '../../core/dates.js?v=8ce4c17';
+import { field, html } from '../html.js?v=8ce4c17';
+import { cloudState, eur, ui, ws } from '../state.js?v=8ce4c17';
+import { badge, icon } from '../ui/common.js?v=8ce4c17';
+import { cartLocked, cashierName, isPosManager, parkedCarts, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=8ce4c17';
+import { waitingSales } from '../caisse-offline.js?v=8ce4c17';
+import { show } from '../actions/caisse.js?v=8ce4c17';
+import { checkPanel } from './caisse-article.js?v=8ce4c17';
+import { toast } from '../store.js?v=8ce4c17';
 
 const time = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
 const frDay = (day) => day.split('-').reverse().join('/');

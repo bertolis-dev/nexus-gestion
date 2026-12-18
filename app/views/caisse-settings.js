@@ -4,15 +4,15 @@
  * règle de la carte de fidélité. Actions et formulaires dans le même fichier (préfixe posset-).
  */
 
-import { field, html, opt, raw } from '../html.js?v=ea23db2';
-import { cloudState, ui, ws } from '../state.js?v=ea23db2';
-import { badge } from '../ui/common.js?v=ea23db2';
-import { isPosManager, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=ea23db2';
-import * as caisse from '../caisse-cloud.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { save, toast } from '../store.js?v=ea23db2';
-import { checkLoyaltyRule, loyaltyRule } from '../../core/pos/loyalty.js?v=ea23db2';
-import { parseEuros } from '../../core/money.js?v=ea23db2';
+import { field, html, opt, raw } from '../html.js?v=8ce4c17';
+import { cloudState, ui, ws } from '../state.js?v=8ce4c17';
+import { badge } from '../ui/common.js?v=8ce4c17';
+import { isPosManager, posRegister, posState, registers, useRegister } from '../caisse-state.js?v=8ce4c17';
+import * as caisse from '../caisse-cloud.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { save, toast } from '../store.js?v=8ce4c17';
+import { checkLoyaltyRule, loyaltyRule } from '../../core/pos/loyalty.js?v=8ce4c17';
+import { parseEuros } from '../../core/money.js?v=8ce4c17';
 
 const owner = () => ui.demo || (cloudState.role || 'dirigeant') === 'dirigeant';
 

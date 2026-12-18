@@ -11,10 +11,10 @@
  * lecture seule dans une vue séparée (voir app/views/data-portability.js).
  */
 
-import { Ledger } from './ledger.js?v=ea23db2';
-import { encodeLatin9, exportFEC } from './reports.js?v=ea23db2';
-import { SCHEMA_VERSION, migrateState } from './schema.js?v=ea23db2';
-import { isCommercial } from './invoices.js?v=ea23db2';
+import { Ledger } from './ledger.js?v=8ce4c17';
+import { encodeLatin9, exportFEC } from './reports.js?v=8ce4c17';
+import { SCHEMA_VERSION, migrateState } from './schema.js?v=8ce4c17';
+import { isCommercial } from './invoices.js?v=8ce4c17';
 
 export const BACKUP_FORMAT = 'nexus-gestion-sauvegarde';
 export const BACKUP_VERSION = 1;

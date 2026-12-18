@@ -7,15 +7,15 @@
  * Aussi les boutons de la fiche (views/caisse-article.js) et « Vérifier un produit ».
  */
 
-import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=ea23db2';
-import { createBurst, productHash, scanTarget, unknownCodeHash } from '../../core/pos/scan.js?v=ea23db2';
-import { isPosManager } from '../caisse-state.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { ui, ws } from '../state.js?v=ea23db2';
-import { toast } from '../store.js?v=ea23db2';
-import { searchCatalog } from '../views/caisse.js?v=ea23db2';
-import { canAddToTicket } from '../views/caisse-article.js?v=ea23db2';
-import { actionsTable as caisse } from './caisse.js?v=ea23db2';
+import { findByBarcode, isValidBarcode, normalizeBarcode } from '../../core/pos/barcode.js?v=8ce4c17';
+import { createBurst, productHash, scanTarget, unknownCodeHash } from '../../core/pos/scan.js?v=8ce4c17';
+import { isPosManager } from '../caisse-state.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { ui, ws } from '../state.js?v=8ce4c17';
+import { toast } from '../store.js?v=8ce4c17';
+import { searchCatalog } from '../views/caisse.js?v=8ce4c17';
+import { canAddToTicket } from '../views/caisse-article.js?v=8ce4c17';
+import { actionsTable as caisse } from './caisse.js?v=8ce4c17';
 
 const catalog = () => ws.company.catalog || [];
 

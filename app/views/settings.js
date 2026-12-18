@@ -2,30 +2,30 @@
  * Écran « settings ».
  */
 
-import { field, html, opt, raw } from '../html.js?v=ea23db2';
-import { isMicro } from '../render.js?v=ea23db2';
-import { cloudState, eur, pct, ui, ws } from '../state.js?v=ea23db2';
-import { VAT_RATES_BP } from '../../core/invoices.js?v=ea23db2';
-import { catalogCategories } from '../../core/catalog.js?v=ea23db2';
-import { backupStatus, backupSupported } from '../backup-folder.js?v=ea23db2';
-import { ICONS } from '../icons.js?v=ea23db2';
-import { badge, viewHeader } from '../ui/common.js?v=ea23db2';
-import * as cloud from '../cloud.js?v=ea23db2';
-import { render } from '../render.js?v=ea23db2';
-import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=ea23db2';
-import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=ea23db2';
-import { normalizeIban } from '../../core/epc.js?v=ea23db2';
-import { stockPanel } from './pilotage.js?v=ea23db2';
-import { caisseSettingsTab } from './caisse-settings.js?v=ea23db2';
-import { alertsSettingsTab } from './alerts-settings.js?v=ea23db2';
-import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=ea23db2';
-import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=ea23db2';
-import { PROFESSIONS, REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=ea23db2';
-import { nexusRhSettings } from './nexusrh-import.js?v=ea23db2';
-import { salesTermsTab } from './sales-terms-settings.js?v=ea23db2';
-import { backupViewer, exportZipCard, restoreCard } from './data-portability.js?v=ea23db2';
-import { domainCheckBlock } from './email-check.js?v=ea23db2';
-import { profilFiscalTab } from './profil-fiscal.js?v=ea23db2';
+import { field, html, opt, raw } from '../html.js?v=8ce4c17';
+import { isMicro } from '../render.js?v=8ce4c17';
+import { cloudState, eur, pct, ui, ws } from '../state.js?v=8ce4c17';
+import { VAT_RATES_BP } from '../../core/invoices.js?v=8ce4c17';
+import { catalogCategories } from '../../core/catalog.js?v=8ce4c17';
+import { backupStatus, backupSupported } from '../backup-folder.js?v=8ce4c17';
+import { ICONS } from '../icons.js?v=8ce4c17';
+import { badge, viewHeader } from '../ui/common.js?v=8ce4c17';
+import * as cloud from '../cloud.js?v=8ce4c17';
+import { render } from '../render.js?v=8ce4c17';
+import { membersCard, microSettingsCard, openingPreview, securityCard } from './onboarding.js?v=8ce4c17';
+import { EXPENSE_CATEGORIES } from '../../core/pcg.js?v=8ce4c17';
+import { normalizeIban } from '../../core/epc.js?v=8ce4c17';
+import { stockPanel } from './pilotage.js?v=8ce4c17';
+import { caisseSettingsTab } from './caisse-settings.js?v=8ce4c17';
+import { alertsSettingsTab } from './alerts-settings.js?v=8ce4c17';
+import { INCOME_CATEGORIES, OUTFLOW_CATEGORIES } from '../../core/workspace.js?v=8ce4c17';
+import { DEFAULT_TEMPLATES, REMINDER_STEPS } from '../../core/reminders.js?v=8ce4c17';
+import { PROFESSIONS, REGISTRATION_KINDS, addressParts, registrationKindOf } from '../../core/company-identity.js?v=8ce4c17';
+import { nexusRhSettings } from './nexusrh-import.js?v=8ce4c17';
+import { salesTermsTab } from './sales-terms-settings.js?v=8ce4c17';
+import { backupViewer, exportZipCard, restoreCard } from './data-portability.js?v=8ce4c17';
+import { domainCheckBlock } from './email-check.js?v=8ce4c17';
+import { profilFiscalTab } from './profil-fiscal.js?v=8ce4c17';
 
 // ------------------------------------------------------------------ paramètres
 
